@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#121413</color>
+    <color name="card">#1A1D1B</color>
+    <color name="text">#ECEFEB</color>
+    <color name="muted">#A3ACA5</color>
+    <color name="primary">#8CBF7F</color>
+    <color name="danger">#E5735F</color>
+
+    <style name="Theme.Wurzelwerk" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:colorPrimary">@color/bg</item>
+        <item name="android:textColorPrimary">@color/text</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+    </style>
+</resources>

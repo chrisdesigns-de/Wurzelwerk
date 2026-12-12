@@ -1,0 +1,135 @@
+import { store } from './store.js';
+import { icon } from './ui.js';
+import { syncReminders } from './reminders.js';
+import start from './views/start.js';
+import vorrat from './views/vorrat.js';
+import rucksack from './views/rucksack.js';
+import reisen from './views/reisen.js';
+import familie from './views/familie.js';
+import kinder from './views/kinder.js';
+import einstellungen from './views/einstellungen.js';
+import wissen from './views/wissen.js';
+import sos from './views/sos.js';
+import importView from './views/import.js';
+import kueche from './views/kueche.js';
+import blackout from './views/blackout.js';
+import wetter from './views/wetter.js';
+
+const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter };
+
+const NAV = [
+  ['start', 'Start', 'home'],
+  ['vorrat', 'Vorrat', 'box'],
+  ['rucksack', 'Rucksack', 'backpack'],
+  ['reisen', 'Reisen', 'compass'],
+  ['wissen', 'Wissen', 'book'],
+  ['familie', 'Familie', 'family'],
+];
+
+const viewEl = document.getElementById('view');
+const navEl = document.getElementById('nav');
+let current = { name: 'start', param: '' };
+
+function parseRoute() {
+  const hash = location.hash.replace(/^#\/?/, '');
+  const [name, ...rest] = hash.split('/');
+  return { name: VIEWS[name] ? name : 'start', param: rest.join('/') };
+}
+
+function renderNav() {
+  navEl.innerHTML = NAV.map(([id, label, ic]) => {
+    const active = current.name === id || (id === 'familie' && current.name === 'kinder');
+    return `<a href="#/${id}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${label}</span></a>`;
+  }).join('');
+}
+
+function render({ keepScroll = false } = {}) {
+  const view = VIEWS[current.name];
+  const y = window.scrollY;
+  const focusId = document.activeElement && document.activeElement.id;
+  viewEl.innerHTML = view.render(current.param);
+  document.body.classList.toggle('kids', current.name === 'kinder');
+  document.body.classList.toggle('blackout', !!(store.state.settings.blackout && store.state.settings.blackout.active));
+  renderNav();
+  if (keepScroll) window.scrollTo(0, y);
+  else window.scrollTo(0, 0);
+  if (focusId) {
+    const f = document.getElementById(focusId);
+    if (f) f.focus();
+  }
+  if (view.mounted) view.mounted(viewEl, current.param);
+}
+
+window.addEventListener('hashchange', () => {
+  const next = parseRoute();
+  if (next.name !== current.name && VIEWS[current.name].leave) VIEWS[current.name].leave();
+  current = next;
+  render();
+});
+
+store.subscribe(s => { render({ keepScroll: true }); syncReminders(s); });
+
+// Ereignisse zentral verteilen: data-act (Klick), data-change (Eingabe)
+viewEl.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || !viewEl.contains(el)) return;
+  const fn = VIEWS[current.name].actions?.[el.dataset.act];
+  if (fn) {
+    e.preventDefault();
+    fn(el.dataset, el, e);
+  }
+});
+
+viewEl.addEventListener('change', e => {
+  const el = e.target.closest('[data-change]');
+  if (!el) return;
+  const fn = VIEWS[current.name].actions?.[el.dataset.change];
+  if (fn) fn(el.dataset, el, e);
+});
+
+viewEl.addEventListener('submit', e => {
+  const el = e.target.closest('form[data-submit]');
+  if (!el) return;
+  e.preventDefault();
+  const fn = VIEWS[current.name].actions?.[el.dataset.submit];
+  if (fn) fn(el.dataset, el, e);
+});
+
+current = parseRoute();
+render();
+syncReminders(store.state);
+
+// Offline-Unterstützung und Updates
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.WurzelwerkNative) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+    .then(reg => {
+      // bei jedem Start und jede Stunde nach einer neuen Version fragen
+      reg.update().catch(() => {});
+      setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+    })
+    .catch(err => console.warn('Service Worker nicht registriert', err));
+
+  // Neue Version aktiv: neu laden, außer jemand tippt gerade in einem Dialog
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    if (document.querySelector('dialog[open]')) {
+      showUpdateBanner();
+    } else {
+      reloading = true;
+      location.reload();
+    }
+  });
+}
+
+function showUpdateBanner() {
+  if (document.getElementById('updateBanner')) return;
+  const el = document.createElement('div');
+  el.id = 'updateBanner';
+  el.className = 'update-banner';
+  el.setAttribute('role', 'status');
+  el.innerHTML = '<span>Eine neue Version ist bereit.</span><button class="btn small light" type="button">Neu laden</button>';
+  el.querySelector('button').addEventListener('click', () => location.reload());
+  document.body.appendChild(el);
+}

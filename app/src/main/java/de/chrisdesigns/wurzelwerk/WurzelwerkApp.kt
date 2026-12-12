@@ -1,0 +1,13 @@
+package de.chrisdesigns.wurzelwerk
+
+import android.app.Application
+import org.mapsforge.map.android.graphics.AndroidGraphicFactory
+
+class WurzelwerkApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Notifications.createChannels(this)
+        AndroidGraphicFactory.createInstance(this)
+        Reminders.schedulePeriodic(this)
+    }
+}

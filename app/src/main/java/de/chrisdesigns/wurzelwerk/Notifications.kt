@@ -1,0 +1,39 @@
+package de.chrisdesigns.wurzelwerk
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.content.ContextCompat
+
+object Notifications {
+    const val CH_REMINDERS = "erinnerungen"
+    const val CH_TOUR_ALARM = "tour_alarm"
+    const val CH_TOUR_RUNNING = "tour_laufend"
+
+    fun createChannels(ctx: Context) {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel(CH_REMINDERS, "Erinnerungen", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Ablaufende Vorräte, fällige Prüfungen und anstehende Reisen"
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_TOUR_ALARM, "Tour: Rückmeldung fällig", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Meldet sich, wenn du nach einer Tour nicht rechtzeitig zurück bist"
+                enableVibration(true)
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_TOUR_RUNNING, "Tour läuft", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Zeigt an, dass der Tour-Tracker aktiv ist"
+            }
+        )
+    }
+
+    fun allowed(ctx: Context): Boolean =
+        Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+}
