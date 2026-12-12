@@ -31,7 +31,7 @@ import org.mapsforge.map.layer.overlay.FixedPixelCircle
 import org.mapsforge.map.layer.overlay.Polyline
 import org.mapsforge.map.layer.renderer.TileRendererLayer
 import org.mapsforge.map.reader.MapFile
-import org.mapsforge.map.rendertheme.internal.MapsforgeThemes
+import org.mapsforge.map.rendertheme.InternalRenderTheme
 
 /** Offline-Karte auf Basis heruntergeladener Mapsforge-Kartendateien. */
 class MapActivity : ComponentActivity() {
@@ -68,7 +68,7 @@ class MapActivity : ComponentActivity() {
         val store = MultiMapDataStore(MultiMapDataStore.DataPolicy.RETURN_ALL)
         files.forEach { store.addMapDataStore(MapFile(it), false, false) }
         val renderer = TileRendererLayer(cache, store, mv.model.mapViewPosition, AndroidGraphicFactory.INSTANCE)
-        renderer.setXmlRenderTheme(MapsforgeThemes.DEFAULT)
+        renderer.setXmlRenderTheme(InternalRenderTheme.DEFAULT)
         mv.layerManager.layers.add(renderer)
 
         // Aufgezeichnete Tour einzeichnen
