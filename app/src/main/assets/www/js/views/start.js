@@ -1,3 +1,4 @@
+import { welcome, welcomeActions, welcomeMounted } from './willkommen.js';
 import { store, today } from '../store.js';
 import { icon, ring, esc, header, banner, fmtDate, daysUntil, fmtNum, toast } from '../ui.js';
 import { overall, vorratStatus, rucksackStatus, planStatus, pruefStatus, nextTrip } from '../calc.js';
@@ -7,38 +8,10 @@ import { isNative } from '../native.js';
 
 let wxLoading = false;
 
-function onboarding(s) {
-  const h = s.household;
-  const step = (key, label, val, min, max) => `
-    <div class="stepper-row">
-      <span>${label}</span>
-      <div class="stepper">
-        <button type="button" aria-label="${label} verringern" data-act="hh" data-key="${key}" data-d="-1" data-min="${min}" data-max="${max}">${icon('minus', 18)}</button>
-        <output>${val}</output>
-        <button type="button" class="plus" aria-label="${label} erhöhen" data-act="hh" data-key="${key}" data-d="1" data-min="${min}" data-max="${max}">${icon('plus', 18)}</button>
-      </div>
-    </div>`;
-  return `
-    ${header('Willkommen', { sub: 'Wurzelwerk' })}
-    ${banner('start', 'Vorsorge für dich und deine Familie', 'In zwei Minuten startklar')}
-    <section class="card dark">
-      <p class="on-dark-muted" style="margin-top:8px">Plane Notvorrat, Notfallrucksack, Reisen und euren Familien-Notfallplan. Alles bleibt auf diesem Gerät und funktioniert auch ohne Internet.</p>
-    </section>
-    <section class="card">
-      <h2>Wer gehört zum Haushalt?</h2>
-      <p class="small muted" style="margin:4px 0 6px">Danach richten sich die Mengen für den Notvorrat.</p>
-      ${step('adults', 'Erwachsene', h.adults, 1, 12)}
-      ${step('kids', 'Kinder', h.kids, 0, 12)}
-      ${step('days', 'Vorrat für Tage', h.days, 3, 30)}
-    </section>
-    <button class="btn primary block big-btn" data-act="finishOnboarding">Los geht's</button>
-  `;
-}
-
 export default {
   render() {
     const s = store.state;
-    if (!s.settings.onboarded) return onboarding(s);
+    if (!s.settings.onboarded) return welcome(s);
 
     const total = overall(s);
     const v = vorratStatus(s);
@@ -118,7 +91,8 @@ export default {
     `;
   },
 
-  async mounted() {
+  async mounted(el) {
+    if (!store.state.settings.onboarded) { welcomeMounted(el); return; }
     const o = store.state.settings.wetterOrt;
     if (!o || wxLoading || !navigator.onLine || !isStale(cached(o.lat, o.lon))) return;
     wxLoading = true;
@@ -137,10 +111,7 @@ export default {
         s.household[key] = Math.max(+min, Math.min(+max, (s.household[key] || 0) + +d));
       });
     },
-    finishOnboarding() {
-      store.update(s => { s.settings.onboarded = true; });
-      toast('Los geht’s! Leg als Erstes deinen Notfallrucksack an.');
-    },
+    ...welcomeActions,
     pruefDone({ id }) {
       store.update(s => {
         const p = s.pruefungen.find(x => x.id === id);

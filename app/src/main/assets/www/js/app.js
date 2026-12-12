@@ -49,6 +49,7 @@ function render({ keepScroll = false } = {}) {
   const focusId = document.activeElement && document.activeElement.id;
   viewEl.innerHTML = view.render(current.param);
   document.body.classList.toggle('kids', current.name === 'kinder');
+  document.body.classList.toggle('onboarding', current.name === 'start' && !store.state.settings.onboarded);
   document.body.classList.toggle('blackout', !!(store.state.settings.blackout && store.state.settings.blackout.active));
   renderNav();
   if (keepScroll) window.scrollTo(0, y);

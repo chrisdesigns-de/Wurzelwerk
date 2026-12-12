@@ -280,3 +280,23 @@ body.blackout .banner { display: none; }
   .card, .list { border: 1px solid #999; break-inside: avoid; }
   main { max-width: none; }
 }
+
+/* Willkommensbildschirm */
+body.onboarding .bottom-nav { display: none; }
+body.onboarding main { padding-bottom: 24px; }
+.welcome { display: flex; flex-direction: column; min-height: calc(100vh - 32px); min-height: calc(100dvh - 32px); padding-top: 8px; }
+.welcome-top { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-bottom: 8px; }
+.link-btn { background: none; border: 0; color: var(--primary); font: inherit; font-weight: 600; padding: 10px 4px; cursor: pointer; }
+.welcome-hero { aspect-ratio: 8 / 3; display: flex; align-items: center; justify-content: center; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); color: var(--primary); }
+.welcome-title { font-size: 26px; line-height: 1.2; margin: 20px 0 10px; }
+.welcome-body { flex: 1; }
+.welcome-body p { margin: 0 0 12px; line-height: 1.5; }
+.welcome-list { list-style: none; padding: 0; margin: 4px 0 12px; display: grid; gap: 14px; }
+.welcome-list li { display: flex; gap: 12px; align-items: flex-start; line-height: 1.4; }
+.welcome-ic { flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); color: var(--primary); display: flex; align-items: center; justify-content: center; }
+.welcome-quote { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 14px; padding: 14px 16px; font-size: 17px; font-style: italic; }
+.welcome-dots { display: flex; justify-content: center; gap: 8px; margin: 18px 0 14px; }
+.welcome-dots span { width: 8px; height: 8px; border-radius: 4px; background: var(--border); transition: width .2s, background .2s; }
+.welcome-dots span.on { width: 22px; background: var(--primary); }
+.welcome-nav { flex-wrap: nowrap; }
+.welcome-nav .grow { flex: 1; }
