@@ -163,6 +163,7 @@ jobs:
       - name: Vergleichen (apksigcopier)
         run: |
           pip install --quiet apksigcopier==1.1.1
+          export PATH="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1):$PATH"
           V="${{ needs.build.outputs.version }}"
           apksigcopier compare "signiert/wurzelwerk-$V.apk" --unsigned anderer/ordner/wurzelwerk/app/build/outputs/apk/release/app-release-unsigned.apk
           echo "Build ist reproduzierbar."
