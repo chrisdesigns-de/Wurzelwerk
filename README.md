@@ -6,6 +6,9 @@ Die App bündelt die Web-App (offline, in `app/src/main/assets/www`) und ergänz
 
 - **Offline-Karte** – Kartendateien (OpenStreetMap, mapsforge.org) pro Bundesland/Land herunterladen, danach ohne Internet nutzbar, mit eigenem Standort und aufgezeichneter Tour.
 - **Tour-Tracker** – Tour anmelden, Rückkehrzeit festlegen, Weg per GPS aufzeichnen. Ist man nicht rechtzeitig zurück, kommt eine Benachrichtigung mit dem Vorschlag, dem Notfallkontakt eine vorbereitete SMS mit dem letzten Standort zu senden (nichts wird automatisch verschickt).
+- **Amtliche Warnungen** – NINA-Meldungen (warnung.bund.de) für gewählte Kreise, im Hintergrund als Benachrichtigung.
+- **Rettungspunkte** – die forstlichen Rettungspunkte des KWF offline auf der Karte und im SOS-Bereich (© KWF-Rettungspunkte, Datenurheber, www.rettungspunkte-forst.de, CC BY-ND 4.0).
+- **Home-Screen-Widget** – Vorsorge-Status, nächste Aufgaben, Warnungen und SOS-Knopf.
 - Erinnerungen als echte Android-Benachrichtigungen, Taschenlampe im SOS-Bereich, Dateien speichern/teilen.
 
 Keine Google-Dienste, kein Tracking – geeignet für F-Droid.
