@@ -12,6 +12,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.info.outputs.version }}
+      release: ${{ steps.info.outputs.release }}
+      signed: ${{ steps.info.outputs.signed }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -23,17 +27,17 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
-        with:
-          gradle-version: '8.9'
 
       - name: Version festlegen
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          V=$(tr -d ' \n' < VERSION)
+          V=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          C=$(sed -n 's/^ *versionCode = \([0-9]*\)/\1/p' app/build.gradle.kts)
+          [ -n "$V" ] && [ -n "$C" ] || { echo "::error::versionName/versionCode nicht gefunden"; exit 1; }
+          echo "Version $V ($C)"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; fi
           echo "VERSION_NAME=$V" >> "$GITHUB_ENV"
-          echo "VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           # Neues Release, wenn es für diese Version noch keinen Tag gibt
           rc=0
           git ls-remote --exit-code --tags "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/v$V" >/dev/null || rc=$?
@@ -72,7 +76,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -o pipefail
-          gradle --no-daemon --stacktrace assembleDebug assembleRelease 2>&1 | tee build.log
+          ./gradlew --no-daemon --stacktrace assembleDebug assembleRelease 2>&1 | tee build.log
 
       - name: Build-Status melden (Branch ci-status)
         if: always()
@@ -94,6 +98,12 @@ jobs:
             grep -E "^e: |error:|FAILED|What went wrong|BUILD" "$GITHUB_WORKSPACE/build.log" | head -200 > ERRORS || true
             tail -n 300 "$GITHUB_WORKSPACE/build.log" > LOG_TAIL
           fi
+          APK="$GITHUB_WORKSPACE/app/build/outputs/apk/release/app-release.apk"
+          if [ -f "$APK" ]; then
+            BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+            "$BT/apksigner" verify --print-certs "$APK" > SIGNER 2>&1 || true
+            sha256sum "$APK" >> SIGNER
+          fi
           git add -A && git commit -qm "CI-Status Lauf $GITHUB_RUN_NUMBER"
           git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ci-status
 
@@ -111,19 +121,86 @@ jobs:
           name: wurzelwerk-apk
           path: out/*.apk
 
-      - name: Release veröffentlichen
-        if: env.DO_RELEASE == '1' && env.KEYSTORE_FILE != ''
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
-        with:
-          tag_name: v${{ env.VERSION_NAME }}
-          target_commitish: ${{ github.sha }}
-          name: Wurzelwerk ${{ env.VERSION_NAME }}
-          files: out/wurzelwerk-${{ env.VERSION_NAME }}.apk
-          body: |
-            Wurzelwerk für Android ${{ env.VERSION_NAME }}
-
-            Installation: APK auf dem Handy herunterladen und öffnen. Beim ersten Mal muss die Installation aus unbekannten Quellen für den Browser bzw. Dateimanager erlaubt werden.
+      - name: Freigabe-Infos weitergeben
+        id: info
+        run: |
+          echo "version=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "release=${DO_RELEASE:-0}" >> "$GITHUB_OUTPUT"
+          echo "signed=$([ -f out/wurzelwerk-${VERSION_NAME}.apk ] && [ -n "$KEYSTORE_FILE" ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
 
       - name: Signaturschlüssel entfernen
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
+
+  # Prüft wie F-Droid: Ein unabhängiger, unsignierter Build aus einem anderen Verzeichnis
+  # muss bis auf die Signatur exakt dem signierten APK entsprechen.
+  reproduzierbar:
+    needs: build
+    if: needs.build.outputs.signed == '1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          path: anderer/ordner/wurzelwerk
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Unsigniert bauen
+        working-directory: anderer/ordner/wurzelwerk
+        run: ./gradlew --no-daemon assembleRelease
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: wurzelwerk-apk
+          path: signiert
+
+      - name: Vergleichen (apksigcopier)
+        run: |
+          pip install --quiet apksigcopier==1.1.1
+          V="${{ needs.build.outputs.version }}"
+          apksigcopier compare "signiert/wurzelwerk-$V.apk" --unsigned anderer/ordner/wurzelwerk/app/build/outputs/apk/release/app-release-unsigned.apk
+          echo "Build ist reproduzierbar."
+
+  release:
+    needs: [build, reproduzierbar]
+    if: needs.build.outputs.release == '1' && needs.build.outputs.signed == '1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: wurzelwerk-apk
+          path: out
+
+      - name: Versionshinweise
+        run: |
+          V="${{ needs.build.outputs.version }}"
+          CODE=$(sed -n 's/^ *versionCode = \([0-9]*\)/\1/p' app/build.gradle.kts)
+          {
+            echo "Wurzelwerk für Android $V"
+            echo
+            if [ -f "fastlane/metadata/android/de-DE/changelogs/$CODE.txt" ]; then cat "fastlane/metadata/android/de-DE/changelogs/$CODE.txt"; echo; fi
+            echo "Installation: APK auf dem Handy herunterladen und öffnen. Beim ersten Mal muss die Installation aus dieser Quelle erlaubt werden."
+            echo
+            echo "SHA-256: $(sha256sum "out/wurzelwerk-$V.apk" | cut -d' ' -f1)"
+          } > notes.md
+
+      - name: Release veröffentlichen
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          tag_name: v${{ needs.build.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Wurzelwerk ${{ needs.build.outputs.version }}
+          files: out/wurzelwerk-${{ needs.build.outputs.version }}.apk
+          body_path: notes.md

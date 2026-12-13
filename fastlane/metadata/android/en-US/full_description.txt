@@ -1,0 +1,20 @@
+<p><i>The app is currently available in German only and is designed for users in Germany.</i></p>
+
+<p>Wurzelwerk helps you and your family prepare for emergencies – from power outages to hiking trips. It follows the recommendations of the German Federal Office of Civil Protection (BBK) and keeps working without network or power.</p>
+
+<ul>
+<li><b>Emergency supplies</b>: calculates what your household needs, shows how long water and food last and reminds you of expiry dates. Shopping list and barcode scanner included.</li>
+<li><b>Go-bag</b>: packing lists for every family member with weight and check reminders.</li>
+<li><b>Family emergency plan</b>: contacts, meeting points and agreements – print, share or as a QR code.</li>
+<li><b>SOS</b>: emergency calls, your position with UTM and MGRS coordinates, flashlight, light and sound signals.</li>
+<li><b>Official warnings</b>: alerts from the German warning system NINA for your districts, also as notifications.</li>
+<li><b>Weather</b>: forecast and severe weather warnings from the German Weather Service (DWD).</li>
+<li><b>Blackout mode</b>: pitch-black, battery-saving screen with step-by-step guidance.</li>
+<li><b>Offline maps</b>: OpenStreetMap maps for your region, route planning with GPX import and navigation.</li>
+<li><b>Tour tracker</b>: if you are not back in time, the app suggests a prepared message to your emergency contact. Nothing is sent automatically.</li>
+<li><b>Forest rescue points</b>: the official German forest rescue points offline on the map.</li>
+</ul>
+
+<p><b>Privacy</b>: no account, no ads, no tracking, no Google services. All data stays on your device. The app only goes online for things you set up yourself: weather, warnings and downloading maps and rescue points.</p>
+
+<p>Data sources: map data © OpenStreetMap contributors (ODbL), map files by mapsforge.org; warnings: BBK (warnung.bund.de); weather: DWD via Bright Sky; rescue points: © KWF-Rettungspunkte, www.rettungspunkte-forst.de (CC BY-ND 4.0).</p>

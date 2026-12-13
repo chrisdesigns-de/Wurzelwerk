@@ -150,13 +150,20 @@ Native Funktionen stehen dort nicht zur Verfügung; für alles Übrige ist das d
 ### Bauen
 
 - **GitHub Actions** baut bei jedem Push auf `main` eine Debug-APK (Artefakt `wurzelwerk-apk`).
-- **Lokal:** Android Studio oder `gradle assembleDebug` (JDK 17, Gradle 8.9, Android SDK 34).
+- **Lokal:** Android Studio oder `./gradlew assembleDebug` (JDK 17, Android SDK 34).
 
 ### Neue Version veröffentlichen
 
-1. Versionsnummer in `VERSION` erhöhen (z. B. `0.2.1`).
-2. Committen und pushen.
-3. Der Workflow baut die signierte APK, legt den Tag `vX.Y.Z` an und veröffentlicht das Release.
+1. In `app/build.gradle.kts` `versionName` und `versionCode` erhöhen (Schema: `1.2.3` → `10203`).
+2. Versionshinweise in `fastlane/metadata/android/de-DE/changelogs/<versionCode>.txt` (und `en-US`) anlegen.
+3. Committen und pushen.
+4. Der Workflow baut die signierte APK, prüft mit einem zweiten, unabhängigen Build, dass sie **reproduzierbar** ist, legt den Tag `vX.Y.Z` an und veröffentlicht das Release.
+
+### Reproduzierbarer Build
+
+Jeder Build lässt sich aus dem Quellcode bitgenau nachbauen (bis auf die Signatur). So können F-Droid und andere prüfen, dass die veröffentlichte APK wirklich aus diesem Code stammt, und die vom Entwickler signierte APK ausliefern. Voraussetzungen: Gradle-Wrapper (`./gradlew`), JDK 17, keine Abhängigkeitsdaten und Git-Infos im APK. Die CI vergleicht dazu bei jedem Push einen zweiten Build aus einem anderen Verzeichnis per `apksigcopier compare`.
+
+Store-Texte, Icon, Feature-Grafik und Screenshots liegen im Fastlane-Format unter `fastlane/metadata/android/`.
 
 ### Signaturschlüssel (einmalig)
 

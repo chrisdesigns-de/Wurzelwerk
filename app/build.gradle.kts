@@ -3,9 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Version kommt aus der CI (Tag v1.2.3 → 1.2.3), lokal gelten die Standardwerte
-val appVersionName = System.getenv("VERSION_NAME") ?: "0.1.0-dev"
-val appVersionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
 val keystoreFile = System.getenv("KEYSTORE_FILE")
 
 android {
@@ -16,8 +13,10 @@ android {
         applicationId = "de.chrisdesigns.wurzelwerk"
         minSdk = 26
         targetSdk = 34
-        versionCode = appVersionCode
-        versionName = appVersionName
+        // Für eine neue Version beide Werte erhöhen (Schema: 1.2.3 → 10203).
+        // Die CI veröffentlicht automatisch ein Release, sobald es für versionName noch keinen Tag gibt.
+        versionCode = 300
+        versionName = "0.3.0"
     }
 
     signingConfigs {
@@ -31,9 +30,16 @@ android {
         }
     }
 
+    // Für reproduzierbare Builds: keine verschlüsselten Abhängigkeitsdaten (nur Google lesbar) und keine Git-Infos ins APK
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            vcsInfo.include = false
             if (keystoreFile != null) signingConfig = signingConfigs.getByName("release")
         }
         debug {

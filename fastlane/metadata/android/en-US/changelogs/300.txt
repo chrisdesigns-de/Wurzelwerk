@@ -1,0 +1,3 @@
+• Fixed version codes and reproducible builds – groundwork for F-Droid
+• Security: validated imports and backups, stricter content and link rules, no cloud backup
+• Official warnings (NINA), forest rescue points, UTM/MGRS in SOS and home-screen widget

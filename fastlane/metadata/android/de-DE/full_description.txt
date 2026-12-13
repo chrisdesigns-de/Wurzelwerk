@@ -1,0 +1,36 @@
+<p>Wurzelwerk hilft dir und deiner Familie, entspannt für Notfälle vorzusorgen – vom Stromausfall bis zur Wanderung. Die App orientiert sich an den Empfehlungen des Bundesamts für Bevölkerungsschutz und Katastrophenhilfe (BBK) und funktioniert auch dann, wenn Netz und Strom weg sind.</p>
+
+<p><b>Vorsorge</b></p>
+<ul>
+<li><b>Notvorrat</b>: berechnet die Mengen für deinen Haushalt, zeigt, wie lange Wasser und Essen reichen, und erinnert an Ablaufdaten. Mit Einkaufsliste und Barcode-Scanner.</li>
+<li><b>Notfallküche</b>: Rezepte, die nur mit Vorräten und ohne Strom gelingen.</li>
+<li><b>Notfallrucksack</b>: Packlisten für jedes Familienmitglied mit Gewicht und Prüf-Erinnerungen.</li>
+<li><b>Reisen</b>: Packlisten mit Vorschlägen für Urlaub, Camping und Outdoor-Touren.</li>
+<li><b>Familien-Notfallplan</b>: Kontakte, Treffpunkte und Absprachen – zum Ausdrucken, Teilen oder als QR-Code.</li>
+<li><b>Kinderbereich</b>: Missionen, Quiz und Sterne – Vorsorge spielerisch erklärt.</li>
+</ul>
+
+<p><b>Im Ernstfall</b></p>
+<ul>
+<li><b>SOS</b>: Notruf, Standort mit UTM- und MGRS-Koordinaten, Taschenlampe, Licht- und Tonsignal.</li>
+<li><b>Amtliche Warnungen</b>: Meldungen aus NINA (warnung.bund.de) für deine Kreise, auch als Benachrichtigung.</li>
+<li><b>Wetter</b>: Vorhersage und Unwetterwarnungen des Deutschen Wetterdienstes.</li>
+<li><b>Blackout-Modus</b>: tiefschwarzer, akkusparender Bildschirm mit Schritt-für-Schritt-Hilfe.</li>
+<li><b>Ratgeber</b>: kompakt zu Stromausfall, Unwetter, Hochwasser, Hitze und Waldbrand – mit Quellen.</li>
+</ul>
+
+<p><b>Draußen</b></p>
+<ul>
+<li><b>Offline-Karte</b>: OpenStreetMap-Karten für dein Bundesland einmal laden, danach ohne Internet nutzbar.</li>
+<li><b>Routenplanung</b>: Wanderungen antippen oder als GPX importieren, mit Gehzeit und Navigation.</li>
+<li><b>Tour-Tracker</b>: Bist du nicht rechtzeitig zurück, schlägt die App eine vorbereitete Nachricht an deinen Notfallkontakt vor. Verschickt wird nichts automatisch.</li>
+<li><b>Rettungspunkte</b>: die forstlichen Rettungspunkte offline auf der Karte und im SOS-Bereich.</li>
+</ul>
+
+<p>Dazu ein Home-Screen-Widget mit SOS-Knopf und Erinnerungen als Benachrichtigung.</p>
+
+<p><b>Datenschutz</b>: Kein Konto, keine Werbung, kein Tracking, keine Google-Dienste. Alle Daten bleiben auf deinem Gerät. Internet nutzt die App nur für Dinge, die du selbst einrichtest: Wetter, Warnungen für deine Kreise und den Download von Karten und Rettungspunkten.</p>
+
+<p>Datenquellen: Kartendaten © OpenStreetMap-Mitwirkende (ODbL), Kartendateien von mapsforge.org; Warnungen: BBK (warnung.bund.de); Wetter: Deutscher Wetterdienst über Bright Sky; Rettungspunkte: © KWF-Rettungspunkte, Datenurheber, www.rettungspunkte-forst.de (CC BY-ND 4.0).</p>
+
+<p>Wurzelwerk ersetzt keine amtlichen Warnsysteme. Verlass dich im Ernstfall zusätzlich auf Cell Broadcast, Radio und Sirenen und wähle bei Gefahr die 112.</p>

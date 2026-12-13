@@ -1,0 +1,3 @@
+• Feste Versionsnummern und reproduzierbarer Build – Grundlage für F-Droid
+• Sicherheit: geprüfte Importe und Datensicherungen, strengere Regeln für Inhalte und Links, kein Cloud-Backup
+• Amtliche Warnungen (NINA), Rettungspunkte, UTM/MGRS im SOS-Bereich und Home-Screen-Widget
