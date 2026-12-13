@@ -1,0 +1,37 @@
+# Entwurf für fdroiddata (https://gitlab.com/fdroid/fdroiddata) – Datei metadata/de.chrisdesigns.wurzelwerk.yml
+# Beschreibung, Screenshots und Changelogs holt F-Droid automatisch aus fastlane/metadata/android/ im Repository.
+Categories:
+  - Navigation
+  - Science & Education
+License: MIT
+AuthorName: Christoph Fischer
+AuthorEmail: wurzelwerk@chrisdesigns.de
+WebSite: https://github.com/chrisdesigns-de/Wurzelwerk
+SourceCode: https://github.com/chrisdesigns-de/Wurzelwerk
+IssueTracker: https://github.com/chrisdesigns-de/Wurzelwerk/issues
+Changelog: https://github.com/chrisdesigns-de/Wurzelwerk/releases
+
+AutoName: Wurzelwerk
+
+RepoType: git
+Repo: https://github.com/chrisdesigns-de/Wurzelwerk.git
+Binaries: https://github.com/chrisdesigns-de/Wurzelwerk/releases/download/v%v/wurzelwerk-%v.apk
+
+Builds:
+  - versionName: 0.3.0
+    versionCode: 300
+    commit: v0.3.0
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-17-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: 15b91c4b7319ae263e972febd42c963e228a9956a1eb72008b3199a29d448075
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.3.0
+CurrentVersionCode: 300
