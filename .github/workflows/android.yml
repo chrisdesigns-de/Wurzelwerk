@@ -38,11 +38,18 @@ jobs:
       - name: Signaturschlüssel bereitstellen
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            # Kopf-/Fußzeilen (z. B. von certutil), Leerzeichen und Zeilenumbrüche entfernen
+            printf '%s' "$KEYSTORE_BASE64" | grep -v -- '-----' | tr -d ' \r\n\t"' | base64 -d > "$RUNNER_TEMP/release.jks" \
+              || { echo "::error::KEYSTORE_BASE64 ist kein gültiger Base64-Text."; exit 1; }
+            if ! keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+              echo "::error::Keystore lässt sich nicht öffnen – KEYSTORE_PASSWORD oder KEY_ALIAS prüfen."; exit 1
+            fi
             echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-            echo "Signaturschlüssel gefunden."
+            echo "Signaturschlüssel gefunden ($(stat -c %s "$RUNNER_TEMP/release.jks") Bytes)."
           else
             echo "::warning::Kein Signaturschlüssel (Secret KEYSTORE_BASE64) – Release-APK bleibt unsigniert."
           fi
