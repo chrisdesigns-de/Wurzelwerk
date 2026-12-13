@@ -42,10 +42,12 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
-            # Kopf-/Fußzeilen (z. B. von certutil), Leerzeichen und Zeilenumbrüche entfernen
-            printf '%s' "$KEYSTORE_BASE64" | grep -v -- '-----' | tr -d ' \r\n\t"' | base64 -d > "$RUNNER_TEMP/release.jks" \
-              || { C=$(printf '%s' "$KEYSTORE_BASE64" | grep -v -- '-----' | tr -d ' \r\n\t"');
-                   echo "::error::KEYSTORE_BASE64 ist kein gültiger Base64-Text (Länge ${#C}, Länge mod 4 = $(( ${#C} % 4 )), fremde Zeichen: $(printf '%s' "$C" | tr -d 'A-Za-z0-9+/=' | wc -c), Zeilen im Secret: $(printf '%s\n' "$KEYSTORE_BASE64" | wc -l))."; exit 1; }
+            # Kopf-/Fußzeilen (z. B. von certutil), Leerzeichen und Zeilenumbrüche entfernen,
+            # fehlende "="-Füllzeichen am Ende ergänzen (gehen beim Kopieren leicht verloren)
+            C=$(printf '%s' "$KEYSTORE_BASE64" | grep -v -- '-----' | tr -d ' \r\n\t"')
+            while [ $(( ${#C} % 4 )) -ne 0 ]; do C="$C="; done
+            printf '%s' "$C" | base64 -d > "$RUNNER_TEMP/release.jks" \
+              || { echo "::error::KEYSTORE_BASE64 ist kein gültiger Base64-Text (Länge ${#C})."; exit 1; }
             if ! keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
               echo "::error::Keystore lässt sich nicht öffnen – KEYSTORE_PASSWORD oder KEY_ALIAS prüfen."; exit 1
             fi
