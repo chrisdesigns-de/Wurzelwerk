@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chrisdesigns-de/Wurzelwerk-App/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/chrisdesigns-de/Wurzelwerk-App?label=Download&color=8CBF7F"></a>
+  <a href="https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/chrisdesigns-de/Wurzelwerk?label=Download&color=8CBF7F"></a>
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8.0%2B-3a3f3b">
   <img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-3a3f3b">
   <img alt="Kein Tracking" src="https://img.shields.io/badge/Tracking-keins-8CBF7F">
@@ -77,7 +77,7 @@ Ein Projekt von [chrisdesigns.de](https://chrisdesigns.de).
 
 ## Installation
 
-1. Die neueste APK unter [Releases](https://github.com/chrisdesigns-de/Wurzelwerk-App/releases/latest) auf dem Handy herunterladen.
+1. Die neueste APK unter [Releases](https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest) auf dem Handy herunterladen.
 2. Datei öffnen. Beim ersten Mal fragt Android, ob der Browser bzw. Dateimanager Apps installieren darf – einmal erlauben.
 3. Updates installierst du genauso; deine Daten bleiben erhalten.
 
