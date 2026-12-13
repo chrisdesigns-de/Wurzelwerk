@@ -13,26 +13,34 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: '8.9'
 
       - name: Version festlegen
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           V=$(tr -d ' \n' < VERSION)
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; fi
           echo "VERSION_NAME=$V" >> "$GITHUB_ENV"
           echo "VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           # Neues Release, wenn es für diese Version noch keinen Tag gibt
-          if [[ "$GITHUB_REF" == refs/tags/v* ]] || ! git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null; then
+          rc=0
+          git ls-remote --exit-code --tags "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/v$V" >/dev/null || rc=$?
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] || [ "$rc" -eq 2 ]; then
             echo "DO_RELEASE=1" >> "$GITHUB_ENV"
+          elif [ "$rc" -ne 0 ]; then
+            echo "::error::Tags konnten nicht geprüft werden (Code $rc)"; exit 1
           fi
 
       - name: Signaturschlüssel bereitstellen
@@ -98,14 +106,14 @@ jobs:
           fi
           ls -la out
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: wurzelwerk-apk
           path: out/*.apk
 
       - name: Release veröffentlichen
         if: env.DO_RELEASE == '1' && env.KEYSTORE_FILE != ''
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: v${{ env.VERSION_NAME }}
           target_commitish: ${{ github.sha }}
@@ -115,3 +123,7 @@ jobs:
             Wurzelwerk für Android ${{ env.VERSION_NAME }}
 
             Installation: APK auf dem Handy herunterladen und öffnen. Beim ersten Mal muss die Installation aus unbekannten Quellen für den Browser bzw. Dateimanager erlaubt werden.
+
+      - name: Signaturschlüssel entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"

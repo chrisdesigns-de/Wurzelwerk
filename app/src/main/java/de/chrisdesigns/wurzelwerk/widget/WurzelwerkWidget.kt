@@ -29,6 +29,7 @@ class WurzelwerkWidget : AppWidgetProvider() {
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("widget", Context.MODE_PRIVATE)
 
         fun saveData(ctx: Context, json: String) {
+            if (json.length > 20_000) return
             prefs(ctx).edit().putString("data", json).apply()
             updateAll(ctx)
         }

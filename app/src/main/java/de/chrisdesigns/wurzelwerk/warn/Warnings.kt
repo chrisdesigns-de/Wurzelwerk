@@ -49,6 +49,7 @@ object Warnings {
     private const val API = "https://warnung.bund.de/api31"
     private const val WORK = "nina-warnungen"
     private const val WORK_NOW = "nina-warnungen-jetzt"
+    private val KGS = Regex("^\\d{5}$")
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("warnungen", Context.MODE_PRIVATE)
 
@@ -56,7 +57,8 @@ object Warnings {
 
     fun regions(ctx: Context): List<Region> = try {
         val arr = JSONObject(prefs(ctx).getString("config", "{}")!!).optJSONArray("regions") ?: JSONArray()
-        (0 until arr.length()).map { i -> arr.getJSONObject(i).let { Region(it.getString("kgs"), it.optString("name")) } }
+        (0 until arr.length()).map { i -> arr.getJSONObject(i).let { Region(it.getString("kgs"), it.optString("name").take(80)) } }
+            .filter { KGS.matches(it.kgs) }.take(20)
     } catch (e: Exception) { emptyList() }
 
     private fun level(ctx: Context): String = try {
@@ -64,6 +66,7 @@ object Warnings {
     } catch (e: Exception) { "Moderate" }
 
     fun saveConfig(ctx: Context, json: String) {
+        if (json.length > 10_000) return
         val old = prefs(ctx).getString("config", null)
         prefs(ctx).edit().putString("config", json).apply()
         if (regions(ctx).isEmpty()) {

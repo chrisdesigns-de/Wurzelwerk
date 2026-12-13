@@ -13,7 +13,18 @@ object Gpx {
 
     data class Result(val name: String, val points: List<RoutePoint>)
 
-    fun parse(input: InputStream): Result {
+    private const val MAX_BYTES = 30L * 1024 * 1024
+    private const val MAX_POINTS = 200_000
+
+    fun parse(raw: InputStream): Result {
+        // Größe begrenzen; externe Entitäten werden vom Android-Parser nicht aufgelöst
+        val input = object : InputStream() {
+            var count = 0L
+            override fun read(): Int { val b = raw.read(); if (b >= 0 && ++count > MAX_BYTES) throw IllegalStateException("Datei zu groß"); return b }
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                val n = raw.read(b, off, len); if (n > 0) { count += n; if (count > MAX_BYTES) throw IllegalStateException("Datei zu groß") }; return n
+            }
+        }
         val p = Xml.newPullParser()
         p.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
         p.setInput(input, null)
@@ -47,7 +58,8 @@ object Gpx {
                     "ele" -> if (inPoint) ele = text.toString().trim().toDoubleOrNull()
                     "name" -> if (depthName) { name = text.toString().trim(); depthName = false }
                     "trkpt", "rtept", "wpt" -> {
-                        if (!lat.isNaN() && !lon.isNaN()) current?.add(RoutePoint(lat, lon, ele))
+                        if (!lat.isNaN() && !lon.isNaN() && lat in -90.0..90.0 && lon in -180.0..180.0 && (current?.size ?: 0) < MAX_POINTS)
+                            current?.add(RoutePoint(lat, lon, ele?.takeIf { it.isFinite() && it in -500.0..9000.0 }))
                         inPoint = false
                     }
                 }
@@ -59,7 +71,7 @@ object Gpx {
             rte.size >= 2 -> rte
             else -> wpt
         }
-        return Result(name, simplify(pts))
+        return Result(name.take(120), simplify(pts))
     }
 
     /** Sehr dichte Tracks ausdünnen (Punkte näher als 5 m entfernen). */

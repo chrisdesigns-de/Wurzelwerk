@@ -1,4 +1,5 @@
 import { PRUEF_VORLAGEN } from './data/templates.js';
+import { sanitizeState } from './sanitize.js';
 
 const KEY = 'vorsorge-app';
 const VERSION = 1;
@@ -41,7 +42,7 @@ function migrate(s) {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return migrate(JSON.parse(raw));
+    if (raw) return migrate(sanitizeState(JSON.parse(raw)));
   } catch (e) {
     console.warn('Daten konnten nicht geladen werden', e);
   }
@@ -77,7 +78,7 @@ export const store = {
     if (!data || typeof data !== 'object' || !('household' in data)) {
       throw new Error('Die Datei enthält keine Daten dieser App.');
     }
-    this.state = migrate(data);
+    this.state = migrate(sanitizeState(data));
     this.save();
   },
   reset() {

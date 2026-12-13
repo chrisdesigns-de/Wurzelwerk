@@ -7,6 +7,7 @@ class WurzelwerkApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Notifications.createChannels(this)
+        Files.cleanup(this)
         AndroidGraphicFactory.createInstance(this)
         Reminders.schedulePeriodic(this)
         de.chrisdesigns.wurzelwerk.warn.Warnings.schedule(this)

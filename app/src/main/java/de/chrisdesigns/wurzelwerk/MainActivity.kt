@@ -77,6 +77,12 @@ class MainActivity : ComponentActivity() {
             settings.allowContentAccess = false
             settings.mediaPlaybackRequiresUserGesture = false
             settings.setGeolocationEnabled(true)
+            settings.javaScriptCanOpenWindowsAutomatically = false
+            settings.setSupportMultipleWindows(false)
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.SAFE_BROWSING_ENABLE)) {
+                androidx.webkit.WebSettingsCompat.setSafeBrowsingEnabled(settings, true)
+            }
             addJavascriptInterface(NativeBridge(this@MainActivity), "WurzelwerkNative")
 
             webViewClient = object : WebViewClient() {
@@ -85,15 +91,16 @@ class MainActivity : ComponentActivity() {
 
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val url = request.url
-                    if (url.host == "appassets.androidplatform.net") return false
-                    // tel:, mailto:, sms: und externe Links an andere Apps weitergeben
-                    openExternal(url)
+                    if (url.scheme == "https" && url.host == APP_HOST) return false
+                    // tel:, mailto:, sms:, geo: und Webseiten an andere Apps weitergeben – alles andere blockieren
+                    if (url.scheme in EXTERNAL_SCHEMES) openExternal(url)
                     return true
                 }
             }
 
             webChromeClient = object : WebChromeClient() {
                 override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+                    if (Uri.parse(origin).host != APP_HOST) { callback.invoke(origin, false, false); return }
                     if (hasLocation()) {
                         callback.invoke(origin, true, false)
                     } else {
@@ -103,7 +110,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 override fun onPermissionRequest(request: PermissionRequest) {
-                    if (!request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
+                    if (request.origin?.host != APP_HOST || !request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) {
                         request.deny(); return
                     }
                     if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
@@ -134,18 +141,27 @@ class MainActivity : ComponentActivity() {
         })
 
         if (savedInstanceState != null) webView.restoreState(savedInstanceState)
-        else webView.loadUrl(START_URL + (intent?.getStringExtra(EXTRA_ROUTE) ?: ""))
+        else webView.loadUrl(START_URL + safeRoute(intent?.getStringExtra(EXTRA_ROUTE)))
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_ROUTE)?.let { route ->
+        safeRoute(intent.getStringExtra(EXTRA_ROUTE)).takeIf { it.isNotEmpty() }?.let { route ->
             if (webView.url?.startsWith(START_URL) == true) {
                 webView.evaluateJavascript("location.hash=" + org.json.JSONObject.quote(route), null)
             } else {
                 webView.loadUrl(START_URL + route)
             }
         }
+    }
+
+    /**
+     * Nur bekannte Bereiche der App dürfen per Intent geöffnet werden. Andere Apps können
+     * MainActivity starten; so lassen sich weder Daten einschleusen (#/import) noch fremde Adressen laden.
+     */
+    private fun safeRoute(route: String?): String {
+        if (route.isNullOrEmpty()) return ""
+        return if (ROUTE_OK.matches(route)) route else ""
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -189,7 +205,10 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        const val START_URL = "https://appassets.androidplatform.net/assets/www/index.html"
+        const val APP_HOST = "appassets.androidplatform.net"
+        const val START_URL = "https://$APP_HOST/assets/www/index.html"
+        private val EXTERNAL_SCHEMES = setOf("https", "http", "tel", "mailto", "sms", "smsto", "geo")
+        private val ROUTE_OK = Regex("^#/(start|sos|warnungen|vorrat|rucksack|reisen|wissen|familie|kinder|wetter|blackout|kueche|einstellungen)(/[A-Za-z0-9._~%-]{1,200})?$")
         const val EXTRA_ROUTE = "route"
     }
 }

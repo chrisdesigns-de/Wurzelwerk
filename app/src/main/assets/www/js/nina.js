@@ -5,7 +5,6 @@ import { native, isNative } from './native.js';
 import { KREISE } from './data/kreise.js';
 
 const API = 'https://warnung.bund.de/api31';
-const PROXY = './api/nina.php?p=';
 const MAX_AGE = 10 * 60 * 1000;
 
 export const SEVERITY = {
@@ -63,12 +62,7 @@ async function fetchText(url, ms = 12000) {
 
 async function getJSON(path) {
   if (isNative) return JSON.parse(await nativeGet(API + path));
-  try {
-    return JSON.parse(await fetchText(API + path));
-  } catch (e) {
-    // Fallback über den eigenen Webspace, falls der Browser den direkten Abruf blockiert
-    return JSON.parse(await fetchText(PROXY + encodeURIComponent(path.replace(/^\//, ''))));
-  }
+  return JSON.parse(await fetchText(API + path));
 }
 
 // ---------- Zwischenspeicher ----------

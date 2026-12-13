@@ -35,6 +35,7 @@ class NativeBridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun shareText(title: String, text: String) {
+        if (text.length > 200_000) return
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, title)
@@ -46,7 +47,9 @@ class NativeBridge(private val activity: MainActivity) {
     /** Speichert Text als Datei und öffnet das Teilen-Menü (z. B. „In Dateien speichern“). */
     @JavascriptInterface
     fun saveFile(name: String, mime: String, content: String) {
-        activity.runOnUiThread { Files.share(activity, name, mime, content) }
+        if (content.length > 20_000_000) return
+        val type = if (mime in setOf("application/json", "text/calendar", "text/plain", "application/gpx+xml")) mime else "application/octet-stream"
+        activity.runOnUiThread { Files.share(activity, name.take(80), type, content) }
     }
 
     @JavascriptInterface
@@ -59,6 +62,7 @@ class NativeBridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun setSchedule(json: String) {
+        if (json.length > 500_000) return
         Reminders.saveSchedule(activity, json)
     }
 
@@ -70,7 +74,9 @@ class NativeBridge(private val activity: MainActivity) {
     /** Abruf für die Web-Oberfläche (nur erlaubte Dienste), Antwort als Ereignis „http“. */
     @JavascriptInterface
     fun httpGet(id: String, url: String) {
-        val allowed = url.startsWith("https://warnung.bund.de/api31/")
+        val u = android.net.Uri.parse(url)
+        val allowed = u.scheme == "https" && u.host == "warnung.bund.de" && u.port == -1 &&
+            u.encodedUserInfo == null && (u.path ?: "").startsWith("/api31/") && !(u.path ?: "").contains("..")
         Thread {
             val detail = JSONObject().put("type", "http").put("id", id)
             try {
@@ -123,7 +129,7 @@ class NativeBridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun openTour(contactsJson: String) {
-        TourStore.saveContacts(activity, contactsJson)
+        if (contactsJson.length <= 20_000) TourStore.saveContacts(activity, contactsJson)
         activity.runOnUiThread { activity.startActivity(Intent(activity, TourActivity::class.java)) }
     }
 }

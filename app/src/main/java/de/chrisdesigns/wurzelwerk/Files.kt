@@ -10,6 +10,7 @@ object Files {
     /** Schreibt Text in eine Datei und öffnet das Teilen-Menü (Speichern, Messenger, E-Mail …). */
     fun share(ctx: Context, name: String, mime: String, content: String, title: String = name) {
         val dir = File(ctx.cacheDir, "shared").apply { mkdirs() }
+        cleanup(ctx)
         val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
         val file = File(dir, safe).apply { writeText(content, Charsets.UTF_8) }
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)
@@ -22,6 +23,16 @@ object Files {
         val chooser = Intent.createChooser(send, title)
         if (ctx !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         ctx.startActivity(chooser)
+    }
+
+    /**
+     * Geteilte Dateien (z. B. Datensicherungen mit dem Notfallplan) nicht dauerhaft im Cache liegen lassen:
+     * alles älter als eine Stunde wird gelöscht.
+     */
+    fun cleanup(ctx: Context, maxAgeMs: Long = 60 * 60 * 1000L) {
+        val dir = File(ctx.cacheDir, "shared")
+        val limit = System.currentTimeMillis() - maxAgeMs
+        dir.listFiles()?.forEach { if (it.lastModified() < limit) it.delete() }
     }
 
     fun slug(s: String) = s.lowercase()

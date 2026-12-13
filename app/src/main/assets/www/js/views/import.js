@@ -1,6 +1,7 @@
 import { store, uid } from '../store.js';
 import { icon, esc, header, empty, toast, confirmDialog } from '../ui.js';
 import { decodePayload, expand } from '../share.js';
+import { sanitizeValue } from '../sanitize.js';
 
 const cache = new Map();
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -46,8 +47,19 @@ export default {
   async mounted(_, param) {
     if (cache.has(param)) return;
     try {
-      const data = expand(await decodePayload(param), uid);
-      if (!data || !['rucksack', 'reise', 'plan'].includes(data.t) || !data.d) throw new Error('Der Link enthält keine Daten aus Wurzelwerk.');
+      const raw = sanitizeValue(await decodePayload(param));
+      if (!raw || typeof raw !== 'object' || !raw.d || typeof raw.d !== 'object') throw new Error('Der Link enthält keine Daten aus Wurzelwerk.');
+      const data = sanitizeValue(expand(raw, uid));
+      if (!data || !['rucksack', 'reise', 'plan'].includes(data.t) || !data.d || typeof data.d !== 'object') throw new Error('Der Link enthält keine Daten aus Wurzelwerk.');
+      const d = data.d;
+      if (data.t !== 'plan' && !Array.isArray(d.items)) throw new Error('Der Link enthält keine Daten aus Wurzelwerk.');
+      if (data.t === 'plan') {
+        if (!Array.isArray(d.kontakte)) d.kontakte = [];
+        if (!Array.isArray(d.aufgaben)) d.aufgaben = [];
+        if (!d.felder || typeof d.felder !== 'object' || Array.isArray(d.felder)) d.felder = {};
+      }
+      if (typeof d.name !== 'string' && data.t !== 'plan') d.name = 'Geteilte Liste';
+      d.items && (d.items = d.items.filter(i => i && typeof i === 'object' && typeof i.name === 'string'));
       cache.set(param, { data });
     } catch (e) {
       const own = e && /Wurzelwerk|Browser|unvollständig/.test(e.message || '');

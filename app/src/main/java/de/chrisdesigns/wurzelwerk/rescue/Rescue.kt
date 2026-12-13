@@ -47,7 +47,7 @@ object Rescue {
         } catch (e: Exception) { FALLBACK }
         val version = Regex("""V(\d+)_(\d+)""").find(url)?.let { "${it.groupValues[1]}.${it.groupValues[2]}" } ?: ""
         val zip = File(ctx.cacheDir, "rettungspunkte.zip")
-        Net.download(url, zip) { done, total ->
+        Net.download(url, zip, maxBytes = 60L * 1024 * 1024) { done, total ->
             progress(if (total > 0) "Lade … ${done * 100 / total} %" else "Lade … ${done / 1_000_000} MB")
         }
         progress("Bereite Daten auf …")
@@ -55,7 +55,8 @@ object Rescue {
         ZipInputStream(zip.inputStream().buffered()).use { zin ->
             while (true) {
                 val e = zin.nextEntry ?: break
-                if (!e.isDirectory && e.name.lowercase().endsWith(".gpx")) parse(NonClosing(zin), points)
+                if (!e.isDirectory && e.name.lowercase().endsWith(".gpx")) parse(Limited(zin, 300L * 1024 * 1024), points)
+                if (points.size > MAX_POINTS) throw IllegalStateException("Unerwartet viele Rettungspunkte – Datei verworfen")
             }
         }
         zip.delete()
@@ -76,9 +77,21 @@ object Rescue {
 
     private fun clean(s: String) = s.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ').trim()
 
-    private class NonClosing(val inner: InputStream) : InputStream() {
-        override fun read() = inner.read()
-        override fun read(b: ByteArray, off: Int, len: Int) = inner.read(b, off, len)
+    private const val MAX_POINTS = 500_000
+
+    /** Liest höchstens [limit] Bytes (Schutz vor „Zip-Bomben“) und schließt den Zip-Strom nicht. */
+    private class Limited(val inner: InputStream, val limit: Long) : InputStream() {
+        private var count = 0L
+        override fun read(): Int {
+            val b = inner.read()
+            if (b >= 0 && ++count > limit) throw IllegalStateException("Datei zu groß")
+            return b
+        }
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            val n = inner.read(b, off, len)
+            if (n > 0) { count += n; if (count > limit) throw IllegalStateException("Datei zu groß") }
+            return n
+        }
         override fun close() {}
     }
 
@@ -110,7 +123,8 @@ object Rescue {
                     "cmt" -> cmt = text.toString().trim()
                     "wpt" -> {
                         inWpt = false
-                        if (!lat.isNaN() && !lon.isNaN() && name.isNotEmpty()) out.add(RescuePoint(lat, lon, name, desc.ifEmpty { cmt }))
+                        if (!lat.isNaN() && !lon.isNaN() && lat in -90.0..90.0 && lon in -180.0..180.0 && name.isNotEmpty() && out.size <= MAX_POINTS)
+                            out.add(RescuePoint(lat, lon, name.take(40), desc.ifEmpty { cmt }.take(300)))
                     }
                 }
             }
