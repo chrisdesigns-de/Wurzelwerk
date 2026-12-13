@@ -26,12 +26,14 @@ jobs:
 
       - name: Version festlegen
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            echo "VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-          else
-            echo "VERSION_NAME=0.0.${GITHUB_RUN_NUMBER}-dev" >> "$GITHUB_ENV"
-          fi
+          V=$(tr -d ' \n' < VERSION)
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; fi
+          echo "VERSION_NAME=$V" >> "$GITHUB_ENV"
           echo "VERSION_CODE=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          # Neues Release, wenn es für diese Version noch keinen Tag gibt
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] || ! git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null; then
+            echo "DO_RELEASE=1" >> "$GITHUB_ENV"
+          fi
 
       - name: Signaturschlüssel bereitstellen
         env:
@@ -92,9 +94,11 @@ jobs:
           path: out/*.apk
 
       - name: Release veröffentlichen
-        if: startsWith(github.ref, 'refs/tags/v') && env.KEYSTORE_FILE != ''
+        if: env.DO_RELEASE == '1' && env.KEYSTORE_FILE != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.VERSION_NAME }}
+          target_commitish: ${{ github.sha }}
           name: Wurzelwerk ${{ env.VERSION_NAME }}
           files: out/wurzelwerk-${{ env.VERSION_NAME }}.apk
           body: |

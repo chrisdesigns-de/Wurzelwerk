@@ -19,7 +19,7 @@ git add app/src/main/assets/www && git commit -m "Web-App aktualisiert"
 
 ## Bauen
 
-GitHub Actions baut bei jedem Push (Debug-APK als Artefakt). Ein Tag `vX.Y.Z` erzeugt ein signiertes Release mit APK.
+GitHub Actions baut bei jedem Push (Debug-APK als Artefakt). Für ein neues Release die Versionsnummer in `VERSION` erhöhen und pushen – der Workflow legt dann den Tag `vX.Y.Z` an und veröffentlicht die signierte APK.
 
 Lokal: Android Studio oder `gradle assembleDebug` (JDK 17, Gradle 8.9).
 
