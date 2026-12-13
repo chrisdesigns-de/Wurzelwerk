@@ -139,7 +139,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(EXTRA_ROUTE)?.let { webView.loadUrl(START_URL + it) }
+        intent.getStringExtra(EXTRA_ROUTE)?.let { route ->
+            if (webView.url?.startsWith(START_URL) == true) {
+                webView.evaluateJavascript("location.hash=" + org.json.JSONObject.quote(route), null)
+            } else {
+                webView.loadUrl(START_URL + route)
+            }
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -172,6 +178,13 @@ class MainActivity : ComponentActivity() {
             webView.evaluateJavascript(
                 "window.dispatchEvent(new CustomEvent('wurzelwerk-native',{detail:{type:'$type',status:'$status'}}))", null
             )
+        }
+    }
+
+    /** Beliebiges Ereignis an die Web-Oberfläche (JSON-Objekt als detail) */
+    fun sendJson(detail: org.json.JSONObject) {
+        runOnUiThread {
+            webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('wurzelwerk-native',{detail:$detail}))", null)
         }
     }
 

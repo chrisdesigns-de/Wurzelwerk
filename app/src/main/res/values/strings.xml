@@ -3,4 +3,5 @@
     <string name="app_name">Wurzelwerk</string>
     <string name="map_title">Offline-Karte</string>
     <string name="tour_title">Tour-Tracker</string>
+    <string name="widget_desc">Vorsorge-Status, nächste Aufgaben, amtliche Warnungen und SOS</string>
 </resources>

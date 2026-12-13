@@ -5,6 +5,8 @@ import { overall, vorratStatus, rucksackStatus, planStatus, pruefStatus, nextTri
 import { cached, isStale, loadWeather, activeAlerts } from '../weather.js';
 import { alertCard } from './wetter.js';
 import { isNative } from '../native.js';
+import { currentWarnings } from '../nina.js';
+import { warnRow, refreshWarnings } from './warnungen.js';
 
 let wxLoading = false;
 
@@ -39,6 +41,12 @@ export default {
 
       ${s.settings.blackout && s.settings.blackout.active ? `<a class="card dark row" style="text-decoration:none" href="#/blackout"><span class="lead accent">${icon('bolt')}</span><span class="grow"><span class="title">Blackout-Modus aktiv</span><span class="meta on-dark-muted">Zur Checkliste für den Stromausfall</span></span>${icon('chevron', 18)}</a>` : banner('start')}
       ${(() => {
+        const ws = currentWarnings(s).filter(w => !/cancel/i.test(w.msgType));
+        if (!ws.length) return '';
+        return `<h2 class="section-title">Amtliche Warnungen</h2><div class="list">${ws.slice(0, 3).map(w => warnRow(w, (s.settings.warnRegions || []).length > 1)).join('')}</div>
+          ${ws.length > 3 ? `<a class="btn block" href="#/warnungen">Alle ${ws.length} Warnungen</a>` : ''}`;
+      })()}
+      ${(() => {
         const o = s.settings.wetterOrt;
         const al = o ? activeAlerts(cached(o.lat, o.lon)) : [];
         return al.length ? al.slice(0, 2).map(a => alertCard(a, true)).join('') + `<a class="btn block" href="#/wetter">${icon('cloud', 18)} Alle Warnungen und Wetter</a>` : '';
@@ -72,6 +80,7 @@ export default {
         <a class="tile" href="#/wissen"><span class="ic-wrap">${icon('book')}</span>Ratgeber</a>
         <a class="tile" href="#/familie"><span class="ic-wrap">${icon('family')}</span>Notfallplan</a>
         <a class="tile" href="#/kinder"><span class="ic-wrap">${icon('star')}</span>Kinder</a>
+        <a class="tile" href="#/warnungen"><span class="ic-wrap">${icon('bell')}</span>Warnungen</a>
         <a class="tile" href="#/wetter"><span class="ic-wrap">${icon('cloudsun')}</span>Wetter</a>
         <a class="tile" href="#/kueche"><span class="ic-wrap">${icon('cup')}</span>Notfallküche</a>
         <a class="tile" href="#/blackout"><span class="ic-wrap">${icon('bolt')}</span>Stromausfall</a>
@@ -86,13 +95,14 @@ export default {
       </section>` : ''}
 
       <section class="card">
-        <p class="small muted">${icon('info', 16)} Diese App ersetzt keine amtlichen Warnungen. Für Warnmeldungen nutze die Warn-App NINA, Cell Broadcast und das Radio.</p>
+        <p class="small muted">${icon('info', 16)} Die Warnungen in Wurzelwerk stammen von NINA (warnung.bund.de). Verlass dich im Ernstfall zusätzlich auf Cell Broadcast, Radio und Sirenen.</p>
       </section>
     `;
   },
 
   async mounted(el) {
     if (!store.state.settings.onboarded) { welcomeMounted(el); return; }
+    refreshWarnings();
     const o = store.state.settings.wetterOrt;
     if (!o || wxLoading || !navigator.onLine || !isStale(cached(o.lat, o.lon))) return;
     wxLoading = true;

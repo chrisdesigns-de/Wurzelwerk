@@ -14,8 +14,10 @@ import importView from './views/import.js';
 import kueche from './views/kueche.js';
 import blackout from './views/blackout.js';
 import wetter from './views/wetter.js';
+import warnungen from './views/warnungen.js';
+import { syncNative } from './nativesync.js';
 
-const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter };
+const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter, warnungen };
 
 const NAV = [
   ['start', 'Start', 'home'],
@@ -68,7 +70,7 @@ window.addEventListener('hashchange', () => {
   render();
 });
 
-store.subscribe(s => { render({ keepScroll: true }); syncReminders(s); });
+store.subscribe(s => { render({ keepScroll: true }); syncReminders(s); syncNative(s); });
 
 // Ereignisse zentral verteilen: data-act (Klick), data-change (Eingabe)
 viewEl.addEventListener('click', e => {
@@ -99,6 +101,7 @@ viewEl.addEventListener('submit', e => {
 current = parseRoute();
 render();
 syncReminders(store.state);
+syncNative(store.state);
 
 // Offline-Unterstützung und Updates
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.WurzelwerkNative) {

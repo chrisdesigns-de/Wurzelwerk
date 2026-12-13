@@ -300,3 +300,16 @@ body.onboarding main { padding-bottom: 24px; }
 .welcome-dots span.on { width: 22px; background: var(--primary); }
 .welcome-nav { flex-wrap: nowrap; }
 .welcome-nav .grow { flex: 1; }
+
+/* Warnungen (NINA) */
+.lead.sev-danger { background: var(--danger-bg); color: var(--danger); }
+.lead.sev-warn { background: var(--warn-bg); color: var(--warn-text); }
+.lead.sev-info { color: var(--primary); }
+.lead.sev-ok { color: var(--primary); }
+.alert-card.sev-border-danger { border-left: 6px solid var(--danger); }
+.alert-card.sev-border-warn { border-left: 6px solid #F08A3C; }
+.alert-card.sev-border-info, .alert-card.sev-border-ok { border-left: 6px solid var(--primary); }
+.chip svg { vertical-align: -2px; margin-left: 2px; }
+.utm { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; letter-spacing: .02em; }
+.rp-box { display: flex; gap: 12px; align-items: center; }
+.rp-sign { flex: none; min-width: 56px; padding: 0 8px; height: 52px; white-space: nowrap; border-radius: 10px; background: #1F7A3A; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; text-align: center; line-height: 1.1; border: 2px solid #fff; }

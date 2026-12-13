@@ -13,6 +13,8 @@ object Notifications {
     const val CH_TOUR_ALARM = "tour_alarm"
     const val CH_TOUR_RUNNING = "tour_laufend"
     const val CH_TOUR_ROUTE = "tour_route"
+    const val CH_WARN = "warnungen"
+    const val CH_WARN_INFO = "warnungen_info"
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -30,6 +32,17 @@ object Notifications {
         nm.createNotificationChannel(
             NotificationChannel(CH_TOUR_RUNNING, "Tour läuft", NotificationManager.IMPORTANCE_LOW).apply {
                 description = "Zeigt an, dass der Tour-Tracker aktiv ist"
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_WARN, "Amtliche Warnungen", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Warnungen aus NINA (warnung.bund.de) für deine Regionen"
+                enableVibration(true)
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_WARN_INFO, "Hinweise und Entwarnungen", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Weniger dringende Meldungen und Entwarnungen aus NINA"
             }
         )
         nm.createNotificationChannel(

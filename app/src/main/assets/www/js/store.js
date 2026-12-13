@@ -22,7 +22,7 @@ function defaults() {
     reisen: [],
     plan: { kontakte: [], felder: {}, aufgaben: [], gesundheit: '' },
     kinder: { sterne: 0, missionen: {}, quizBest: 0, spielBest: 0 },
-    settings: { onboarded: false, supportHidden: false, supportShownAt: null, notify: false, productLookup: false },
+    settings: { onboarded: false, supportHidden: false, supportShownAt: null, notify: false, productLookup: false, warnRegions: [], warnLevel: 'Moderate' },
     produkte: {},
   };
 }

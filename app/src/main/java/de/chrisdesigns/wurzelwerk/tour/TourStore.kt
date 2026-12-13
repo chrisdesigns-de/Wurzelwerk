@@ -126,6 +126,7 @@ object TourStore {
         if (t.lastLat != null && t.lastLon != null) {
             sb.append(" Letzter bekannter Standort (${fmtTime(t.lastTime ?: 0)}): ")
             sb.append(String.format(java.util.Locale.ROOT, "%.5f, %.5f", t.lastLat, t.lastLon))
+            sb.append(" (UTM ").append(de.chrisdesigns.wurzelwerk.utm.Utm.format(t.lastLat, t.lastLon)).append(")")
             sb.append(" – https://www.openstreetmap.org/?mlat=")
             sb.append(String.format(java.util.Locale.ROOT, "%.5f&mlon=%.5f#map=16/%.5f/%.5f", t.lastLat, t.lastLon, t.lastLat, t.lastLon))
         }

@@ -27,6 +27,10 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import de.chrisdesigns.wurzelwerk.Files
+import de.chrisdesigns.wurzelwerk.rescue.Rescue
+import de.chrisdesigns.wurzelwerk.rescue.RescuePoint
+import de.chrisdesigns.wurzelwerk.utm.Utm
+import android.content.Intent
 import de.chrisdesigns.wurzelwerk.Ui
 import de.chrisdesigns.wurzelwerk.route.Geo
 import de.chrisdesigns.wurzelwerk.route.Gpx
@@ -79,6 +83,7 @@ class MapActivity : ComponentActivity() {
     // Navigation
     private var navRoute: Route? = null
     private var follow = true
+    private var focusMe = false
     private var offCount = 0
     private var offWarned = false
 
@@ -107,6 +112,7 @@ class MapActivity : ComponentActivity() {
         when {
             MapRegions.installed(this).isEmpty() -> showRegions()
             route != null -> showMap(Mode.NAV, route)
+            intent.getBooleanExtra(EXTRA_RESCUE, false) -> { focusMe = true; showMap(Mode.VIEW) }
             intent.getBooleanExtra(EXTRA_ROUTES, false) -> showRoutes()
             else -> showMap(Mode.VIEW)
         }
@@ -186,12 +192,11 @@ class MapActivity : ComponentActivity() {
         // Planung: Linie + Wegpunkte, Tippen fügt Punkte hinzu
         if (m == Mode.PLAN) {
             planLine = line(emptyList(), 0xCC1E6B2E.toInt(), 5).also { layers.add(it) }
-            layers.add(object : Layer() {
-                override fun draw(boundingBox: BoundingBox, zoomLevel: Byte, canvas: Canvas, topLeftPoint: Point) {}
-                override fun onTap(tapLatLong: LatLong, layerXY: Point, tapXY: Point): Boolean {
-                    addPlanPoint(RoutePoint(tapLatLong.latitude, tapLatLong.longitude)); return true
-                }
-            })
+        }
+
+        // Rettungspunkte (KWF)
+        if (Rescue.installed(this)) {
+            layers.add(RescueLayer(this, { mapView?.model?.mapViewPosition?.zoomLevel?.toInt() ?: 0 }) { showRescue(it) })
         }
 
         // eigener Standort
@@ -202,6 +207,14 @@ class MapActivity : ComponentActivity() {
             m == Mode.VIEW && track.isNotEmpty() -> LatLong(track.last().first, track.last().second)
             last != null -> last
             else -> bbox.centerPoint
+        }
+        if (m == Mode.PLAN) {
+            layers.add(object : Layer() {
+                override fun draw(boundingBox: BoundingBox, zoomLevel: Byte, canvas: Canvas, topLeftPoint: Point) {}
+                override fun onTap(tapLatLong: LatLong, layerXY: Point, tapXY: Point): Boolean {
+                    addPlanPoint(RoutePoint(tapLatLong.latitude, tapLatLong.longitude)); return true
+                }
+            })
         }
         position = FixedPixelCircle(start, 9f, paint(0xFF2F80ED.toInt(), 0f, Style.FILL), paint(0xFFFFFFFF.toInt(), 4f, Style.STROKE))
             .also { it.isVisible = false; layers.add(it) }
@@ -216,7 +229,7 @@ class MapActivity : ComponentActivity() {
         root.addView(buildPanel(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
         root.addView(buildBar(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         root.addView(TextView(this).apply {
-            text = "© OpenStreetMap-Mitwirkende"
+            text = "© OpenStreetMap-Mitwirkende" + if (Rescue.installed(this@MapActivity)) "\n" + Rescue.ATTRIBUTION else ""
             textSize = 10f
             setTextColor(0xFF333333.toInt())
             setBackgroundColor(0xB3FFFFFF.toInt())
@@ -416,9 +429,10 @@ class MapActivity : ComponentActivity() {
         showPosition(loc)
         val ll = LatLong(loc.latitude, loc.longitude)
         when (mode) {
-            Mode.VIEW -> if (!centeredOnFix && TourStore.track(this).isEmpty()) {
+            Mode.VIEW -> if (!centeredOnFix && (focusMe || TourStore.track(this).isEmpty())) {
                 centeredOnFix = true
                 mapView?.setCenter(ll)
+                if (focusMe) mapView?.setZoomLevel(15)
             }
             Mode.PLAN -> {}
             Mode.NAV -> {
@@ -431,6 +445,28 @@ class MapActivity : ComponentActivity() {
                 }
                 updatePanel(if (offWarned) m.distanceM else null, m.alongM)
             }
+        }
+    }
+
+    private fun showRescue(p: RescuePoint) {
+        val me = position?.takeIf { it.isVisible }?.position
+        val sb = StringBuilder()
+        if (p.desc.isNotBlank()) sb.append(p.desc).append("\n\n")
+        if (me != null) {
+            val d = Geo.distance(me.latitude, me.longitude, p.lat, p.lon)
+            val dirs = arrayOf("N", "NO", "O", "SO", "S", "SW", "W", "NW")
+            val b = Rescue.bearing(me.latitude, me.longitude, p.lat, p.lon)
+            sb.append("Entfernung: ").append(Geo.fmtDistance(d)).append(" Richtung ").append(dirs[((b + 22.5) / 45).toInt() % 8]).append("\n")
+        }
+        sb.append("UTM: ").append(Utm.format(p.lat, p.lon)).append("\n")
+        sb.append(String.format(java.util.Locale.ROOT, "Dezimal: %.5f, %.5f", p.lat, p.lon)).append("\n\n")
+        sb.append("Am Notruf sagen: „Ich bin am Rettungspunkt ").append(p.name).append("“.\n\n").append(Rescue.ATTRIBUTION)
+        runOnUiThread {
+            AlertDialog.Builder(this).setTitle("Rettungspunkt " + p.name).setMessage(sb.toString())
+                .setPositiveButton("112 anrufen") { _, _ ->
+                    try { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112"))) } catch (e: Exception) { }
+                }
+                .setNegativeButton("Schließen", null).show()
         }
     }
 
@@ -564,8 +600,10 @@ class MapActivity : ComponentActivity() {
         destroyMap()
         screen = Screen.REGIONS
         val col = Ui.column(this)
-        col.addView(Ui.title(this, "Offline-Karten"))
+        col.addView(Ui.title(this, "Offline-Daten"))
         col.addView(Ui.text(this, "Lade die Karten für deine Region einmal herunter – danach funktioniert die Karte ohne Internet. Die Dateien sind groß, am besten im WLAN laden.", color = Ui.MUTED))
+        col.addView(rescueCard())
+        col.addView(Ui.label(this, "Kartendateien"))
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         regionList = list
         col.addView(list)
@@ -613,6 +651,72 @@ class MapActivity : ComponentActivity() {
         if (!loading) stopRefresh()
     }
 
+    private var rescueBusy = false
+    private var rescueText: TextView? = null
+
+    private fun rescueCard(): View {
+        val card = Ui.card(this)
+        card.addView(Ui.text(this, "Rettungspunkte im Wald", 17f, bold = true))
+        rescueText = Ui.text(this, "", 13f, Ui.MUTED).also { card.addView(it) }
+        fun refreshText() {
+            rescueText?.text = when {
+                rescueBusy -> rescueText?.text
+                Rescue.installed(this) -> "Version ${Rescue.version(this)} · ${Rescue.count(this)} Punkte · ${Rescue.ATTRIBUTION}"
+                else -> "Nummerierte Treffpunkte an Waldwegen, die der Rettungsdienst kennt. Etwa 6 MB, Daten des KWF (Lizenz CC BY-ND 4.0)."
+            }
+        }
+        refreshText()
+        if (Rescue.installed(this)) {
+            card.addView(row(
+                Ui.button(this, "Aktualisieren") { startRescueDownload() },
+                Ui.button(this, "Löschen") {
+                    AlertDialog.Builder(this).setMessage("Rettungspunkte löschen?")
+                        .setPositiveButton("Löschen") { _, _ -> Rescue.delete(this); showRegions() }
+                        .setNegativeButton("Abbrechen", null).show()
+                },
+            ))
+        } else {
+            card.addView(Ui.button(this, "Rettungspunkte laden", primary = true) { askRescueTerms() })
+        }
+        return card
+    }
+
+    private fun askRescueTerms() {
+        AlertDialog.Builder(this)
+            .setTitle("Nutzungsbedingungen")
+            .setMessage("Die Rettungspunkte stellt das KWF (Kuratorium für Waldarbeit und Forsttechnik) kostenlos bereit. " +
+                "Sie werden unverändert angezeigt (Lizenz CC BY-ND 4.0). Für Richtigkeit und Vollständigkeit übernimmt das KWF keine Gewähr – " +
+                "im Zweifel gilt das Schild vor Ort.\n\nMit dem Laden akzeptierst du die Bedingungen auf rettungspunkte-forst.de.")
+            .setPositiveButton("Verstanden, laden") { _, _ -> startRescueDownload() }
+            .setNeutralButton("Bedingungen lesen") { _, _ ->
+                try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kwf2020.kwf-online.de/rettungspunkte-download/"))) } catch (e: Exception) { }
+            }
+            .setNegativeButton("Abbrechen", null)
+            .show()
+    }
+
+    private fun startRescueDownload() {
+        if (rescueBusy) return
+        rescueBusy = true
+        rescueText?.text = "Starte Download …"
+        Thread {
+            val err = try {
+                Rescue.download(applicationContext) { msg -> runOnUiThread { rescueText?.text = msg } }
+                null
+            } catch (e: Exception) { e.message ?: "unbekannter Fehler" }
+            runOnUiThread {
+                rescueBusy = false
+                if (err != null) {
+                    AlertDialog.Builder(this).setMessage("Die Rettungspunkte konnten nicht geladen werden ($err). Prüfe die Internetverbindung und versuch es erneut.")
+                        .setPositiveButton("OK", null).show()
+                } else {
+                    Toast.makeText(this, "${Rescue.count(this)} Rettungspunkte gespeichert", Toast.LENGTH_LONG).show()
+                }
+                if (screen == Screen.REGIONS) showRegions()
+            }
+        }.start()
+    }
+
     private fun askDownload(r: Region) {
         AlertDialog.Builder(this)
             .setTitle("Karte ${r.name}")
@@ -654,5 +758,6 @@ class MapActivity : ComponentActivity() {
     companion object {
         const val EXTRA_ROUTE_ID = "routeId"
         const val EXTRA_ROUTES = "routes"
+        const val EXTRA_RESCUE = "rescue"
     }
 }

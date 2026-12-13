@@ -6,6 +6,11 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.webkit.JavascriptInterface
 import de.chrisdesigns.wurzelwerk.map.MapActivity
+import de.chrisdesigns.wurzelwerk.rescue.Rescue
+import de.chrisdesigns.wurzelwerk.warn.Warnings
+import de.chrisdesigns.wurzelwerk.widget.WurzelwerkWidget
+import org.json.JSONArray
+import org.json.JSONObject
 import de.chrisdesigns.wurzelwerk.tour.TourActivity
 import de.chrisdesigns.wurzelwerk.tour.TourStore
 
@@ -60,6 +65,60 @@ class NativeBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun openMap() {
         activity.runOnUiThread { activity.startActivity(Intent(activity, MapActivity::class.java)) }
+    }
+
+    /** Abruf für die Web-Oberfläche (nur erlaubte Dienste), Antwort als Ereignis „http“. */
+    @JavascriptInterface
+    fun httpGet(id: String, url: String) {
+        val allowed = url.startsWith("https://warnung.bund.de/api31/")
+        Thread {
+            val detail = JSONObject().put("type", "http").put("id", id)
+            try {
+                if (!allowed) throw Net.HttpError(403)
+                detail.put("ok", true).put("status", 200).put("body", Net.getText(url))
+            } catch (e: Net.HttpError) {
+                detail.put("ok", false).put("status", e.status)
+            } catch (e: Exception) {
+                detail.put("ok", false).put("status", 0)
+            }
+            activity.sendJson(detail)
+        }.start()
+    }
+
+    @JavascriptInterface
+    fun setWarnConfig(json: String) {
+        Warnings.saveConfig(activity.applicationContext, json)
+    }
+
+    @JavascriptInterface
+    fun setWidgetData(json: String) {
+        WurzelwerkWidget.saveData(activity.applicationContext, json)
+    }
+
+    @JavascriptInterface
+    fun rescueStatus(): String = JSONObject()
+        .put("installed", Rescue.installed(activity))
+        .put("count", Rescue.count(activity))
+        .put("version", Rescue.version(activity))
+        .toString()
+
+    @JavascriptInterface
+    fun nearestRescue(lat: Double, lon: Double): String {
+        if (!Rescue.installed(activity)) return "[]"
+        val arr = JSONArray()
+        Rescue.nearest(activity, lat, lon).forEach {
+            arr.put(JSONObject().put("name", it.point.name).put("desc", it.point.desc)
+                .put("lat", it.point.lat).put("lon", it.point.lon)
+                .put("dist", it.distance).put("bearing", it.bearing))
+        }
+        return arr.toString()
+    }
+
+    @JavascriptInterface
+    fun openRescue() {
+        activity.runOnUiThread {
+            activity.startActivity(Intent(activity, MapActivity::class.java).putExtra(MapActivity.EXTRA_RESCUE, true))
+        }
     }
 
     @JavascriptInterface

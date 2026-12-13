@@ -1,6 +1,6 @@
 // Service Worker: hält alle Dateien der App offline bereit.
 // Bei jeder Änderung an den Dateien die Versionsnummer erhöhen.
-const CACHE = 'wurzelwerk-v9';
+const CACHE = 'wurzelwerk-v10';
 
 const FILES = [
   './',
@@ -26,6 +26,11 @@ const FILES = [
   './js/views/blackout.js',
   './js/views/wetter.js',
   './js/views/willkommen.js',
+  './js/views/warnungen.js',
+  './js/nina.js',
+  './js/utm.js',
+  './js/nativesync.js',
+  './js/data/kreise.js',
   './js/data/templates.js',
   './js/views/start.js',
   './js/views/vorrat.js',
@@ -66,7 +71,7 @@ self.addEventListener('activate', event => {
 // Antwortet das Netz nicht innerhalb von 3 Sekunden, wird ebenfalls der Cache genutzt.
 self.addEventListener('fetch', event => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin || new URL(req.url).pathname.includes('/api/')) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const fromNet = fetch(req, { cache: 'no-cache' }).then(res => {

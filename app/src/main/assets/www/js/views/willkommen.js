@@ -62,9 +62,10 @@ function steps(s) {
       title: 'Wissen & Notfall',
       body: features([
         ['book', 'Ratgeber', 'Kompakte Tipps zu Stromausfall, Hochwasser, Hitze und mehr – mit Quellen.'],
-        ['sos', 'SOS', 'Notrufnummern, Standort teilen, Taschenlampe und Signale.'],
+        ['sos', 'SOS', 'Notrufnummern, Standort mit UTM-Koordinaten teilen, Taschenlampe und Signale.'],
         ['moon', 'Blackout-Modus', 'Schwarzer Bildschirm, wenig Akku, nur das Wichtigste.'],
-        ['cloudsun', 'Wetter & Warnungen', 'Vorhersage und amtliche Warnungen vom Deutschen Wetterdienst.'],
+        ['bell', 'Amtliche Warnungen', 'Meldungen aus NINA für deine Kreise – in der Android-App auch als Benachrichtigung.'],
+        ['cloudsun', 'Wetter', 'Vorhersage und Unwetterwarnungen vom Deutschen Wetterdienst.'],
       ]),
     },
   ];
@@ -75,6 +76,7 @@ function steps(s) {
       body: features([
         ['pin', 'Offline-Karte', 'Lade die Karte deiner Region einmal herunter – danach klappt sie auch im Funkloch.'],
         ['compass', 'Routenplanung', 'Wanderungen per Fingertipp planen oder als GPX importieren – mit Strecke, Gehzeit und Navigation.'],
+        ['cross', 'Rettungspunkte', 'Die nummerierten Rettungspunkte im Wald offline auf der Karte und im SOS-Bereich.'],
         ['mountain', 'Tour-Tracker', 'Melde deine Tour an. Bist du nicht rechtzeitig zurück, schlägt die App eine vorbereitete Nachricht an deinen Notfallkontakt vor.'],
       ]),
     });
@@ -88,7 +90,7 @@ function steps(s) {
         ['check', 'Kein Tracking, keine Werbung, keine Analyse', 'Nicht mal ein Cookie-Banner – es gibt schlicht nichts zu fragen.'],
         ['check', 'Alles bleibt auf deinem Gerät', 'Deine Listen und dein Notfallplan werden nirgendwohin übertragen. Sichern kannst du sie selbst als Datei.'],
       ])}
-      <p class="small muted">Nur wenn du es selbst antippst – Wetter abrufen${isNative ? ', Karten laden' : ''} oder Produktnamen nachschlagen – holt die App Daten aus dem Internet. Dabei wird nur das Nötigste gesendet (z. B. der Ort fürs Wetter), nie etwas über dich.</p>`,
+      <p class="small muted">Nur für Dinge, die du selbst einrichtest – Wetter, Warnungen für deine Regionen${isNative ? ', Karten und Rettungspunkte laden' : ''} oder Produktnamen nachschlagen – holt die App Daten aus dem Internet. Dabei wird nur das Nötigste gesendet (z. B. der Ort fürs Wetter oder dein Kreis für Warnungen), nie etwas über dich.</p>`,
   });
   list.push({
     img: 'familie',

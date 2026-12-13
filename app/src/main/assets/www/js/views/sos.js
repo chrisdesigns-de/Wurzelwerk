@@ -1,5 +1,47 @@
 import { store } from '../store.js';
 import { icon, esc, header, shareText, toast } from '../ui.js';
+import { fmtUTM, fmtMGRS } from '../utm.js';
+import { native } from '../native.js';
+
+const DIRS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+const dirText = b => DIRS[Math.round(((b % 360) + 360) % 360 / 45) % 8];
+const distText = m => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
+
+function rescuePoints() {
+  if (!native || !native.nearestRescue || !pos) return null;
+  try { return JSON.parse(native.nearestRescue(pos.lat, pos.lon) || 'null'); } catch { return null; }
+}
+
+function rescueCard() {
+  if (!native || !native.rescueStatus) return '';
+  let st = {};
+  try { st = JSON.parse(native.rescueStatus()); } catch { /* alt */ }
+  if (!st.installed) {
+    return `<section class="card">
+      <h2>Rettungspunkte im Wald</h2>
+      <p class="small muted" style="margin-top:6px">Rettungspunkte sind nummerierte Schilder an Waldwegen, die der Rettungsdienst kennt. Lade sie einmal herunter (ca. 6 MB), dann zeigt die App hier offline den nächsten Punkt.</p>
+      <button class="btn block" style="margin-top:10px" data-act="rescueDownload">${icon('download', 18)} Rettungspunkte laden</button>
+    </section>`;
+  }
+  if (!pos) {
+    return `<section class="card"><h2>Rettungspunkte im Wald</h2><p class="small muted" style="margin-top:6px">Ermittle deinen Standort, dann erscheint hier der nächste Rettungspunkt.</p></section>`;
+  }
+  const list = rescuePoints() || [];
+  if (!list.length) return `<section class="card"><h2>Rettungspunkte im Wald</h2><p class="small muted" style="margin-top:6px">Im Umkreis von 30 km gibt es keinen Rettungspunkt.</p></section>`;
+  const [n, ...more] = list;
+  return `<section class="card">
+    <h2>Nächster Rettungspunkt</h2>
+    <div class="rp-box" style="margin-top:10px">
+      <span class="rp-sign">${esc(n.name)}</span>
+      <span class="grow"><span class="title" style="font-size:18px;font-weight:700">${distText(n.dist)} Richtung ${dirText(n.bearing)}</span><br>
+      <span class="small muted">${esc(n.desc || '')}</span></span>
+    </div>
+    <p class="small" style="margin-top:10px">Am Notruf sagen: <strong>„Ich bin am Rettungspunkt ${esc(n.name)}“</strong> – oder wie weit du davon entfernt bist.</p>
+    ${more.length ? `<p class="small muted" style="margin-top:8px">Weitere: ${more.map(m => `${esc(m.name)} (${distText(m.dist)} ${dirText(m.bearing)})`).join(' · ')}</p>` : ''}
+    <div class="btn-row" style="margin-top:10px"><button class="btn small" data-act="rescueMap">${icon('pin', 16)} Auf der Karte</button></div>
+    <p class="small muted" style="margin-top:8px">© KWF-Rettungspunkte, Datenurheber, www.rettungspunkte-forst.de · Stand ${esc(st.version || '')}</p>
+  </section>`;
+}
 
 // Zustand nur im Speicher
 let pos = null;       // { lat, lon, acc, time }
@@ -18,7 +60,9 @@ function fmtCoord(v, pos, neg) {
 function posText() {
   if (!pos) return '';
   const osm = `https://www.openstreetmap.org/?mlat=${pos.lat.toFixed(5)}&mlon=${pos.lon.toFixed(5)}#map=17/${pos.lat.toFixed(5)}/${pos.lon.toFixed(5)}`;
-  return `Mein Standort: ${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)} (Genauigkeit ca. ${Math.round(pos.acc)} m, ${pos.time})\n${osm}`;
+  const rp = (rescuePoints() || [])[0];
+  return `Mein Standort: ${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)} (Genauigkeit ca. ${Math.round(pos.acc)} m, ${pos.time})\nUTM: ${fmtUTM(pos.lat, pos.lon)}\nMGRS: ${fmtMGRS(pos.lat, pos.lon)}`
+    + (rp ? `\nNächster Rettungspunkt: ${rp.name} (${distText(rp.dist)} ${dirText(rp.bearing)})` : '') + `\n${osm}`;
 }
 
 // --- Morse-SOS: ··· ––– ··· ---
@@ -132,11 +176,15 @@ export default {
         ${pos ? `
           <p class="coords">${fmtCoord(pos.lat, 'N', 'S')}<br>${fmtCoord(pos.lon, 'O', 'W')}</p>
           <p class="small muted">Dezimal: ${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)} · Genauigkeit ca. ${Math.round(pos.acc)} m · ${esc(pos.time)}</p>
+          <p class="small" style="margin-top:8px">UTM: <span class="utm">${fmtUTM(pos.lat, pos.lon)}</span><br>MGRS: <span class="utm">${fmtMGRS(pos.lat, pos.lon)}</span></p>
+          <p class="small muted">Rettungsdienst, Bergwacht und Feuerwehr arbeiten oft mit UTM bzw. MGRS (UTMREF).</p>
           <div class="btn-row" style="margin-top:12px">
             <button class="btn primary" data-act="sharePos">${icon('share', 18)} Senden</button>
             <button class="btn" data-act="copyPos">Kopieren</button>
           </div>` : (!locating ? `<p class="small muted">${esc(posError || 'GPS funktioniert auch ohne Internet. Lies die Koordinaten am Notruf vor, wenn du nicht weißt, wo du bist.')}</p>` : '')}
       </section>
+
+      ${rescueCard()}
 
       <section class="card">
         <h2>Licht & Signal</h2>
@@ -190,6 +238,8 @@ export default {
       );
     },
     sharePos() { shareText('Mein Standort', posText()); },
+    rescueDownload() { native.openRescue(); },
+    rescueMap() { native.openRescue(); },
     copyPos() { navigator.clipboard.writeText(posText()).then(() => toast('Standort kopiert'), () => toast('Kopieren nicht möglich')); },
     async torch() {
       if (torch) { torchOff(); refresh(); return; }
