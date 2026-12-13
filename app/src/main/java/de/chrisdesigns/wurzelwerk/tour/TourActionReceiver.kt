@@ -23,6 +23,7 @@ class TourActionReceiver : BroadcastReceiver() {
             TourStore.finish(ctx)
             TourService.stop(ctx)
             ctx.getSystemService(NotificationManager::class.java).cancel(TourAlarmReceiver.NOTIF_ID)
+            ctx.getSystemService(NotificationManager::class.java).cancel(TourService.ROUTE_NOTIF_ID)
         }
 
         fun extend(ctx: Context, minutes: Int) {

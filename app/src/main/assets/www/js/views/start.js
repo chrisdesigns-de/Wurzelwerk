@@ -75,7 +75,7 @@ export default {
         <a class="tile" href="#/wetter"><span class="ic-wrap">${icon('cloudsun')}</span>Wetter</a>
         <a class="tile" href="#/kueche"><span class="ic-wrap">${icon('cup')}</span>Notfallküche</a>
         <a class="tile" href="#/blackout"><span class="ic-wrap">${icon('bolt')}</span>Stromausfall</a>
-        ${isNative ? `<button class="tile" data-act="openMap" style="color:inherit;font:inherit;text-align:left;cursor:pointer"><span class="ic-wrap">${icon('pin')}</span>Offline-Karte</button>
+        ${isNative ? `<button class="tile" data-act="openMap" style="color:inherit;font:inherit;text-align:left;cursor:pointer"><span class="ic-wrap">${icon('pin')}</span>Karte & Routen</button>
         <button class="tile" data-act="openTour" style="color:inherit;font:inherit;text-align:left;cursor:pointer"><span class="ic-wrap">${icon('mountain')}</span>Tour-Tracker</button>` : ''}
       </div>
 

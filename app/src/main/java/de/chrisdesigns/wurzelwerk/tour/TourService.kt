@@ -16,12 +16,45 @@ import android.os.Looper
 import androidx.core.content.ContextCompat
 import de.chrisdesigns.wurzelwerk.Notifications
 import de.chrisdesigns.wurzelwerk.R
+import de.chrisdesigns.wurzelwerk.map.MapActivity
+import de.chrisdesigns.wurzelwerk.route.Geo
+import de.chrisdesigns.wurzelwerk.route.RoutePoint
+import de.chrisdesigns.wurzelwerk.route.RouteStore
 
 /** Zeichnet während einer Tour den GPS-Weg auf (ohne Google-Dienste). */
 class TourService : Service() {
 
+    private var route: List<RoutePoint> = emptyList()
+
     private val listener = LocationListener { loc ->
         TourStore.addPoint(this, loc.latitude, loc.longitude, loc.time)
+        checkRoute(loc.latitude, loc.longitude, loc.accuracy)
+    }
+
+    /** Hinweis, wenn man die geplante Route verlässt (über 100 m), und Entwarnung bei Rückkehr. */
+    private fun checkRoute(lat: Double, lon: Double, accuracy: Float) {
+        if (route.size < 2 || accuracy > 60) return
+        val t = TourStore.load(this) ?: return
+        val m = Geo.match(lat, lon, route) ?: return
+        val nm = getSystemService(NotificationManager::class.java)
+        if (!t.offRoute && m.distanceM > 100) {
+            TourStore.save(this, t.copy(offRoute = true))
+            if (Notifications.allowed(this)) {
+                val open = PendingIntent.getActivity(this, 20,
+                    Intent(this, MapActivity::class.java).putExtra(MapActivity.EXTRA_ROUTE_ID, t.routeId),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                nm.notify(ROUTE_NOTIF_ID, Notification.Builder(this, Notifications.CH_TOUR_ROUTE)
+                    .setSmallIcon(R.drawable.ic_stat)
+                    .setContentTitle("Abseits der Route")
+                    .setContentText("Du bist etwa ${Geo.fmtDistance(m.distanceM)} von „${t.routeName}“ entfernt.")
+                    .setContentIntent(open)
+                    .setAutoCancel(true)
+                    .build())
+            }
+        } else if (t.offRoute && m.distanceM < 50) {
+            TourStore.save(this, t.copy(offRoute = false))
+            nm.cancel(ROUTE_NOTIF_ID)
+        }
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -31,6 +64,7 @@ class TourService : Service() {
         val tour = TourStore.load(this)
         if (tour == null || !tour.active) { stopSelf(); return START_NOT_STICKY }
 
+        route = RouteStore.get(this, tour.routeId)?.points ?: emptyList()
         val n = notification(tour)
         if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
         else startForeground(NOTIF_ID, n)
@@ -57,6 +91,7 @@ class TourService : Service() {
 
     companion object {
         const val NOTIF_ID = 2001
+        const val ROUTE_NOTIF_ID = 2003
 
         fun start(ctx: Context) {
             ContextCompat.startForegroundService(ctx, Intent(ctx, TourService::class.java))

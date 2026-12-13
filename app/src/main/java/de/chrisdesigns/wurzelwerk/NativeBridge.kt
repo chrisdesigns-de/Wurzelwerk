@@ -5,11 +5,9 @@ import android.content.Intent
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.webkit.JavascriptInterface
-import androidx.core.content.FileProvider
 import de.chrisdesigns.wurzelwerk.map.MapActivity
 import de.chrisdesigns.wurzelwerk.tour.TourActivity
 import de.chrisdesigns.wurzelwerk.tour.TourStore
-import java.io.File
 
 /** Funktionen, die die Web-Oberfläche über window.WurzelwerkNative aufrufen kann. */
 class NativeBridge(private val activity: MainActivity) {
@@ -43,16 +41,7 @@ class NativeBridge(private val activity: MainActivity) {
     /** Speichert Text als Datei und öffnet das Teilen-Menü (z. B. „In Dateien speichern“). */
     @JavascriptInterface
     fun saveFile(name: String, mime: String, content: String) {
-        val dir = File(activity.cacheDir, "shared").apply { mkdirs() }
-        val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val file = File(dir, safe).apply { writeText(content, Charsets.UTF_8) }
-        val uri = FileProvider.getUriForFile(activity, activity.packageName + ".files", file)
-        val send = Intent(Intent.ACTION_SEND).apply {
-            type = mime
-            putExtra(Intent.EXTRA_STREAM, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-        activity.runOnUiThread { activity.startActivity(Intent.createChooser(send, safe)) }
+        activity.runOnUiThread { Files.share(activity, name, mime, content) }
     }
 
     @JavascriptInterface

@@ -7,40 +7,85 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.provider.OpenableColumns
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import de.chrisdesigns.wurzelwerk.Files
 import de.chrisdesigns.wurzelwerk.Ui
+import de.chrisdesigns.wurzelwerk.route.Geo
+import de.chrisdesigns.wurzelwerk.route.Gpx
+import de.chrisdesigns.wurzelwerk.route.Route
+import de.chrisdesigns.wurzelwerk.route.RoutePoint
+import de.chrisdesigns.wurzelwerk.route.RouteStore
 import de.chrisdesigns.wurzelwerk.tour.TourStore
+import org.mapsforge.core.graphics.Canvas
+import org.mapsforge.core.graphics.Paint
 import org.mapsforge.core.graphics.Style
+import org.mapsforge.core.model.BoundingBox
+import org.mapsforge.core.model.Dimension
 import org.mapsforge.core.model.LatLong
+import org.mapsforge.core.model.Point
+import org.mapsforge.core.util.LatLongUtils
 import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 import org.mapsforge.map.android.util.AndroidUtil
 import org.mapsforge.map.android.view.MapView
 import org.mapsforge.map.datastore.MultiMapDataStore
+import org.mapsforge.map.layer.Layer
 import org.mapsforge.map.layer.overlay.FixedPixelCircle
 import org.mapsforge.map.layer.overlay.Polyline
 import org.mapsforge.map.layer.renderer.TileRendererLayer
 import org.mapsforge.map.reader.MapFile
 import org.mapsforge.map.rendertheme.InternalRenderTheme
+import kotlin.math.max
+import kotlin.math.roundToInt
 
-/** Offline-Karte auf Basis heruntergeladener Mapsforge-Kartendateien. */
+/** Offline-Karte mit Routenplanung (Wegpunkte, GPX) und einfacher Navigation. */
 class MapActivity : ComponentActivity() {
 
+    private enum class Screen { MAP, REGIONS, ROUTES }
+    private enum class Mode { VIEW, PLAN, NAV }
+
+    private var screen = Screen.MAP
+    private var mode = Mode.VIEW
+
     private var mapView: MapView? = null
+    private var store: MultiMapDataStore? = null
     private var position: FixedPixelCircle? = null
     private var centeredOnFix = false
     private val handler = Handler(Looper.getMainLooper())
     private var regionList: LinearLayout? = null
+
+    // Planung
+    private val planPoints = mutableListOf<RoutePoint>()
+    private var planLine: Polyline? = null
+    private val planMarkers = mutableListOf<FixedPixelCircle>()
+
+    // Navigation
+    private var navRoute: Route? = null
+    private var follow = true
+    private var offCount = 0
+    private var offWarned = false
+
+    // Bedienelemente auf der Karte
+    private var info: TextView? = null
+    private var info2: TextView? = null
+    private var panel: LinearLayout? = null
 
     private val locationListener = LocationListener { loc -> onLocation(loc) }
 
@@ -48,14 +93,68 @@ class MapActivity : ComponentActivity() {
         startLocation()
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        if (MapRegions.installed(this).isEmpty()) showRegions() else showMap()
+    private val importGpx = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importFrom(uri)
     }
 
-    // ---------- Karte ----------
-    private fun showMap() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = goBack()
+        })
+        val routeId = intent.getStringExtra(EXTRA_ROUTE_ID)
+        val route = RouteStore.get(this, routeId)
+        when {
+            MapRegions.installed(this).isEmpty() -> showRegions()
+            route != null -> showMap(Mode.NAV, route)
+            intent.getBooleanExtra(EXTRA_ROUTES, false) -> showRoutes()
+            else -> showMap(Mode.VIEW)
+        }
+    }
+
+    private fun hasMaps() = MapRegions.installed(this).isNotEmpty()
+
+    private fun goBack() {
+        when {
+            screen == Screen.MAP && mode == Mode.PLAN && planPoints.isNotEmpty() ->
+                AlertDialog.Builder(this).setMessage("Planung verwerfen?")
+                    .setPositiveButton("Verwerfen") { _, _ -> planPoints.clear(); showRoutes() }
+                    .setNegativeButton("Weiter planen", null).show()
+            screen == Screen.MAP && mode != Mode.VIEW -> showMap(Mode.VIEW)
+            screen != Screen.MAP && hasMaps() -> showMap(Mode.VIEW)
+            else -> finish()
+        }
+    }
+
+    // =====================================================================
+    // Karte
+    // =====================================================================
+    private fun paint(color: Int, width: Float, style: Style): Paint {
+        val p = AndroidGraphicFactory.INSTANCE.createPaint()
+        p.setColor(color)
+        p.setStrokeWidth(width)
+        p.setStyle(style)
+        return p
+    }
+
+    private fun line(points: List<RoutePoint>, color: Int, widthDp: Int): Polyline {
+        val l = Polyline(paint(color, Ui.dp(this, widthDp).toFloat(), Style.STROKE), AndroidGraphicFactory.INSTANCE)
+        l.setPoints(points.map { LatLong(it.lat, it.lon) })
+        return l
+    }
+
+    private fun dot(p: RoutePoint, color: Int, radius: Float = 7f) =
+        FixedPixelCircle(LatLong(p.lat, p.lon), radius, paint(color, 0f, Style.FILL), paint(0xFFFFFFFF.toInt(), 3f, Style.STROKE))
+
+    private fun showMap(m: Mode, route: Route? = null) {
         stopRefresh()
+        destroyMap()
+        screen = Screen.MAP
+        mode = m
+        navRoute = if (m == Mode.NAV) route else null
+        offCount = 0; offWarned = false; follow = m == Mode.NAV
+        if (m == Mode.PLAN) planPoints.clear()
+
         val files = MapRegions.installed(this)
         val mv = MapView(this).apply {
             isClickable = true
@@ -65,65 +164,220 @@ class MapActivity : ComponentActivity() {
         val cache = AndroidUtil.createTileCache(
             this, "kartencache", mv.model.displayModel.tileSize, 1f, mv.model.frameBufferModel.overdrawFactor
         )
-        val store = MultiMapDataStore(MultiMapDataStore.DataPolicy.RETURN_ALL)
-        files.forEach { store.addMapDataStore(MapFile(it), false, false) }
-        val renderer = TileRendererLayer(cache, store, mv.model.mapViewPosition, AndroidGraphicFactory.INSTANCE)
+        val ds = MultiMapDataStore(MultiMapDataStore.DataPolicy.RETURN_ALL)
+        files.forEach { ds.addMapDataStore(MapFile(it), false, false) }
+        store = ds
+        val renderer = TileRendererLayer(cache, ds, mv.model.mapViewPosition, AndroidGraphicFactory.INSTANCE)
         renderer.setXmlRenderTheme(InternalRenderTheme.DEFAULT)
-        mv.layerManager.layers.add(renderer)
+        val layers = mv.layerManager.layers
+        layers.add(renderer)
 
-        // Aufgezeichnete Tour einzeichnen
+        // Aufgezeichnete Tour (orange) in der Übersicht
         val track = TourStore.track(this)
-        if (track.size > 1) {
-            val paint = AndroidGraphicFactory.INSTANCE.createPaint()
-            paint.setColor(0xFFE07A2E.toInt())
-            paint.setStrokeWidth(Ui.dp(this@MapActivity, 4).toFloat())
-            paint.setStyle(Style.STROKE)
-            val line = Polyline(paint, AndroidGraphicFactory.INSTANCE)
-            line.latLongs.addAll(track.map { LatLong(it.first, it.second) })
-            mv.layerManager.layers.add(line)
+        if (m == Mode.VIEW && track.size > 1) layers.add(line(track.map { RoutePoint(it.first, it.second) }, 0xFFE07A2E.toInt(), 4))
+
+        // Route für die Navigation (dunkelgrün) mit Start- und Zielpunkt
+        navRoute?.let { r ->
+            layers.add(line(r.points, 0xCC1E6B2E.toInt(), 6))
+            layers.add(dot(r.points.first(), 0xFF2E7D32.toInt(), 9f))
+            if (r.points.size > 1) layers.add(dot(r.points.last(), 0xFFB3261E.toInt(), 9f))
         }
 
-        val fill = AndroidGraphicFactory.INSTANCE.createPaint()
-        fill.setColor(0xFF2F80ED.toInt()); fill.setStyle(Style.FILL)
-        val stroke = AndroidGraphicFactory.INSTANCE.createPaint()
-        stroke.setColor(0xFFFFFFFF.toInt()); stroke.setStrokeWidth(4f); stroke.setStyle(Style.STROKE)
+        // Planung: Linie + Wegpunkte, Tippen fügt Punkte hinzu
+        if (m == Mode.PLAN) {
+            planLine = line(emptyList(), 0xCC1E6B2E.toInt(), 5).also { layers.add(it) }
+            layers.add(object : Layer() {
+                override fun draw(boundingBox: BoundingBox, zoomLevel: Byte, canvas: Canvas, topLeftPoint: Point) {}
+                override fun onTap(tapLatLong: LatLong, layerXY: Point, tapXY: Point): Boolean {
+                    addPlanPoint(RoutePoint(tapLatLong.latitude, tapLatLong.longitude)); return true
+                }
+            })
+        }
 
+        // eigener Standort
+        val bbox = ds.boundingBox()
+        val last = lastKnown()?.let { LatLong(it.latitude, it.longitude) }?.takeIf { bbox?.contains(it) == true }
         val start = when {
-            track.isNotEmpty() -> LatLong(track.last().first, track.last().second)
-            else -> lastKnown()?.let { LatLong(it.latitude, it.longitude) }?.takeIf { store.boundingBox()?.contains(it) == true }
-                ?: store.boundingBox().centerPoint
+            navRoute != null -> LatLong(navRoute!!.points.first().lat, navRoute!!.points.first().lon)
+            m == Mode.VIEW && track.isNotEmpty() -> LatLong(track.last().first, track.last().second)
+            last != null -> last
+            else -> bbox.centerPoint
         }
-        position = FixedPixelCircle(start, 9f, fill, stroke).also { it.isVisible = false }
-        mv.layerManager.layers.add(position)
+        position = FixedPixelCircle(start, 9f, paint(0xFF2F80ED.toInt(), 0f, Style.FILL), paint(0xFFFFFFFF.toInt(), 4f, Style.STROKE))
+            .also { it.isVisible = false; layers.add(it) }
         mv.setCenter(start)
-        mv.setZoomLevel(if (track.isNotEmpty()) 14 else 12)
+        mv.setZoomLevel(if (m == Mode.VIEW && track.isEmpty() && last == null) 10 else 14)
         mapView = mv
+        navRoute?.let { r -> mv.post { fitTo(r.points) } }
 
+        // Oberfläche
         val root = FrameLayout(this)
         root.addView(mv)
-        val bar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            val p = Ui.dp(this@MapActivity, 12)
-            setPadding(p, p, p, p)
-        }
-        bar.addView(Ui.button(this, "Mein Standort", primary = true) { centerOnMe() }.apply {
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = Ui.dp(this@MapActivity, 8) }
-        })
-        bar.addView(Ui.button(this, "Karten verwalten") { showRegions() }.apply {
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        })
-        root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        root.addView(buildPanel(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP))
+        root.addView(buildBar(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         root.addView(TextView(this).apply {
             text = "© OpenStreetMap-Mitwirkende"
-            textSize = 11f
+            textSize = 10f
             setTextColor(0xFF333333.toInt())
             setBackgroundColor(0xB3FFFFFF.toInt())
             setPadding(8, 2, 8, 2)
-        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
+            bottomMargin = Ui.dp(this@MapActivity, 78)
+        })
         setContentView(root)
+        updatePanel()
         startLocation()
     }
 
+    private fun fitTo(points: List<RoutePoint>) {
+        val mv = mapView ?: return
+        if (points.isEmpty() || mv.width == 0) return
+        val bb = BoundingBox(
+            points.minOf { it.lat }, points.minOf { it.lon },
+            points.maxOf { it.lat }, points.maxOf { it.lon }
+        )
+        val zoom = LatLongUtils.zoomForBounds(Dimension(mv.width, (mv.height * 0.7).toInt()), bb, mv.model.displayModel.tileSize)
+        mv.setCenter(bb.centerPoint)
+        mv.setZoomLevel(zoom.toInt().coerceIn(8, 17).toByte())
+    }
+
+    private fun buildPanel(): View {
+        val p = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.bg(0xF01A1D1B.toInt(), 16f, this@MapActivity, Ui.BORDER)
+            val pad = Ui.dp(this@MapActivity, 12)
+            setPadding(pad, pad, pad, pad)
+        }
+        info = Ui.text(this, "", 16f, bold = true).also { p.addView(it) }
+        info2 = Ui.text(this, "", 13f, Ui.MUTED).also { p.addView(it) }
+        panel = p
+        return FrameLayout(this).apply {
+            val m = Ui.dp(this@MapActivity, 10)
+            setPadding(m, m, m, 0)
+            addView(p)
+        }
+    }
+
+    private fun buildBar(): View {
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            val p = Ui.dp(this@MapActivity, 10)
+            setPadding(p, p, Ui.dp(this@MapActivity, 4), p)
+        }
+        when (mode) {
+            Mode.VIEW -> {
+                bar.addView(barButton("Standort", true) { centerOnMe() })
+                bar.addView(barButton("Routen") { showRoutes() })
+                bar.addView(barButton("Karten") { showRegions() })
+            }
+            Mode.PLAN -> {
+                bar.addView(barButton("Rückgängig") { undoPlanPoint() })
+                bar.addView(barButton("Speichern", true) { savePlan() })
+                bar.addView(barButton("Abbrechen") { goBack() })
+            }
+            Mode.NAV -> {
+                bar.addView(barButton(if (follow) "Folgen: an" else "Folgen: aus", true) { b ->
+                    follow = !follow
+                    (b as? TextView)?.text = if (follow) "Folgen: an" else "Folgen: aus"
+                    if (follow) centerOnMe()
+                })
+                bar.addView(barButton("Übersicht") { navRoute?.let { fitTo(it.points) }; follow = false })
+                bar.addView(barButton("Beenden") { showMap(Mode.VIEW) })
+            }
+        }
+        return bar
+    }
+
+    private fun barButton(text: String, primary: Boolean = false, onClick: (View) -> Unit) =
+        Ui.button(this, text, primary, onClick = onClick).apply {
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = Ui.dp(this@MapActivity, 6)
+            }
+            textSize = 15f
+        }
+
+    private fun updatePanel(distanceToRoute: Double? = null, along: Double? = null) {
+        val p = panel ?: return
+        when (mode) {
+            Mode.VIEW -> {
+                (p.parent as? View)?.visibility = View.GONE
+            }
+            Mode.PLAN -> {
+                val len = Geo.length(planPoints)
+                info?.text = if (planPoints.isEmpty()) "Tippe auf die Karte, um den Start zu setzen"
+                    else "${Geo.fmtDistance(len)} · ca. ${Geo.fmtDuration(Geo.walkMinutes(len, 0.0, 0.0))}"
+                info2?.text = if (planPoints.isEmpty()) "Jeder weitere Tipp setzt einen Wegpunkt. Folge dabei den Wegen auf der Karte."
+                    else "${planPoints.size} Wegpunkte · Gehzeit ohne Höhenmeter geschätzt"
+            }
+            Mode.NAV -> {
+                val r = navRoute ?: return
+                info?.text = r.name
+                val off = offWarned && distanceToRoute != null
+                p.background = Ui.bg(if (off) 0xF08C1D18.toInt() else 0xF01A1D1B.toInt(), 16f, this, Ui.BORDER)
+                info2?.setTextColor(if (off) 0xFFFFFFFF.toInt() else Ui.MUTED)
+                info2?.text = when {
+                    off -> "Abseits der Route – etwa ${Geo.fmtDistance(distanceToRoute!!)} entfernt"
+                    along != null -> {
+                        val rest = max(0.0, r.lengthM - along)
+                        val min = if (r.lengthM > 0) (r.walkMinutes * rest / r.lengthM).roundToInt() else 0
+                        "Noch ${Geo.fmtDistance(rest)} · ca. ${Geo.fmtDuration(min)}"
+                    }
+                    else -> r.summary() + " · warte auf GPS …"
+                }
+            }
+        }
+    }
+
+    // ---------- Planung ----------
+    private fun addPlanPoint(p: RoutePoint) {
+        planPoints.add(p)
+        planLine?.setPoints(planPoints.map { LatLong(it.lat, it.lon) })
+        val color = if (planPoints.size == 1) 0xFF2E7D32.toInt() else 0xFF1E6B2E.toInt()
+        val d = dot(p, color, if (planPoints.size == 1) 9f else 6f)
+        planMarkers.add(d)
+        mapView?.layerManager?.layers?.let { layers ->
+            // Punkte unterhalb von Standort und Tipp-Ebene einfügen
+            layers.add(max(0, layers.size() - 2), d)
+        }
+        planLine?.requestRedraw()
+        updatePanel()
+    }
+
+    private fun undoPlanPoint() {
+        if (planPoints.isEmpty()) return
+        planPoints.removeAt(planPoints.size - 1)
+        val d = planMarkers.removeAt(planMarkers.size - 1)
+        mapView?.layerManager?.layers?.remove(d)
+        planLine?.setPoints(planPoints.map { LatLong(it.lat, it.lon) })
+        planLine?.requestRedraw()
+        updatePanel()
+    }
+
+    private fun savePlan() {
+        if (planPoints.size < 2) {
+            Toast.makeText(this, "Setze mindestens zwei Punkte.", Toast.LENGTH_SHORT).show(); return
+        }
+        askName("Route speichern", "") { name ->
+            val r = RouteStore.create(this, name, planPoints.toList())
+            planPoints.clear()
+            Toast.makeText(this, "„${r.name}“ gespeichert", Toast.LENGTH_SHORT).show()
+            showRoutes()
+        }
+    }
+
+    private fun askName(title: String, value: String, onOk: (String) -> Unit) {
+        val input = Ui.input(this, "z. B. Rundweg zum Aussichtsturm", value)
+        val box = FrameLayout(this).apply {
+            val p = Ui.dp(this@MapActivity, 20)
+            setPadding(p, Ui.dp(this@MapActivity, 8), p, 0)
+            addView(input)
+        }
+        AlertDialog.Builder(this).setTitle(title).setView(box)
+            .setPositiveButton("Speichern") { _, _ -> onOk(input.text.toString().trim().ifEmpty { "Route" }) }
+            .setNegativeButton("Abbrechen", null).show()
+    }
+
+    // ---------- Standort ----------
     private fun lastKnown(): Location? {
         if (!hasLocation()) return null
         val lm = getSystemService(LocationManager::class.java)
@@ -144,37 +398,171 @@ class MapActivity : ComponentActivity() {
             return
         }
         val lm = getSystemService(LocationManager::class.java)
+        lm.removeUpdates(locationListener)
         for (p in listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)) {
-            if (lm.isProviderEnabled(p)) lm.requestLocationUpdates(p, 3000L, 3f, locationListener, Looper.getMainLooper())
+            if (lm.isProviderEnabled(p)) lm.requestLocationUpdates(p, 2000L, 3f, locationListener, Looper.getMainLooper())
         }
-        lastKnown()?.let { onLocation(it, center = false) }
+        lastKnown()?.let { showPosition(it) }
     }
 
-    private fun onLocation(loc: Location, center: Boolean = true) {
+    private fun showPosition(loc: Location) {
         val p = position ?: return
-        val ll = LatLong(loc.latitude, loc.longitude)
-        p.setLatLong(ll)
+        p.setLatLong(LatLong(loc.latitude, loc.longitude))
         p.isVisible = true
         p.requestRedraw()
-        if (center && !centeredOnFix && TourStore.track(this).isEmpty()) {
-            centeredOnFix = true
-            mapView?.setCenter(ll)
+    }
+
+    private fun onLocation(loc: Location) {
+        showPosition(loc)
+        val ll = LatLong(loc.latitude, loc.longitude)
+        when (mode) {
+            Mode.VIEW -> if (!centeredOnFix && TourStore.track(this).isEmpty()) {
+                centeredOnFix = true
+                mapView?.setCenter(ll)
+            }
+            Mode.PLAN -> {}
+            Mode.NAV -> {
+                val r = navRoute ?: return
+                if (follow) mapView?.setCenter(ll)
+                val m = Geo.match(loc.latitude, loc.longitude, r.points) ?: return
+                if (loc.accuracy <= 50) {
+                    if (m.distanceM > 60) offCount++ else if (m.distanceM < 30) { offCount = 0; offWarned = false }
+                    if (offCount >= 2 && !offWarned) { offWarned = true; vibrate() }
+                }
+                updatePanel(if (offWarned) m.distanceM else null, m.alongM)
+            }
         }
+    }
+
+    private fun vibrate() {
+        try {
+            getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 200, 300), -1))
+        } catch (e: Exception) { }
     }
 
     private fun centerOnMe() {
         val p = position
         if (p != null && p.isVisible) {
             mapView?.setCenter(p.position)
-            mapView?.setZoomLevel(15)
+            if ((mapView?.model?.mapViewPosition?.zoomLevel?.toInt() ?: 0) < 14) mapView?.setZoomLevel(15)
         } else {
             AlertDialog.Builder(this).setMessage("Noch kein Standort. Geh nach draußen oder ans Fenster und warte einen Moment.").setPositiveButton("OK", null).show()
         }
     }
 
-    // ---------- Kartenverwaltung ----------
+    // =====================================================================
+    // Routenliste
+    // =====================================================================
+    private fun showRoutes() {
+        stopRefresh()
+        destroyMap()
+        screen = Screen.ROUTES
+        val col = Ui.column(this)
+        col.addView(Ui.title(this, "Routen"))
+        col.addView(Ui.text(this, "Plane Wanderungen direkt auf der Offline-Karte oder importiere GPX-Dateien, z. B. aus Komoot oder Outdooractive. Die Gehzeit wird nach DIN 33466 geschätzt (4 km/h, Höhenmeter nur bei GPX mit Höhendaten).", color = Ui.MUTED))
+        col.addView(Ui.button(this, "Neue Route planen", primary = true) {
+            if (hasMaps()) showMap(Mode.PLAN) else needMaps()
+        })
+        col.addView(Ui.button(this, "GPX-Datei importieren") { importGpx.launch(arrayOf("*/*")) })
+
+        val track = TourStore.trackPoints(this)
+        if (track.size > 1) {
+            col.addView(Ui.label(this, "Letzte aufgezeichnete Tour"))
+            val tour = TourStore.load(this)
+            val name = tour?.name?.ifBlank { null } ?: "Tour ${TourStore.fmtTime(track.first().time ?: 0)}"
+            val card = Ui.card(this)
+            card.addView(Ui.text(this, name, 17f, bold = true))
+            card.addView(Ui.text(this, Geo.fmtDistance(Geo.length(track)) + " aufgezeichnet", 13f, Ui.MUTED))
+            card.addView(row(
+                Ui.button(this, "GPX teilen") { Files.share(this, Files.slug(name) + ".gpx", "application/gpx+xml", Gpx.write(name, track), name) },
+                Ui.button(this, "Als Route") {
+                    askName("Als Route speichern", name) { n ->
+                        RouteStore.create(this, n, track.map { RoutePoint(it.lat, it.lon) }); showRoutes()
+                    }
+                },
+            ))
+            col.addView(card)
+        }
+
+        val routes = RouteStore.all(this)
+        col.addView(Ui.label(this, if (routes.isEmpty()) "Noch keine Routen" else "Gespeicherte Routen"))
+        for (r in routes) {
+            val card = Ui.card(this)
+            card.addView(Ui.text(this, r.name, 17f, bold = true))
+            card.addView(Ui.text(this, r.summary(), 13f, Ui.MUTED))
+            card.addView(Ui.button(this, "Auf der Karte / Navigation", primary = true) {
+                if (hasMaps()) showMap(Mode.NAV, r) else needMaps()
+            })
+            card.addView(row(
+                Ui.button(this, "GPX teilen") { Files.share(this, Files.slug(r.name) + ".gpx", "application/gpx+xml", Gpx.write(r.name, r.points), r.name) },
+                Ui.button(this, "Mehr …") { routeMenu(r) },
+            ))
+            col.addView(card)
+        }
+        setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
+    }
+
+    private fun row(vararg views: View) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        views.forEachIndexed { i, v ->
+            v.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                if (i < views.size - 1) marginEnd = Ui.dp(this@MapActivity, 8)
+            }
+            addView(v)
+        }
+    }
+
+    private fun routeMenu(r: Route) {
+        AlertDialog.Builder(this).setTitle(r.name)
+            .setItems(arrayOf("Umbenennen", "Umkehren (Start ↔ Ziel)", "Löschen")) { _, which ->
+                when (which) {
+                    0 -> askName("Umbenennen", r.name) { n -> RouteStore.save(this, r.copy(name = n)); showRoutes() }
+                    1 -> { RouteStore.save(this, r.copy(points = r.points.reversed())); showRoutes() }
+                    2 -> AlertDialog.Builder(this).setMessage("„${r.name}“ löschen?")
+                        .setPositiveButton("Löschen") { _, _ -> RouteStore.delete(this, r.id); showRoutes() }
+                        .setNegativeButton("Abbrechen", null).show()
+                }
+            }.show()
+    }
+
+    private fun needMaps() {
+        AlertDialog.Builder(this).setMessage("Lade zuerst die Offline-Karte deiner Region herunter.")
+            .setPositiveButton("Zu den Karten") { _, _ -> showRegions() }
+            .setNegativeButton("Abbrechen", null).show()
+    }
+
+    private fun importFrom(uri: Uri) {
+        Thread {
+            val result = try {
+                contentResolver.openInputStream(uri)?.use { Gpx.parse(it) }
+            } catch (e: Exception) { null }
+            val fileName = try {
+                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) it.getString(0) else null
+                }
+            } catch (e: Exception) { null }
+            runOnUiThread {
+                if (result == null || result.points.size < 2) {
+                    AlertDialog.Builder(this).setMessage("In dieser Datei wurde keine Route gefunden. Bitte wähle eine GPX-Datei.")
+                        .setPositiveButton("OK", null).show()
+                } else {
+                    val name = result.name.ifBlank { fileName?.substringBeforeLast('.') ?: "Route" }
+                    askName("Route importieren", name) { n ->
+                        val r = RouteStore.create(this, n, result.points)
+                        Toast.makeText(this, "${r.summary()}", Toast.LENGTH_LONG).show()
+                        showRoutes()
+                    }
+                }
+            }
+        }.start()
+    }
+
+    // =====================================================================
+    // Kartenverwaltung
+    // =====================================================================
     private fun showRegions() {
         destroyMap()
+        screen = Screen.REGIONS
         val col = Ui.column(this)
         col.addView(Ui.title(this, "Offline-Karten"))
         col.addView(Ui.text(this, "Lade die Karten für deine Region einmal herunter – danach funktioniert die Karte ohne Internet. Die Dateien sind groß, am besten im WLAN laden.", color = Ui.MUTED))
@@ -190,9 +578,8 @@ class MapActivity : ComponentActivity() {
     private fun renderRegions() {
         val list = regionList ?: return
         list.removeAllViews()
-        val installed = MapRegions.installed(this)
-        if (installed.isNotEmpty()) {
-            list.addView(Ui.button(this, "Karte anzeigen", primary = true) { showMap() })
+        if (hasMaps()) {
+            list.addView(Ui.button(this, "Karte anzeigen", primary = true) { showMap(Mode.VIEW) })
         }
         var loading = false
         for (r in MapRegions.ALL) {
@@ -250,7 +637,11 @@ class MapActivity : ComponentActivity() {
         getSystemService(LocationManager::class.java).removeUpdates(locationListener)
         mapView?.destroyAll()
         mapView = null
+        store = null
         position = null
+        planLine = null
+        planMarkers.clear()
+        info = null; info2 = null; panel = null
     }
 
     override fun onDestroy() {
@@ -258,5 +649,10 @@ class MapActivity : ComponentActivity() {
         destroyMap()
         AndroidGraphicFactory.clearResourceMemoryCache()
         super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_ROUTE_ID = "routeId"
+        const val EXTRA_ROUTES = "routes"
     }
 }

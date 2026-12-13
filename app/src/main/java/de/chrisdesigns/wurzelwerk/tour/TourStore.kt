@@ -17,6 +17,10 @@ data class Tour(
     val lastLat: Double? = null,
     val lastLon: Double? = null,
     val lastTime: Long? = null,
+    val routeId: String = "",
+    val routeName: String = "",
+    val routeKm: Double = 0.0,
+    val offRoute: Boolean = false,
 )
 
 data class Contact(val name: String, val tel: String)
@@ -42,6 +46,10 @@ object TourStore {
                 lastLat = if (o.has("lastLat")) o.getDouble("lastLat") else null,
                 lastLon = if (o.has("lastLon")) o.getDouble("lastLon") else null,
                 lastTime = if (o.has("lastTime")) o.getLong("lastTime") else null,
+                routeId = o.optString("routeId"),
+                routeName = o.optString("routeName"),
+                routeKm = o.optDouble("routeKm", 0.0),
+                offRoute = o.optBoolean("offRoute"),
             )
         } catch (e: Exception) { null }
     }
@@ -51,6 +59,8 @@ object TourStore {
             .put("active", t.active).put("name", t.name).put("note", t.note)
             .put("startedAt", t.startedAt).put("returnAt", t.returnAt)
             .put("contactName", t.contactName).put("contactTel", t.contactTel)
+            .put("routeId", t.routeId).put("routeName", t.routeName).put("routeKm", t.routeKm)
+            .put("offRoute", t.offRoute)
         t.lastLat?.let { o.put("lastLat", it) }
         t.lastLon?.let { o.put("lastLon", it) }
         t.lastTime?.let { o.put("lastTime", it) }
@@ -70,6 +80,18 @@ object TourStore {
         val t = load(ctx) ?: return
         save(ctx, t.copy(lastLat = lat, lastLon = lon, lastTime = time))
         trackFile(ctx).appendText("$lat,$lon,$time\n")
+    }
+
+    /** Aufgezeichneter Weg mit Zeitstempeln (für GPX) */
+    fun trackPoints(ctx: Context): List<de.chrisdesigns.wurzelwerk.route.RoutePoint> {
+        val f = trackFile(ctx)
+        if (!f.exists()) return emptyList()
+        return f.readLines().mapNotNull { line ->
+            val p = line.split(',')
+            val lat = p.getOrNull(0)?.toDoubleOrNull(); val lon = p.getOrNull(1)?.toDoubleOrNull()
+            if (lat == null || lon == null) null
+            else de.chrisdesigns.wurzelwerk.route.RoutePoint(lat, lon, null, p.getOrNull(2)?.toLongOrNull())
+        }
     }
 
     fun track(ctx: Context): List<Pair<Double, Double>> {
@@ -106,6 +128,12 @@ object TourStore {
             sb.append(String.format(java.util.Locale.ROOT, "%.5f, %.5f", t.lastLat, t.lastLon))
             sb.append(" – https://www.openstreetmap.org/?mlat=")
             sb.append(String.format(java.util.Locale.ROOT, "%.5f&mlon=%.5f#map=16/%.5f/%.5f", t.lastLat, t.lastLon, t.lastLat, t.lastLon))
+        }
+        if (t.routeName.isNotBlank()) {
+            sb.append(" Geplante Route: „${t.routeName}“")
+            if (t.routeKm > 0) sb.append(String.format(java.util.Locale.GERMANY, " (%.1f km)", t.routeKm))
+            sb.append(".")
+            if (t.offRoute) sb.append(" Ich war zuletzt abseits der Route.")
         }
         if (t.note.isNotBlank()) sb.append(" Hinweis: ${t.note}")
         sb.append(" Bitte melde dich bei mir. (Gesendet mit Wurzelwerk)")

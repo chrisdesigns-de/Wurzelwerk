@@ -22,7 +22,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import de.chrisdesigns.wurzelwerk.Notifications
 import de.chrisdesigns.wurzelwerk.Ui
+import de.chrisdesigns.wurzelwerk.Files
 import de.chrisdesigns.wurzelwerk.map.MapActivity
+import de.chrisdesigns.wurzelwerk.route.Gpx
+import de.chrisdesigns.wurzelwerk.route.Route
+import de.chrisdesigns.wurzelwerk.route.RouteStore
 import java.util.Calendar
 
 /** Tour-Tracker: Tour anmelden, Rückkehrzeit festlegen, Weg aufzeichnen. */
@@ -35,6 +39,9 @@ class TourActivity : ComponentActivity() {
     private var telField: EditText? = null
     private var contactGroup: RadioGroup? = null
     private var contacts: List<Contact> = emptyList()
+    private var routes: List<Route> = emptyList()
+    private var selectedRoute: Route? = null
+    private var routeHint: TextView? = null
 
     private val askPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (hasLocation()) doStart()
@@ -64,6 +71,37 @@ class TourActivity : ComponentActivity() {
         col.addView(Ui.label(this, "Tour"))
         nameField = Ui.input(this, "z. B. Rundweg Vogelsberg").also { col.addView(it) }
         noteField = Ui.input(this, "Route, Ziel, Begleitung (optional)", multiline = true).also { col.addView(it) }
+
+        routes = RouteStore.all(this)
+        if (routes.isNotEmpty()) {
+            col.addView(Ui.label(this, "Route (optional)"))
+            val rg = RadioGroup(this)
+            rg.addView(RadioButton(this).apply { id = 999; text = "Ohne Route"; setTextColor(Ui.TEXT); textSize = 16f })
+            routes.forEachIndexed { i, r ->
+                rg.addView(RadioButton(this).apply {
+                    id = 1000 + i
+                    text = "${r.name}\n${r.summary()}"
+                    setTextColor(Ui.TEXT)
+                    textSize = 15f
+                    setPadding(paddingLeft, Ui.dp(this@TourActivity, 6), paddingRight, Ui.dp(this@TourActivity, 6))
+                })
+            }
+            rg.check(selectedRoute?.let { sel -> 1000 + routes.indexOfFirst { it.id == sel.id } }?.takeIf { it >= 1000 } ?: 999)
+            rg.setOnCheckedChangeListener { _, id ->
+                selectedRoute = routes.getOrNull(id - 1000)
+                selectedRoute?.let { r ->
+                    returnAt = System.currentTimeMillis() + (r.walkMinutes + 30) * 60_000L
+                    updateReturnLabel()
+                    if (nameField?.text.isNullOrBlank()) nameField?.setText(r.name)
+                }
+                routeHint?.visibility = if (selectedRoute != null) android.view.View.VISIBLE else android.view.View.GONE
+            }
+            col.addView(rg)
+            routeHint = Ui.text(this, "Rückkehrzeit vorgeschlagen: Gehzeit plus 30 Minuten Puffer für Pausen. Verlässt du die Route, meldet sich die App.", 12f, Ui.MUTED).also {
+                it.visibility = if (selectedRoute != null) android.view.View.VISIBLE else android.view.View.GONE
+                col.addView(it)
+            }
+        }
 
         col.addView(Ui.label(this, "Zurück bis"))
         returnLabel = Ui.text(this, "", 20f, bold = true)
@@ -161,6 +199,9 @@ class TourActivity : ComponentActivity() {
             returnAt = returnAt,
             contactName = c?.name.orEmpty(),
             contactTel = c?.tel.orEmpty(),
+            routeId = selectedRoute?.id.orEmpty(),
+            routeName = selectedRoute?.name.orEmpty(),
+            routeKm = (selectedRoute?.lengthM ?: 0.0) / 1000.0,
         )
         TourStore.start(this, t)
         TourAlarms.schedule(this, t.returnAt)
@@ -182,6 +223,7 @@ class TourActivity : ComponentActivity() {
         card.addView(Ui.text(this,
             if (t.lastTime != null) "Letzter Standort: ${TourStore.fmtTime(t.lastTime)} Uhr · $pts Punkte" else "Noch kein GPS-Standort aufgezeichnet",
             13f, Ui.MUTED))
+        if (t.routeName.isNotBlank()) card.addView(Ui.text(this, "Route: ${t.routeName}" + if (t.offRoute) " · zuletzt abseits der Route" else "", 14f, if (t.offRoute) Ui.DANGER else Ui.MUTED))
         if (t.note.isNotBlank()) card.addView(Ui.text(this, t.note, 14f))
         col.addView(card)
 
@@ -191,7 +233,17 @@ class TourActivity : ComponentActivity() {
         col.addView(Ui.button(this, "30 Minuten verlängern") {
             TourActionReceiver.extend(this, 30); render()
         })
-        col.addView(Ui.button(this, "Weg auf der Karte") { openMap() })
+        val route = RouteStore.get(this, t.routeId)
+        if (route != null) {
+            col.addView(Ui.button(this, "Navigation starten") {
+                startActivity(Intent(this, MapActivity::class.java).putExtra(MapActivity.EXTRA_ROUTE_ID, route.id))
+            })
+            col.addView(Ui.button(this, "Route teilen (GPX)") {
+                Files.share(this, Files.slug(route.name) + ".gpx", "application/gpx+xml", Gpx.write(route.name, route.points), "Meine geplante Route: ${route.name}")
+            })
+        } else {
+            col.addView(Ui.button(this, "Weg auf der Karte") { openMap() })
+        }
         if (t.contactTel.isNotBlank()) {
             col.addView(Ui.button(this, "Nachricht jetzt senden") {
                 val cur = TourStore.load(this) ?: t

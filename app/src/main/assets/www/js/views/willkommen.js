@@ -71,9 +71,10 @@ function steps(s) {
   if (isNative) {
     list.push({
       img: 'reisen',
-      title: 'Karte & Tour-Tracker',
+      title: 'Karte, Routen & Touren',
       body: features([
         ['pin', 'Offline-Karte', 'Lade die Karte deiner Region einmal herunter – danach klappt sie auch im Funkloch.'],
+        ['compass', 'Routenplanung', 'Wanderungen per Fingertipp planen oder als GPX importieren – mit Strecke, Gehzeit und Navigation.'],
         ['mountain', 'Tour-Tracker', 'Melde deine Tour an. Bist du nicht rechtzeitig zurück, schlägt die App eine vorbereitete Nachricht an deinen Notfallkontakt vor.'],
       ]),
     });

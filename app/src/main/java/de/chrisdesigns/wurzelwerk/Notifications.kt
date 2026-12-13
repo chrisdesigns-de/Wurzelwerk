@@ -12,6 +12,7 @@ object Notifications {
     const val CH_REMINDERS = "erinnerungen"
     const val CH_TOUR_ALARM = "tour_alarm"
     const val CH_TOUR_RUNNING = "tour_laufend"
+    const val CH_TOUR_ROUTE = "tour_route"
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -29,6 +30,12 @@ object Notifications {
         nm.createNotificationChannel(
             NotificationChannel(CH_TOUR_RUNNING, "Tour läuft", NotificationManager.IMPORTANCE_LOW).apply {
                 description = "Zeigt an, dass der Tour-Tracker aktiv ist"
+            }
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_TOUR_ROUTE, "Tour: Abseits der Route", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "Meldet sich, wenn du während einer Tour die geplante Route verlässt"
+                enableVibration(true)
             }
         )
     }
