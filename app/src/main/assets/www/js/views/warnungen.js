@@ -73,7 +73,7 @@ function list(s) {
   const ages = regions.map(r => cachedDashboard(r)).filter(Boolean).map(c => c.at);
   const at = ages.length ? Math.min(...ages) : 0;
   return `
-    ${header('Warnungen', { back: '#/start', sub: 'NINA · Bund', actions: regions.length ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren" ${loading ? 'disabled' : ''}>${icon('refresh')}</button>` : '' })}
+    ${header('Warnungen', { back: '#/lage', sub: 'NINA · Bund', actions: regions.length ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren" ${loading ? 'disabled' : ''}>${icon('refresh')}</button>` : '' })}
     ${regionsCard(s)}
     ${pegelCard(s)}
     <a class="card row" style="border:0;text-decoration:none" href="#/radio/warnungen"><span class="lead">${icon('speaker', 18)}</span><span class="grow"><span class="title">Notfallradio</span><span class="meta">Durchsagen bei Stromausfall – Sender und Frequenzen</span></span>${icon('chevron', 18)}</a>

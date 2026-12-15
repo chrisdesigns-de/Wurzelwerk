@@ -88,6 +88,7 @@ export default {
     const st = planStatus(s);
     return `
       ${header('Notfallplan', {
+        back: '#/vorsorge',
         sub: 'Familie',
         actions: `<button class="icon-btn" data-act="familyShare" aria-label="Mit Familie teilen">${icon('qr')}</button>
                   <button class="icon-btn" data-act="print" aria-label="Drucken">${icon('print')}</button>

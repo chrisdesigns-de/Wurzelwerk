@@ -64,6 +64,13 @@ const P = {
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
   cloudsun: '<path d="M8 4v1.5M3.5 6l1 1M2 10.5h1.5M12.5 6l-1 1"/><path d="M5.5 11a3.5 3.5 0 0 1 6.4-2"/><path d="M9 20h9a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.2A2.9 2.9 0 0 0 9 20z"/>',
+  radio: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M7 9l10-5M8 15h.01M16 13v4M13 15h6"/>',
+  map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  route: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7"/>',
+  knot: '<path d="M4 12c0-4 4-6 8-2s8 2 8-2M4 12c0 4 4 6 8 2s8-2 8 2"/>',
+  bug: '<ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M12 8V5M9 5l1.5 3M15 5l-1.5 3M7 12H3M21 12h-4M7 17l-3 2M17 17l3 2"/>',
+  thermo: '<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 10v7"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   fog: '<path d="M7 13h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5M4 17h16M6 21h12"/>',
   rain: '<path d="M7 15h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
   trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',
@@ -211,4 +218,11 @@ export async function shareText(title, text) {
 
 export function field(label, input, hint = '') {
   return `<label class="field"><span class="label">${esc(label)}</span>${input}${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</label>`;
+}
+
+// Bereichs-Kachel mit farbigem Bild (großes Symbol) – für Vorsorge, Draußen, Wissen
+export function hubTile({ href = '', act = '', icon: ic, tone = 'green', title, meta = '', wide = false, data = '' }) {
+  const inner = `<span class="art">${icon(ic, 28)}</span><span><span class="t" style="display:block">${esc(title)}</span>${meta ? `<span class="m">${esc(meta)}</span>` : ''}</span><span class="deco" aria-hidden="true">${icon(ic, 92)}</span>`;
+  const cls = `hub-tile tone-${tone}${wide ? ' wide' : ''}`;
+  return act ? `<button type="button" class="${cls}" data-act="${act}" ${data}>${inner}</button>` : `<a class="${cls}" href="${href}">${inner}</a>`;
 }

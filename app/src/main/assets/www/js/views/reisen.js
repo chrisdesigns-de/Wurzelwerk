@@ -206,7 +206,7 @@ export default {
         ${icon('chevron', 18)}</a>`;
     };
     return `
-      ${header('Reisen', { sub: 'Packlisten mit Vorschlägen', actions: `<button class="icon-btn" data-act="new" aria-label="Neue Reise">${icon('plus')}</button>` })}
+      ${header('Reisen', { back: '#/vorsorge', sub: 'Packlisten mit Vorschlägen', actions: `<button class="icon-btn" data-act="new" aria-label="Neue Reise">${icon('plus')}</button>` })}
       ${banner('reisen')}
       ${upcoming.length ? `<div class="list">${upcoming.map(row).join('')}</div>` :
         empty('compass', 'Keine Reise geplant', 'Wähle die Art der Reise – unbekanntes Gebiet, Outdoor-Tour, Camping, Hütte ohne Strom und mehr. Die App schlägt passende Einträge vor.',

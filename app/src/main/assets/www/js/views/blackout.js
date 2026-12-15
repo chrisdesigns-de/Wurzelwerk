@@ -49,7 +49,7 @@ export default {
     const kontakte = s.plan.kontakte.filter(k => k.tel);
     if (!b.active) {
       return `
-        ${header('Blackout-Modus', { back: '#/start', sub: 'Stromausfall' })}
+        ${header('Blackout-Modus', { back: '#/sos', sub: 'Stromausfall' })}
         <section class="card dark">
           <p>Der Strom ist weg? Der Blackout-Modus führt dich Schritt für Schritt durch die ersten Stunden, zeigt deine Vorräte für Licht und Wärme und spart Akku mit einem tiefschwarzen Bildschirm.</p>
         </section>

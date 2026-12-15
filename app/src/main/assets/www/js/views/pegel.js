@@ -45,7 +45,7 @@ export default {
     const list = store.state.settings.pegel || [];
     const notifyOn = store.state.settings.notifyPegel !== false;
     return `
-      ${header('Hochwasser-Pegel', { back: '#/warnungen', sub: 'PEGELONLINE · Bund', actions: list.length ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren" ${loading ? 'disabled' : ''}>${icon('refresh')}</button>` : '' })}
+      ${header('Hochwasser-Pegel', { back: '#/lage', sub: 'PEGELONLINE · Bund', actions: list.length ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren" ${loading ? 'disabled' : ''}>${icon('refresh')}</button>` : '' })}
       ${loading ? '<p class="small muted">Wasserstände werden geladen …</p>' : ''}
       ${error ? `<section class="card warn"><p class="small">${esc(error)}</p></section>` : ''}
       ${list.length ? list.map(card).join('') + `<button class="btn block" data-act="add">${icon('plus', 18)} Weiteren Pegel hinzufügen</button>`

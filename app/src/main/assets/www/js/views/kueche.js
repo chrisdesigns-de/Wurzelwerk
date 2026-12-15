@@ -72,7 +72,7 @@ export default {
     const rest = list.filter(x => !x.b.kochbar);
     const chip = (id, label) => `<button class="chip ${filter === id ? 'on' : ''}" data-act="filter" data-f="${id}">${label}</button>`;
     return `
-      ${header('Notfallküche', { back: '#/vorrat', sub: 'Kochen aus dem Vorrat' })}
+      ${header('Notfallküche', { back: '#/wissen', sub: 'Kochen aus dem Vorrat' })}
       <section class="card dark">
         <p>Rezepte, die du mit deinem Vorrat kochen kannst – auch ohne Strom. Was bald abläuft, steht oben.</p>
       </section>

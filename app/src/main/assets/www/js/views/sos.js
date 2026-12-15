@@ -1,5 +1,5 @@
 import { store } from '../store.js';
-import { icon, esc, header, shareText, toast } from '../ui.js';
+import { icon, esc, header, shareText, toast, hubTile } from '../ui.js';
 import { fmtUTM, fmtMGRS } from '../utm.js';
 import { native } from '../native.js';
 
@@ -164,7 +164,7 @@ export default {
     const p = store.state.plan;
     const kontakte = p.kontakte.filter(k => k.tel);
     return `
-      ${header('Notfall', { back: '#/start', sub: 'SOS' })}
+      ${header('Notfall', { sub: 'SOS' })}
 
       <a class="sos-call" href="tel:112">${icon('phone', 28)}<span><strong>112 anrufen</strong><small>Feuerwehr und Rettungsdienst</small></span></a>
       <a class="btn block" href="tel:110" style="margin-top:10px">${icon('phone', 18)} Polizei 110</a>
@@ -186,7 +186,12 @@ export default {
 
       ${rescueCard()}
 
-      <a class="card row" style="border:0;text-decoration:none" href="#/radio/sos"><span class="lead">${icon('speaker', 18)}</span><span class="grow"><span class="title">Notfallradio</span><span class="meta">Sender und UKW-Frequenzen für Durchsagen in deiner Region</span></span>${icon('chevron', 18)}</a>
+      <div class="hub-grid" style="margin-bottom:12px">
+        ${hubTile({ href: '#/radio/sos', icon: 'radio', tone: 'teal', title: 'Notfallradio', meta: 'Durchsagen bei Stromausfall' })}
+        ${hubTile({ href: '#/blackout', icon: 'bolt', tone: 'amber', title: 'Blackout-Modus', meta: 'Stromausfall-Checkliste' })}
+        ${hubTile({ href: '#/lage', icon: 'alert', tone: 'orange', title: 'Lage', meta: 'Warnungen, Pegel, Wetter' })}
+        ${hubTile({ href: '#/wissen', icon: 'book', tone: 'green', title: 'Was tun?', meta: 'Ratgeber für Notfälle' })}
+      </div>
 
       ${native && native.openCompass ? `<section class="card">
         <h2>Orientierung</h2>

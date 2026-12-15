@@ -156,6 +156,7 @@ export default {
 
     return `
       ${header('Notvorrat', {
+        back: '#/vorsorge',
         sub: `${v.persons} ${v.persons === 1 ? 'Person' : 'Personen'} · ${v.days} Tage`,
         actions: `${scannerSupported() ? `<button class="icon-btn" data-act="scan" aria-label="Barcode scannen">${icon('camera')}</button>` : ''}
                   <button class="icon-btn" data-act="shop" aria-label="Einkaufsliste">${icon('cart')}</button>

@@ -18,17 +18,20 @@ import warnungen from './views/warnungen.js';
 import datenschutz from './views/datenschutz.js';
 import pegel from './views/pegel.js';
 import radio from './views/radio.js';
+import vorsorge from './views/vorsorge.js';
+import lage from './views/lage.js';
+import draussen from './views/draussen.js';
 import { syncNative } from './nativesync.js';
 
-const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter, warnungen, datenschutz, pegel, radio };
+const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter, warnungen, datenschutz, pegel, radio, vorsorge, lage, draussen };
 
+// Fünf Bereiche nach Situation, SOS immer in der Mitte
 const NAV = [
-  ['start', 'Start', 'home'],
-  ['vorrat', 'Vorrat', 'box'],
-  ['rucksack', 'Rucksack', 'backpack'],
-  ['reisen', 'Reisen', 'compass'],
-  ['wissen', 'Wissen', 'book'],
-  ['familie', 'Familie', 'family'],
+  ['start', 'Start', 'home', ['start', 'lage', 'warnungen', 'pegel', 'wetter', 'radio', 'einstellungen', 'datenschutz']],
+  ['vorsorge', 'Vorsorge', 'box', ['vorsorge', 'vorrat', 'rucksack', 'reisen', 'familie', 'kinder']],
+  ['sos', 'Notfall', 'sos', ['sos', 'blackout']],
+  ['draussen', 'Draußen', 'mountain', ['draussen']],
+  ['wissen', 'Wissen', 'book', ['wissen', 'kueche']],
 ];
 
 const viewEl = document.getElementById('view');
@@ -42,8 +45,9 @@ function parseRoute() {
 }
 
 function renderNav() {
-  navEl.innerHTML = NAV.map(([id, label, ic]) => {
-    const active = current.name === id || (id === 'familie' && current.name === 'kinder');
+  navEl.innerHTML = NAV.map(([id, label, ic, group]) => {
+    const active = group.includes(current.name);
+    if (id === 'sos') return `<a href="#/sos" class="nav-sos ${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''} aria-label="Notfall – SOS"><span class="sos-dot">SOS</span><span>${label}</span></a>`;
     return `<a href="#/${id}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${label}</span></a>`;
   }).join('');
 }

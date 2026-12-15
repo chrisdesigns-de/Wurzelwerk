@@ -1,0 +1,4 @@
+• Neue, übersichtlichere Aufteilung: Start, Vorsorge, Notfall, Draußen, Wissen
+• SOS-Knopf immer in der Mitte der Navigation
+• „Lage“ bündelt Warnungen, Pegel, Wetter und Notfallradio
+• Kacheln mit Bildern für Ratgeber und Bereiche

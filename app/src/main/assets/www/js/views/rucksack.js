@@ -118,7 +118,7 @@ export default {
     const s = store.state;
     const c = pruefStatus(s);
     return `
-      ${header('Notfallrucksack', { sub: 'Griffbereit für jede Person', actions: `<button class="icon-btn" data-act="new" aria-label="Neuer Rucksack">${icon('plus')}</button>` })}
+      ${header('Notfallrucksack', { back: '#/vorsorge', sub: 'Griffbereit für jede Person', actions: `<button class="icon-btn" data-act="new" aria-label="Neuer Rucksack">${icon('plus')}</button>` })}
       ${banner('rucksack')}
       ${s.rucksaecke.length ? `<div class="list">
         ${s.rucksaecke.map(r => {

@@ -87,6 +87,11 @@ class NativeBridge(private val activity: MainActivity) {
     }
 
     @JavascriptInterface
+    fun openRoutes() {
+        activity.runOnUiThread { activity.startActivity(Intent(activity, MapActivity::class.java).putExtra(MapActivity.EXTRA_ROUTES, true)) }
+    }
+
+    @JavascriptInterface
     fun openPoints() {
         activity.runOnUiThread { activity.startActivity(Intent(activity, MapActivity::class.java).putExtra(MapActivity.EXTRA_POINTS, true)) }
     }

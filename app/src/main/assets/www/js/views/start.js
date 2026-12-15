@@ -1,14 +1,46 @@
 import { welcome, welcomeActions, welcomeMounted } from './willkommen.js';
 import { store, today } from '../store.js';
-import { icon, ring, esc, header, banner, fmtDate, daysUntil, fmtNum, toast } from '../ui.js';
+import { icon, ring, esc, header, banner, fmtDate, daysUntil, fmtNum, toast, hubTile } from '../ui.js';
 import { overall, vorratStatus, rucksackStatus, planStatus, pruefStatus, nextTrip } from '../calc.js';
 import { cached, isStale, loadWeather, activeAlerts } from '../weather.js';
 import { alertCard } from './wetter.js';
 import { isNative } from '../native.js';
 import { currentWarnings } from '../nina.js';
-import { warnRow, refreshWarnings } from './warnungen.js';
+import { refreshWarnings } from './warnungen.js';
+import { refreshPegel } from './pegel.js';
+import { cached as pegelCached, level as pegelLevel, trendText } from '../pegel.js';
+import { CONDITION } from '../weather.js';
 
 let wxLoading = false;
+
+// Ein Band ganz oben: Warnungen, Pegel und Wetter auf einen Blick, führt zur „Lage“
+function lageBand(s) {
+  const ws = currentWarnings(s).filter(w => !/cancel/i.test(w.msgType));
+  const o = s.settings.wetterOrt;
+  const wx = o ? cached(o.lat, o.lon) : null;
+  const al = o ? activeAlerts(wx) : [];
+  const parts = [];
+  let tone = '';
+  if (ws.length) { parts.push(ws.length === 1 ? '1 Warnung' : ws.length + ' Warnungen'); tone = ws.some(w => /Severe|Extreme/.test(w.severity)) ? 'danger' : 'warn'; }
+  if (al.length) { parts.push(al.length === 1 ? '1 Unwetterwarnung' : al.length + ' Unwetterwarnungen'); tone = tone || 'warn'; }
+  for (const p of s.settings.pegel || []) {
+    const c = pegelCached(p.uuid), lv = pegelLevel(c, p.limit);
+    if (lv.cls === 'danger') { parts.push(p.name + ' ' + Math.round(c.value) + ' cm ' + (trendText(c.trend).split(' ')[0] || '')); tone = 'danger'; }
+  }
+  const title = parts.length ? parts.join(' · ') : 'Keine Warnungen';
+  const meta = [];
+  if (ws[0]) meta.push(ws[0].headline);
+  const cur = wx && wx.current;
+  if (cur && Number.isFinite(cur.temperature)) meta.push(Math.round(cur.temperature) + ' °C' + (CONDITION[cur.icon] ? ' ' + CONDITION[cur.icon] : '') + (o.name ? ' in ' + o.name : ''));
+  if (!meta.length) meta.push((s.settings.warnRegions || []).length ? 'Warnungen, Pegel, Wetter und Radio' : 'Region wählen für Warnungen aus NINA');
+  return `<a class="lage-band ${tone}" href="#/lage"><span class="lead">${icon(tone ? 'alert' : 'shield', 22)}</span>
+    <span class="grow"><span class="title" style="display:block;font-weight:700">Lage: ${esc(title)}</span><span class="meta">${esc(meta.join(' · '))}</span></span>${icon('chevron', 18)}</a>`;
+}
+
+function radioMeta(s) {
+  const e = (s.settings.radioEigene || [])[0];
+  return e ? `${e.name} · ${e.freq} MHz` : 'Sender und Frequenzen';
+}
 
 export default {
   render() {
@@ -37,20 +69,10 @@ export default {
       (!s.settings.supportShownAt || daysUntil(s.settings.supportShownAt) <= -365);
 
     return `
-      ${header('Gut vorbereitet', { sub: 'Dein Vorsorge-Überblick', actions: `<a class="icon-btn sos-btn" href="#/sos" aria-label="Notfall – SOS">SOS</a><a class="icon-btn" href="#/einstellungen" aria-label="Einstellungen">${icon('gear')}</a>` })}
+      ${header('Gut vorbereitet', { sub: 'Dein Vorsorge-Überblick', actions: `<a class="icon-btn" href="#/einstellungen" aria-label="Einstellungen">${icon('gear')}</a>` })}
 
       ${s.settings.blackout && s.settings.blackout.active ? `<a class="card dark row" style="text-decoration:none" href="#/blackout"><span class="lead accent">${icon('bolt')}</span><span class="grow"><span class="title">Blackout-Modus aktiv</span><span class="meta on-dark-muted">Zur Checkliste für den Stromausfall</span></span>${icon('chevron', 18)}</a>` : banner('start')}
-      ${(() => {
-        const ws = currentWarnings(s).filter(w => !/cancel/i.test(w.msgType));
-        if (!ws.length) return '';
-        return `<h2 class="section-title">Amtliche Warnungen</h2><div class="list">${ws.slice(0, 3).map(w => warnRow(w, (s.settings.warnRegions || []).length > 1)).join('')}</div>
-          ${ws.length > 3 ? `<a class="btn block" href="#/warnungen">Alle ${ws.length} Warnungen</a>` : ''}`;
-      })()}
-      ${(() => {
-        const o = s.settings.wetterOrt;
-        const al = o ? activeAlerts(cached(o.lat, o.lon)) : [];
-        return al.length ? al.slice(0, 2).map(a => alertCard(a, true)).join('') + `<a class="btn block" href="#/wetter">${icon('cloud', 18)} Alle Warnungen und Wetter</a>` : '';
-      })()}
+      ${lageBand(s)}
 
       <section class="card status">
         ${ring(total, 96, 'Vorsorge-Status ' + Math.round(total) + ' Prozent')}
@@ -73,19 +95,10 @@ export default {
           <span class="meta on-dark-muted">${trip.start ? fmtDate(trip.start) : 'ohne Datum'} · ${trip.items.filter(i => i.done).length} von ${trip.items.length} gepackt</span></span>
           ${icon('chevron', 18)}</a>` : ''}
 
-      <div class="tiles">
-        <a class="tile" href="#/vorrat"><span class="ic-wrap">${icon('box')}</span>Notvorrat</a>
-        <a class="tile" href="#/rucksack"><span class="ic-wrap">${icon('backpack')}</span>Rucksack</a>
-        <a class="tile" href="#/reisen"><span class="ic-wrap">${icon('compass')}</span>Reisen</a>
-        <a class="tile" href="#/wissen"><span class="ic-wrap">${icon('book')}</span>Ratgeber</a>
-        <a class="tile" href="#/familie"><span class="ic-wrap">${icon('family')}</span>Notfallplan</a>
-        <a class="tile" href="#/kinder"><span class="ic-wrap">${icon('star')}</span>Kinder</a>
-        <a class="tile" href="#/warnungen"><span class="ic-wrap">${icon('bell')}</span>Warnungen</a>
-        <a class="tile" href="#/wetter"><span class="ic-wrap">${icon('cloudsun')}</span>Wetter</a>
-        <a class="tile" href="#/kueche"><span class="ic-wrap">${icon('cup')}</span>Notfallküche</a>
-        <a class="tile" href="#/blackout"><span class="ic-wrap">${icon('bolt')}</span>Stromausfall</a>
-        ${isNative ? `<button class="tile" data-act="openMap" style="color:inherit;font:inherit;text-align:left;cursor:pointer"><span class="ic-wrap">${icon('pin')}</span>Karte & Routen</button>
-        <button class="tile" data-act="openTour" style="color:inherit;font:inherit;text-align:left;cursor:pointer"><span class="ic-wrap">${icon('mountain')}</span>Tour-Tracker</button>` : ''}
+      <h2 class="section-title">Schnellzugriff</h2>
+      <div class="hub-grid">
+        ${hubTile({ href: '#/radio/lage', icon: 'radio', tone: 'teal', title: 'Notfallradio', meta: radioMeta(s) })}
+        ${isNative ? hubTile({ act: 'openMap', icon: 'map', tone: 'green', title: 'Offline-Karte', meta: 'Standort, Punkte, Routen' }) : hubTile({ href: '#/wetter', icon: 'cloudsun', tone: 'blue', title: 'Wetter', meta: 'Vorhersage des DWD' })}
       </div>
 
       ${showSupport ? `<section class="card soft">
@@ -103,6 +116,7 @@ export default {
   async mounted(el) {
     if (!store.state.settings.onboarded) { welcomeMounted(el); return; }
     refreshWarnings();
+    refreshPegel();
     const o = store.state.settings.wetterOrt;
     if (!o || wxLoading || !navigator.onLine || !isStale(cached(o.lat, o.lon))) return;
     wxLoading = true;

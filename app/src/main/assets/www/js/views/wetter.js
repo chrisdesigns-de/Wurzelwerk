@@ -15,7 +15,7 @@ function target(param) {
     if (!r) return null;
     return { kind: 'reise', trip: r, place: r.geo || null, back: '#/reisen/' + r.id, title: 'Wetter am Ziel', sub: r.name, query: r.ziel };
   }
-  return { kind: 'home', place: store.state.settings.wetterOrt || null, back: '#/start', title: 'Wetter', sub: 'Deutscher Wetterdienst', query: '' };
+  return { kind: 'home', place: store.state.settings.wetterOrt || null, back: '#/lage', title: 'Wetter', sub: 'Deutscher Wetterdienst', query: '' };
 }
 
 function setPlace(t, place) {

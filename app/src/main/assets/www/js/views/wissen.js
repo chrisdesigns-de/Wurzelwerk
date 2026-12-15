@@ -1,4 +1,4 @@
-import { icon, esc, header, empty, banner } from '../ui.js';
+import { icon, esc, header, empty, banner, hubTile } from '../ui.js';
 import { RATGEBER } from '../data/ratgeber.js';
 import { SURVIVAL } from '../data/survival.js';
 
@@ -40,27 +40,30 @@ function topic(id) {
   `;
 }
 
+// Passende Bilder (Symbole und Farben) je Thema
+const TOPIC_ICON = { grundlagen: 'shield', stromausfall: 'bolt', unwetter: 'wind', hochwasser: 'wave', hitze: 'thermo', waldbrand: 'flame', brand: 'flame', gefahrstoffe: 'alert', warnung: 'bell', notgepaeck: 'backpack',
+  's-wasser': 'drop', 's-feuer': 'flame', 's-knoten': 'knot', 's-orientierung': 'compass', 's-waerme': 'tent', 's-signale': 'light', 's-zecken': 'bug' };
+const TOPIC_TONE = { grundlagen: 'green', stromausfall: 'amber', unwetter: 'blue', hochwasser: 'teal', hitze: 'orange', waldbrand: 'red', brand: 'red', gefahrstoffe: 'purple', warnung: 'amber', notgepaeck: 'orange',
+  's-wasser': 'blue', 's-feuer': 'orange', 's-knoten': 'purple', 's-orientierung': 'green', 's-waerme': 'amber', 's-signale': 'red', 's-zecken': 'teal' };
+
 export default {
   render(param) {
     if (param) return topic(param);
     return `
       ${header('Wissen', { sub: 'Auch ohne Internet verfügbar' })}
       ${banner('wissen')}
-      <h2 class="section-title">Ratgeber für Notsituationen</h2>
-      <div class="list">
-        ${RATGEBER.map(t => `<a class="row" href="#/wissen/${t.id}">
-          <span class="lead">${icon(t.icon)}</span>
-          <span class="grow"><span class="title">${esc(t.title)}</span><span class="meta">${esc(t.intro.split('. ')[0].slice(0, 70))}${t.intro.length > 70 ? '…' : ''}</span></span>
-          ${icon('chevron', 18)}</a>`).join('')}
+      <div class="hub-grid">
+        ${hubTile({ href: '#/kueche', icon: 'cup', tone: 'amber', title: 'Notfallküche', meta: 'Rezepte aus dem Vorrat, ohne Strom', wide: true })}
       </div>
-      <p class="small muted" style="padding:0 4px">Alle Texte sind eigene Zusammenfassungen. Jedes Thema nennt die Seite des BBK als Quelle.</p>
+      <h2 class="section-title">Ratgeber für Notsituationen</h2>
+      <div class="hub-grid">
+        ${RATGEBER.map(t => hubTile({ href: '#/wissen/' + t.id, icon: TOPIC_ICON[t.id] || t.icon, tone: TOPIC_TONE[t.id] || 'green', title: t.title })).join('')}
+      </div>
+      <p class="small muted" style="padding:8px 4px 0">Alle Texte sind eigene Zusammenfassungen. Jedes Thema nennt die Seite des BBK als Quelle.</p>
 
       <h2 class="section-title">Survival-Wissen für draußen</h2>
-      <div class="list">
-        ${SURVIVAL.map(t => `<a class="row" href="#/wissen/s-${t.id}">
-          <span class="lead">${icon(t.icon)}</span>
-          <span class="grow"><span class="title">${esc(t.title)}</span><span class="meta">${esc(t.intro.split('. ')[0].slice(0, 70))}${t.intro.length > 70 ? '…' : ''}</span></span>
-          ${icon('chevron', 18)}</a>`).join('')}
+      <div class="hub-grid">
+        ${SURVIVAL.map(t => hubTile({ href: '#/wissen/s-' + t.id, icon: TOPIC_ICON['s-' + t.id] || t.icon, tone: TOPIC_TONE['s-' + t.id] || 'teal', title: t.title })).join('')}
       </div>
     `;
   },

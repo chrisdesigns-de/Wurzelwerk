@@ -3,7 +3,7 @@ import { store } from '../store.js';
 import { icon, esc, header, openDialog, toast, field } from '../ui.js';
 import { LAENDER, RADIO, RADIO_STAND } from '../data/radio.js';
 
-const BACK = { sos: '#/sos', blackout: '#/blackout', warnungen: '#/warnungen' };
+const BACK = { sos: '#/sos', blackout: '#/blackout', warnungen: '#/warnungen', lage: '#/lage' };
 
 function landOf(s) {
   if (s.settings.radioLand && LAENDER[s.settings.radioLand]) return s.settings.radioLand;
@@ -23,7 +23,7 @@ export default {
     const r = land ? RADIO[land] : null;
     const eigene = s.settings.radioEigene || [];
     return `
-      ${header('Notfallradio', { back: BACK[param] || '#/start', sub: land ? LAENDER[land] : 'UKW' })}
+      ${header('Notfallradio', { back: BACK[param] || '#/lage', sub: land ? LAENDER[land] : 'UKW' })}
 
       <section class="card soft">
         <p class="small">Fallen Strom und Internet aus, kommen Warnungen und Hinweise der Behörden über das <strong>Radio</strong>. Ein Radio mit Batterie, Kurbel oder Solarzelle gehört deshalb in den Notvorrat – das Autoradio geht auch.</p>

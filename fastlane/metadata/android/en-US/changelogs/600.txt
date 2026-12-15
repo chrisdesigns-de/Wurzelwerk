@@ -1,0 +1,4 @@
+• New, clearer layout: Start, Preparedness, Emergency, Outdoors, Knowledge
+• SOS button always in the middle of the navigation
+• "Situation" combines warnings, gauges, weather and emergency radio
+• Picture tiles for guides and sections
