@@ -57,3 +57,5 @@ Die Übertragungen dienen ausschließlich der Bereitstellung der von dir genutzt
 Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Da der Entwickler keine Daten über dich speichert, liegen ihm in der Regel keine Daten vor. Fragen beantwortet wurzelwerk@chrisdesigns.de.
 
 Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.
+
+So löschst du deine Daten: [Daten löschen](DATEN-LOESCHEN.md)
