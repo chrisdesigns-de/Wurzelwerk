@@ -59,8 +59,9 @@ class RescueLayer(
         }
     }
 
-    override fun onTap(tapLatLong: LatLong, layerXY: Point, tapXY: Point): Boolean = try {
-        tap(tapLatLong)
+    override fun onTap(tapLatLong: LatLong?, layerXY: Point?, tapXY: Point?): Boolean = try {
+        // Mapsforge übergibt für Ebenen ohne eigene Position layerXY = null – daher alles nullable
+        tapLatLong != null && tap(tapLatLong)
     } catch (e: Throwable) {
         de.chrisdesigns.wurzelwerk.CrashLog.record(ctx, "Tippen auf Rettungspunkt", e)
         false

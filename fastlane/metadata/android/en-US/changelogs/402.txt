@@ -1,0 +1,1 @@
+• Fixed a crash when tapping the map with rescue points loaded

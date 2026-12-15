@@ -214,7 +214,8 @@ class MapActivity : ComponentActivity() {
         if (m == Mode.PLAN) {
             layers.add(object : Layer() {
                 override fun draw(boundingBox: BoundingBox, zoomLevel: Byte, canvas: Canvas, topLeftPoint: Point) {}
-                override fun onTap(tapLatLong: LatLong, layerXY: Point, tapXY: Point): Boolean {
+                override fun onTap(tapLatLong: LatLong?, layerXY: Point?, tapXY: Point?): Boolean {
+                    if (tapLatLong == null) return false
                     addPlanPoint(RoutePoint(tapLatLong.latitude, tapLatLong.longitude)); return true
                 }
             })
