@@ -40,7 +40,7 @@ export async function searchStations(q) {
 
 /** Pegel im Umkreis (km) */
 export async function nearStations(lat, lon, radius = 40) {
-  const list = await getJSON(`${API}/stations.json?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&radius=${radius}&includeTimeseries=true`);
+  const list = await getJSON(`${API}/stations.json?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}&radius=${radius}&includeTimeseries=true`);
   return list.filter(hasW).map(station).filter(s => UUID.test(s.uuid))
     .map(s => ({ ...s, dist: s.lat == null ? null : distKm(lat, lon, s.lat, s.lon) }))
     .sort((a, b) => (a.dist ?? 999) - (b.dist ?? 999)).slice(0, 30);

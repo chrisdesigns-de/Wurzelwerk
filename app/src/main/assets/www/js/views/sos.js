@@ -186,6 +186,8 @@ export default {
 
       ${rescueCard()}
 
+      <a class="card row" style="border:0;text-decoration:none" href="#/radio/sos"><span class="lead">${icon('speaker', 18)}</span><span class="grow"><span class="title">Notfallradio</span><span class="meta">Sender und UKW-Frequenzen für Durchsagen in deiner Region</span></span>${icon('chevron', 18)}</a>
+
       ${native && native.openCompass ? `<section class="card">
         <h2>Orientierung</h2>
         <div class="grid-2" style="margin-top:12px">

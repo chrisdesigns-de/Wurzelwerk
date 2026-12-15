@@ -41,6 +41,8 @@ Ein Projekt von [chrisdesigns.de](https://chrisdesigns.de).
 **Im Ernstfall**
 - **SOS** – Notrufe, Standort mit Dezimal-, UTM- und MGRS-Koordinaten, Taschenlampe, SOS-Licht- und Tonsignal.
 - **Amtliche Warnungen** – Meldungen aus NINA (warnung.bund.de) für deine Kreise, im Hintergrund als Benachrichtigung.
+- **Hochwasser-Pegel** – Wasserstände an Bundeswasserstraßen (PEGELONLINE) mit eigener Warnmarke und Benachrichtigung.
+- **Notfallradio** – welche Sender bei Gefahr Durchsagen bringen, UKW-Frequenzen der Region und eigene notierte Frequenzen.
 - **Wetter** – Vorhersage und Unwetterwarnungen des Deutschen Wetterdienstes.
 - **Blackout-Modus** – tiefschwarzer, akkusparender Bildschirm mit Schritt-für-Schritt-Hilfe für die ersten Stunden ohne Strom.
 - **Ratgeber** – eigene, kompakte Texte zu Stromausfall, Unwetter, Hochwasser, Hitze, Waldbrand und mehr, jeweils mit Quelle.
@@ -50,8 +52,9 @@ Ein Projekt von [chrisdesigns.de](https://chrisdesigns.de).
 - **Routenplanung** – Wanderungen per Fingertipp planen oder als GPX importieren; Strecke, Gehzeit nach DIN 33466 und Navigation mit Hinweis, wenn du vom Weg abkommst.
 - **Tour-Tracker** – Tour anmelden, Rückkehrzeit festlegen, Weg aufzeichnen. Bist du nicht rechtzeitig zurück, schlägt die App eine vorbereitete Nachricht mit deinem letzten Standort an deinen Notfallkontakt vor. Verschickt wird nichts automatisch.
 - **Rettungspunkte** – die forstlichen Rettungspunkte offline auf der Karte und der nächste Punkt im SOS-Bereich.
+- **Kompass und Punkte** – Kompass mit Peilung; Orte wie Auto oder Hütte auf der Karte merken (lange drücken) und sich per Karte oder Kompass hinführen lassen.
 
-**Außerdem:** Home-Screen-Widget mit Vorsorge-Status, nächsten Aufgaben, Warnungen und SOS-Knopf · Erinnerungen als Benachrichtigung · Datensicherung als Datei.
+**Außerdem:** Home-Screen-Widget mit Vorsorge-Status, nächsten Aufgaben, Warnungen und SOS-Knopf · Benachrichtigungen einzeln wählbar · Datensicherung als Datei.
 
 ## Screenshots
 
@@ -133,6 +136,8 @@ Nutzungsbedingungen: [docs/NUTZUNGSBEDINGUNGEN.md](docs/NUTZUNGSBEDINGUNGEN.md)
 | Rettungspunkte | © KWF-Rettungspunkte, Datenurheber, [www.rettungspunkte-forst.de](https://www.rettungspunkte-forst.de) | CC BY-ND 4.0, Download erst nach Bestätigung in der App |
 | Produktnamen (optional) | [Open Food Facts](https://openfoodfacts.org) | ODbL, standardmäßig aus |
 | Kreise für Warnungen | Statistisches Bundesamt, Amtlicher Regionalschlüssel | – |
+| Hochwasser-Pegel | Wasserstraßen- und Schifffahrtsverwaltung des Bundes, [pegelonline.wsv.de](https://www.pegelonline.wsv.de) | Datenlizenz Deutschland – Zero – 2.0 |
+| UKW-Frequenzen | Wikipedia (Stand Dezember 2026) | ohne Gewähr |
 
 Die Ratgeber-Texte sind eigene Texte, die sich an den Themen des BBK orientieren und jeweils die Quelle nennen.
 

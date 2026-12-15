@@ -1,0 +1,5 @@
+• Choose which notifications you get: supplies, checks, trips, warnings, gauges, tour
+• Flood gauges on federal waterways with your own alert level
+• Compass with bearing, works offline
+• Save points on the map and navigate to them (also to rescue points)
+• Emergency radio: regional FM stations and your own noted frequencies

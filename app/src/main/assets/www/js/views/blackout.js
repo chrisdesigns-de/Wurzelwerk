@@ -70,6 +70,8 @@ export default {
       <div class="grid-2">
         <a class="btn big-btn" href="#/sos">${icon('light', 18)} Licht & SOS</a>
         <a class="btn big-btn" href="#/kueche">${icon('cup', 18)} Notfallküche</a>
+        <a class="btn big-btn" href="#/radio/blackout">${icon('speaker', 18)} Notfallradio</a>
+        <a class="btn big-btn" href="#/warnungen">${icon('alert', 18)} Warnungen</a>
       </div>
 
       <section class="card">

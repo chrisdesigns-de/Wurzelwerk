@@ -1,0 +1,5 @@
+• Benachrichtigungen einzeln wählbar: Vorräte, Prüfungen, Reisen, Warnungen, Pegel, Tour
+• Hochwasser-Pegel an Bundeswasserstraßen mit eigener Warnmarke und Meldung
+• Kompass mit Peilung, auch ohne Internet
+• Punkte auf der Karte merken und dorthin führen lassen (auch zu Rettungspunkten)
+• Notfallradio: Sender und UKW-Frequenzen der Region, eigene Frequenzen notieren

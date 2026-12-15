@@ -1,7 +1,7 @@
 // Zentrale Einstellungen der App. Hier Name, Impressum und Unterstützungslinks pflegen.
 export const APP = {
   name: 'Wurzelwerk',
-  version: '0.7.0',
+  version: '0.8.0',
   // Pflichtangaben nach § 5 DDG – vor der Veröffentlichung vervollständigen
   impressum: 'Christoph Fischer\nEin Projekt von chrisdesigns.de\nIm Oberdorf 20\n35325 Mücke',
   email: 'wurzelwerk@chrisdesigns.de',

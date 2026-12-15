@@ -81,6 +81,8 @@ export function sanitizeState(s) {
     for (const k of ['notifyVorrat', 'notifyPruef', 'notifyReise', 'notifyPegel', 'notifyTourRoute']) if (st[k] !== undefined && typeof st[k] !== 'boolean') st[k] = true;
     st.pegel = Array.isArray(st.pegel) ? st.pegel.filter(p => p && typeof p === 'object' && typeof p.uuid === 'string' && /^[0-9a-f-]{36}$/.test(p.uuid)).slice(0, 10)
       .map(p => ({ uuid: p.uuid, name: String(p.name || '').slice(0, 80), water: String(p.water || '').slice(0, 80), limit: Number.isFinite(p.limit) && p.limit > 0 && p.limit < 5000 ? Math.round(p.limit) : null })) : [];
+    st.radioEigene = Array.isArray(st.radioEigene) ? st.radioEigene.filter(e => e && typeof e === 'object' && /^\d{2,3},\d$/.test(String(e.freq))).slice(0, 20)
+      .map(e => ({ name: String(e.name || 'Sender').slice(0, 40), freq: String(e.freq), note: String(e.note || '').slice(0, 60) })) : [];
     if (st.radioLand != null && !/^(0[1-9]|1[0-6])$/.test(String(st.radioLand))) st.radioLand = null;
     if (st.wetterOrt && (typeof st.wetterOrt !== 'object' || !Number.isFinite(st.wetterOrt.lat) || !Number.isFinite(st.wetterOrt.lon))) st.wetterOrt = null;
   }

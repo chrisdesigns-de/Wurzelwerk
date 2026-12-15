@@ -76,6 +76,7 @@ function list(s) {
     ${header('Warnungen', { back: '#/start', sub: 'NINA · Bund', actions: regions.length ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren" ${loading ? 'disabled' : ''}>${icon('refresh')}</button>` : '' })}
     ${regionsCard(s)}
     ${pegelCard(s)}
+    <a class="card row" style="border:0;text-decoration:none" href="#/radio/warnungen"><span class="lead">${icon('speaker', 18)}</span><span class="grow"><span class="title">Notfallradio</span><span class="meta">Durchsagen bei Stromausfall – Sender und Frequenzen</span></span>${icon('chevron', 18)}</a>
     ${regions.length ? `
       ${loading ? `<p class="small muted">Warnungen werden geladen …</p>` : ''}
       ${error ? `<section class="card warn"><p class="small">${esc(error)}</p></section>` : ''}
