@@ -114,8 +114,8 @@ label.row { cursor: pointer; }
 
 /* Buttons */
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 46px; padding: 0 18px; border-radius: 14px; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; min-width: 0;
+  min-height: 46px; padding: 6px 18px; border-radius: 14px; border: 0; cursor: pointer;
   font-weight: 650; text-decoration: none; background: var(--soft); color: var(--text);
 }
 .btn.primary { background: var(--primary); color: var(--on-primary); }
@@ -271,7 +271,13 @@ body.blackout .banner { display: none; }
   padding-bottom: calc(40px + env(safe-area-inset-bottom)); cursor: pointer;
 }
 .sos-overlay span { background: rgba(128,128,128,.85); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 15px; }
-.bottom-nav a span { white-space: nowrap; }
+.bottom-nav a { min-width: 0; }
+.bottom-nav a span { white-space: nowrap; max-width: 100%; overflow: hidden; }
+/* Sehr große Schrift: Beschriftung ausblenden, Symbole bleiben (Name über aria-label) */
+.bottom-nav.compact a > span:last-child { display: none; }
+.bottom-nav a span.sos-dot { overflow: visible; }
+.sos-dot b { display: inline-block; font-weight: inherit; white-space: nowrap; }
+.bottom-nav.compact a.nav-sos .sos-dot { margin-top: 0; }
 
 /* Druckansicht für den Notfallplan */
 @media print {
@@ -324,6 +330,8 @@ body.onboarding main { padding-bottom: 24px; }
 .hub-tile { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px; min-height: 128px; border-radius: 18px; background: var(--card); border: 1px solid var(--border); color: var(--text); text-decoration: none; font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
 .hub-tile .art { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
 .hub-tile .art .ic { width: 28px; height: 28px; }
+.hub-tile > span { min-width: 0; }
+.hub-tile .t, .hub-tile .m { overflow-wrap: anywhere; }
 .hub-tile .t { font-weight: 700; font-size: 16px; line-height: 1.25; }
 .hub-tile .m { font-size: 13px; color: var(--muted); line-height: 1.35; }
 .hub-tile .deco { position: absolute; right: -14px; bottom: -14px; opacity: .10; pointer-events: none; }
@@ -343,3 +351,8 @@ body.onboarding main { padding-bottom: 24px; }
 .lage-band.warn .title { color: var(--warn-text); }
 .lage-band.danger { background: var(--danger-bg); border-color: #6E3127; }
 .lage-band .lead { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.06); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* Lange Wörter und große Schrift: umbrechen statt abschneiden */
+body { overflow-wrap: break-word; hyphens: auto; }
+.card, .list-item, .kid-card, .answer, .pick, .btn { overflow-wrap: anywhere; }
+.btn .ic, .btn svg { flex-shrink: 0; }

@@ -11,7 +11,8 @@ object Files {
     fun share(ctx: Context, name: String, mime: String, content: String, title: String = name) {
         val dir = File(ctx.cacheDir, "shared").apply { mkdirs() }
         cleanup(ctx)
-        val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        // Nur einfache Dateinamen im Ordner „shared“ (keine versteckten Dateien, kein „..“)
+        val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").trimStart('.').take(80).ifEmpty { "datei.txt" }
         val file = File(dir, safe).apply { writeText(content, Charsets.UTF_8) }
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)
         val send = Intent(Intent.ACTION_SEND).apply {

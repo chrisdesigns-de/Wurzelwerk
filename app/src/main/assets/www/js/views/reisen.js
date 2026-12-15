@@ -161,7 +161,7 @@ function detail(id) {
       <p class="eyebrow">${esc(countdown(t))}</p>
       <h2 style="margin-top:6px">${done} von ${t.items.length} gepackt</h2>
       <div style="margin-top:10px">${bar(t.items.length ? (done / t.items.length) * 100 : 0)}</div>
-      <p class="small on-dark-muted" style="margin-top:10px">${esc([...types, t.kinder ? 'mit Kindern' : '', t.hund ? 'mit Hund' : ''].filter(Boolean).join(' · ') || 'Keine Reiseart gewählt')} · ${t.personen} Pers.</p>
+      <p class="small on-dark-muted" style="margin-top:10px">${esc([...types, t.kinder ? 'mit Kindern' : '', t.hund ? 'mit Hund' : ''].filter(Boolean).join(' · ') || 'Keine Reiseart gewählt')} · ${esc(t.personen)} Pers.</p>
     </section>
 
     <a class="card row" style="text-decoration:none" href="#/wetter/reise-${t.id}"><span class="lead">${icon('cloudsun')}</span><span class="grow"><span class="title">Wetter und Warnungen am Ziel</span><span class="meta">${t.geo ? esc(t.geo.name) : 'Ziel festlegen'} · Deutscher Wetterdienst</span></span>${icon('chevron', 18)}</a>

@@ -25,7 +25,7 @@ export async function geocode(name) {
   }));
 }
 
-const key = (lat, lon) => `ww-weather:${(+lat).toFixed(3)},${(+lon).toFixed(3)}`;
+const key = (lat, lon) => `ww-weather:${(+lat).toFixed(2)},${(+lon).toFixed(2)}`;
 
 export function cached(lat, lon) {
   try { return JSON.parse(localStorage.getItem(key(lat, lon))); } catch { return null; }
@@ -67,6 +67,9 @@ function aggregateDays(hours) {
 }
 
 export async function loadWeather(lat, lon) {
+  // Für die Vorhersage reicht etwa 1 km Genauigkeit – der genaue Standort verlässt das Gerät nicht
+  lat = Math.round(lat * 100) / 100;
+  lon = Math.round(lon * 100) / 100;
   const today = new Date();
   const end = new Date(today.getTime() + 5 * 86400000);
   const q = `lat=${lat}&lon=${lon}&tz=Europe/Berlin`;

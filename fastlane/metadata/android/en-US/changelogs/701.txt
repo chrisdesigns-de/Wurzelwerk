@@ -1,0 +1,4 @@
+• Large text and small screens: long words wrap, navigation shows icons only at very large text sizes
+• Map, compass and tour: buttons adapt to large text
+• Security: stricter checks for downloads and shared data
+• Weather: location is only sent rounded to about 1 km

@@ -63,6 +63,13 @@ object Ui {
         if (stroke != null) setStroke(dp(ctx, 1), stroke)
     }
 
+    /** Knöpfe nebeneinander: bei großer Systemschrift einzeilig und automatisch verkleinert */
+    fun fitOneLine(v: View, maxSp: Int = 16) {
+        if (v !is TextView) return
+        v.maxLines = 1
+        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(v, 9, maxSp, 1, TypedValue.COMPLEX_UNIT_SP)
+    }
+
     fun column(ctx: Context, padding: Int = 16) = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         val p = dp(ctx, padding)

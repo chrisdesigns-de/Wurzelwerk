@@ -343,6 +343,7 @@ class MapActivity : ComponentActivity() {
                 marginEnd = Ui.dp(this@MapActivity, 6)
             }
             textSize = 15f
+            Ui.fitOneLine(this, 15)
         }
 
     private fun updatePanel(distanceToRoute: Double? = null, along: Double? = null) {
@@ -711,6 +712,7 @@ class MapActivity : ComponentActivity() {
             v.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 if (i < views.size - 1) marginEnd = Ui.dp(this@MapActivity, 8)
             }
+            Ui.fitOneLine(v)
             addView(v)
         }
     }

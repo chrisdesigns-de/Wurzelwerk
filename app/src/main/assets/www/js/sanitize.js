@@ -4,7 +4,7 @@
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}([T ][0-9:.+\-Z]{0,30})?$/;
 const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-const NUMERIC = new Set(['adults', 'kids', 'days', 'g', 'qty', 'menge', 'amount', 'sterne', 'quizBest', 'spielBest', 'lat', 'lon', 'supportShownAt']);
+const NUMERIC = new Set(['adults', 'kids', 'days', 'g', 'qty', 'menge', 'amount', 'sterne', 'quizBest', 'spielBest', 'lat', 'lon', 'supportShownAt', 'personen', 'limit']);
 const DATES = new Set(['mhd', 'last', 'start', 'end', 'date', 'datum', 'since']);
 const MAX_STR = 20000;
 const MAX_ARR = 5000;

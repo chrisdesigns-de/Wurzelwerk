@@ -20,11 +20,15 @@ object Net {
         return c
     }
 
-    /** Nur HTTPS; Antworten über [maxBytes] werden verworfen (Schutz vor Speicherüberlauf). */
-    fun getText(url: String, timeoutMs: Int = 15000, maxBytes: Int = 5 * 1024 * 1024): String {
+    /**
+     * Nur HTTPS; Antworten über [maxBytes] werden verworfen (Schutz vor Speicherüberlauf).
+     * Mit [onlyHost] muss auch nach einer Weiterleitung noch derselbe Server antworten.
+     */
+    fun getText(url: String, timeoutMs: Int = 15000, maxBytes: Int = 5 * 1024 * 1024, onlyHost: String? = null): String {
         val c = open(url, timeoutMs)
         try {
             val code = c.responseCode
+            if (onlyHost != null && (c.url.host != onlyHost || c.url.protocol != "https")) throw HttpError(403)
             if (code != 200) throw HttpError(code)
             if (c.contentLengthLong > maxBytes) throw TooLarge()
             return c.inputStream.use { input ->

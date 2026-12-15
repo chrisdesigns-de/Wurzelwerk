@@ -113,7 +113,7 @@ class NativeBridge(private val activity: MainActivity) {
             val detail = JSONObject().put("type", "http").put("id", id)
             try {
                 if (!allowed) throw Net.HttpError(403)
-                detail.put("ok", true).put("status", 200).put("body", Net.getText(url))
+                detail.put("ok", true).put("status", 200).put("body", Net.getText(url, onlyHost = u.host))
             } catch (e: Net.HttpError) {
                 detail.put("ok", false).put("status", e.status)
             } catch (e: Exception) {

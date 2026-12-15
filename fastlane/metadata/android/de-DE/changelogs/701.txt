@@ -1,0 +1,4 @@
+• Große Schrift und kleine Displays: lange Wörter brechen um, die Navigation zeigt bei sehr großer Schrift nur Symbole
+• Karte, Kompass und Tour: Knöpfe passen sich großer Schrift an
+• Sicherheit: strengere Prüfung von Downloads und geteilten Daten
+• Wetter: Standort wird nur auf etwa 1 km gerundet gesendet

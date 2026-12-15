@@ -15,8 +15,8 @@ android {
         targetSdk = 36
         // Für eine neue Version beide Werte erhöhen (Schema: 1.2.3 → 10203).
         // Die CI veröffentlicht automatisch ein Release, sobald es für versionName noch keinen Tag gibt.
-        versionCode = 700
-        versionName = "0.7.0"
+        versionCode = 701
+        versionName = "0.7.1"
     }
 
     signingConfigs {

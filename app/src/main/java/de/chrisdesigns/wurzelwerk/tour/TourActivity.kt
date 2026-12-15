@@ -119,6 +119,7 @@ class TourActivity : ComponentActivity() {
                 returnAt = System.currentTimeMillis() + h * 3600_000L; updateReturnLabel()
             }.apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = Ui.dp(this@TourActivity, 6) }
+                Ui.fitOneLine(this)
             })
         }
         col.addView(quick)

@@ -137,6 +137,7 @@ class CompassActivity : ComponentActivity(), SensorEventListener {
             b.layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 if (i < v.size - 1) marginEnd = Ui.dp(this@CompassActivity, 6)
             }
+            Ui.fitOneLine(b)
             addView(b)
         }
     }

@@ -47,10 +47,26 @@ function parseRoute() {
 function renderNav() {
   navEl.innerHTML = NAV.map(([id, label, ic, group]) => {
     const active = group.includes(current.name);
-    if (id === 'sos') return `<a href="#/sos" class="nav-sos ${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''} aria-label="Notfall – SOS"><span class="sos-dot">SOS</span><span>${label}</span></a>`;
-    return `<a href="#/${id}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''}>${icon(ic, 22)}<span>${label}</span></a>`;
+    if (id === 'sos') return `<a href="#/sos" class="nav-sos ${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''} aria-label="Notfall – SOS"><span class="sos-dot"><b>SOS</b></span><span>${label}</span></a>`;
+    return `<a href="#/${id}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''} aria-label="${label}">${icon(ic, 22)}<span>${label}</span></a>`;
   }).join('');
+  fitNav();
 }
+
+// Passen die Beschriftungen bei großer Schrift nicht mehr, nur Symbole zeigen
+function fitNav() {
+  navEl.classList.remove('compact');
+  const tooWide = [...navEl.querySelectorAll('a > span:last-child')].some(s => s.scrollWidth > s.clientWidth + 1);
+  navEl.classList.toggle('compact', tooWide);
+  // „SOS“ im Kreis bei großer Schrift verkleinern, damit es nicht abgeschnitten wird
+  const dot = navEl.querySelector('.sos-dot'), b = dot && dot.firstElementChild;
+  if (b) {
+    b.style.transform = '';
+    const k = (dot.clientWidth - 10) / b.offsetWidth;
+    if (k < 1) b.style.transform = `scale(${k.toFixed(2)})`;
+  }
+}
+window.addEventListener('resize', fitNav);
 
 function render({ keepScroll = false } = {}) {
   const view = VIEWS[current.name];

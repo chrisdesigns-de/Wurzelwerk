@@ -36,7 +36,7 @@ export const DATENSCHUTZ = [
       'Bei jeder Verbindung erhält der jeweilige Server technisch bedingt deine IP-Adresse und übliche Verbindungsdaten. Zusätzlich wird nur Folgendes übertragen:',
     ],
     list: [
-      'Wetter (Daten des Deutschen Wetterdienstes über brightsky.dev): die Koordinaten des gewählten Ortes. Tippst du auf „Meinen Standort verwenden“, ist das dein aktueller Standort.',
+      'Wetter (Daten des Deutschen Wetterdienstes über brightsky.dev): die Koordinaten des gewählten Ortes. Tippst du auf „Meinen Standort verwenden“, wird dein Standort auf etwa 1 km gerundet gesendet.',
       'Ortssuche fürs Wetter (geocoding-api.open-meteo.com): der eingegebene Suchbegriff.',
       'Amtliche Warnungen (warnung.bund.de, Bundesamt für Bevölkerungsschutz und Katastrophenhilfe): die Kennnummer der von dir gewählten Kreise.',
       'Hochwasser-Pegel (pegelonline.wsv.de, Wasserstraßen- und Schifffahrtsverwaltung des Bundes): der Suchbegriff bzw. die Kennung der gemerkten Pegel. Tippst du auf „Pegel in meiner Nähe“, wird dein Standort auf etwa 1 km gerundet gesendet.',
