@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wurzelwerk – Notfallvorsorge, offline und ohne Tracking</title>
+<meta name="description" content="Kostenlose Android-App für Notfallvorsorge: Notvorrat, Notfallrucksack, Familien-Notfallplan, amtliche Warnungen, Offline-Karte und Tour-Tracker. Ohne Werbung, ohne Tracking.">
+<meta name="theme-color" content="#121413">
+<meta property="og:title" content="Wurzelwerk – Notfallvorsorge, offline und ohne Tracking">
+<meta property="og:description" content="Notvorrat, Notfallrucksack, Warnungen, Offline-Karte und Erste Hilfe in einer kostenlosen App. Alle Daten bleiben auf deinem Handy.">
+<meta property="og:image" content="img/social.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/icon.png">
+<style>
+:root{
+  --bg:#121413;--card:#1A1D1B;--card-2:#222623;--border:#343A36;--line:#262A27;
+  --text:#ECEFEB;--muted:#A3ACA5;--primary:#8CBF7F;--primary-2:#6FA563;--on-primary:#101410;
+  --danger:#E5735F;--radius:20px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.55;font-size:17px}
+a{color:var(--primary)}
+img{max-width:100%;height:auto;display:block}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:var(--card);padding:8px 12px;border-radius:8px}
+
+/* Kopfzeile */
+.top{position:sticky;top:0;z-index:5;background:rgba(18,20,19,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:19px;color:var(--text);text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:9px}
+.top nav{margin-left:auto;display:flex;gap:22px}
+.top nav a{color:var(--muted);text-decoration:none;font-size:15px}
+.top nav a:hover{color:var(--text)}
+@media (max-width:760px){.top nav{display:none}}
+
+/* Knöpfe */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid var(--border);background:var(--card-2);color:var(--text);font-size:16px}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{background:#9bcb8f}
+.btn:hover{border-color:var(--primary)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn small{display:block;font-weight:500;font-size:12px;opacity:.8;line-height:1.2}
+.btn .t{line-height:1.2;text-align:left}
+.btn.soon{opacity:.6;cursor:default}
+.btn.soon:hover{border-color:var(--border)}
+
+/* Hero */
+.hero{position:relative;overflow:hidden}
+.hero .bgimg{position:absolute;inset:0 0 auto 0;height:340px !important;width:100%;object-fit:cover;opacity:.55;mask-image:linear-gradient(#000 40%,transparent)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:80px 0 60px}
+.hero h1{font-size:clamp(34px,5vw,56px);line-height:1.08;margin:0 0 18px;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--primary)}
+.lead{font-size:19px;color:var(--muted);margin:0 0 28px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;padding:0;list-style:none}
+.pills li{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.pills li b{color:var(--primary);font-weight:700}
+.phones{display:flex;justify-content:center;gap:16px}
+.phone{border-radius:28px;border:6px solid #2b302c;background:#000;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.phones .phone{width:46%}
+.phones .phone:nth-child(2){transform:translateY(40px)}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-top:48px}.phones{max-width:440px;margin:0 auto 30px}}
+
+/* Abschnitte */
+section{padding:72px 0;border-top:1px solid var(--line)}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:13px;font-weight:700;color:var(--primary);margin:0 0 8px}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+h3{font-size:19px;margin:0 0 6px}
+.intro{color:var(--muted);max-width:42em;margin:0 0 36px}
+
+/* Drei Bereiche */
+.area{display:grid;grid-template-columns:280px 1fr;gap:48px;align-items:center;margin-top:56px}
+.area:nth-of-type(even){grid-template-columns:1fr 280px}
+.area:nth-of-type(even) .phone{order:2}
+.area .phone{max-width:280px;margin-inline:auto}
+.feats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:0;margin:18px 0 0;list-style:none}
+.feats li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.feats li b{display:block;margin-bottom:2px}
+.feats li span{color:var(--muted);font-size:15px}
+@media (max-width:860px){.area,.area:nth-of-type(even){grid-template-columns:1fr}.area:nth-of-type(even) .phone{order:0}.feats{grid-template-columns:1fr}}
+
+/* Galerie */
+.gallery{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px}
+.gallery figure{margin:0;flex:0 0 200px;scroll-snap-align:start}
+.gallery figcaption{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
+.gallery .phone{border-width:5px;border-radius:24px}
+
+/* Vorteile */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.box .ic{width:44px;height:44px;border-radius:12px;background:#24302A;display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:var(--primary)}
+.box .ic svg{width:24px;height:24px}
+.box p{margin:0;color:var(--muted);font-size:15px}
+@media (max-width:860px){.grid3{grid-template-columns:1fr}}
+blockquote{margin:28px 0 0;padding:18px 22px;border-left:4px solid var(--primary);background:var(--card);border-radius:0 16px 16px 0;font-size:18px}
+
+/* Installation */
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0;list-style:none;margin:0 0 28px}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.steps li::before{content:counter(s);display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-weight:800;align-items:center;justify-content:center;margin-bottom:12px}
+.steps p{margin:0;color:var(--muted);font-size:15px}
+@media (max-width:860px){.steps{grid-template-columns:1fr}}
+.note{font-size:14px;color:var(--muted)}
+code{background:var(--card-2);padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:12px}
+summary{cursor:pointer;font-weight:700}
+
+/* Tabelle */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px}
+
+/* Hinweis und Fuß */
+.warnbox{background:#3A2E18;color:#F2CD92;border-radius:16px;padding:16px 20px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--muted);font-size:15px}
+footer .wrap{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px}
+footer h3{color:var(--text);font-size:16px}
+footer ul{list-style:none;padding:0;margin:0}
+footer li{margin:4px 0}
+footer a{color:var(--muted)}
+footer a:hover{color:var(--text)}
+@media (max-width:760px){footer .wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/icon.png" alt="" width="34" height="34">Wurzelwerk</a>
+    <nav aria-label="Seitenbereiche">
+      <a href="#funktionen">Funktionen</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#datenschutz">Datenschutz</a>
+      <a href="#installation">Installation</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inhalt">
+  <div class="hero">
+    <img class="bgimg" src="img/hero.svg" alt="">
+    <div class="wrap">
+      <div>
+        <h1>Gut vorbereitet.<br><em>Auch ohne Netz und Strom.</em></h1>
+        <p class="lead">Wurzelwerk bündelt Notfallvorsorge, Hilfe im Ernstfall und Orientierung draußen in einer kostenlosen Android-App. Sie orientiert sich an den Empfehlungen des BBK, funktioniert offline und sammelt keine Daten über dich.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fchrisdesigns-de%2FWurzelwerk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+            <span class="t">Mit Obtainium installieren<small>mit automatischen Updates</small></span></a>
+          <a class="btn" href="https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest">
+            <span class="t">APK herunterladen<small>direkt von GitHub</small></span></a>
+          <span class="btn soon" aria-disabled="true"><span class="t">Google Play<small>bald verfügbar</small></span></span>
+        </div>
+        <ul class="pills">
+          <li><b>0 €</b> kostenlos</li>
+          <li><b>0</b> Werbung</li>
+          <li><b>0</b> Tracking</li>
+          <li>Android 8+</li>
+          <li>Open Source (MIT)</li>
+        </ul>
+      </div>
+      <div class="phones">
+        <div class="phone"><img src="screenshots/start.jpg" width="540" height="1080" alt="Startseite mit Lage und Vorsorge-Status"></div>
+        <div class="phone"><img src="screenshots/sos.jpg" width="540" height="1080" alt="Notfall-Bereich mit Notruf, Standort und Taschenlampe"></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="funktionen">
+    <div class="wrap">
+      <p class="kicker">Funktionen</p>
+      <h2>Alles für den Ernstfall an einem Ort</h2>
+      <p class="intro">Vom Stromausfall bis zur Wanderung im Wald: Wurzelwerk ist in drei Bereiche gegliedert, die dich vorher, währenddessen und unterwegs unterstützen.</p>
+
+      <div class="area">
+        <div class="phone"><img src="screenshots/vorsorge.jpg" width="540" height="1080" alt="Bereich Vorsorge" loading="lazy"></div>
+        <div>
+          <p class="kicker">Vorsorge</p>
+          <h3 style="font-size:26px">Entspannt vorbereiten</h3>
+          <ul class="feats">
+            <li><b>Notvorrat</b><span>Mengen für deinen Haushalt, Haltbarkeit im Blick, Einkaufsliste und Barcode-Scanner.</span></li>
+            <li><b>Notfallrucksack</b><span>Packlisten pro Person mit Gewicht und Prüf-Erinnerungen.</span></li>
+            <li><b>Familien-Notfallplan</b><span>Kontakte, Treffpunkte und Absprachen, zum Ausdrucken oder als QR-Code.</span></li>
+            <li><b>Notfallküche</b><span>Rezepte, die nur mit Vorräten und ohne Strom gelingen.</span></li>
+            <li><b>Reisen</b><span>Packlisten für Urlaub, Camping, Outdoor-Touren und die Hütte.</span></li>
+            <li><b>Kinderbereich</b><span>Missionen, Quiz und Sterne: Vorsorge spielerisch erklärt.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="area">
+        <div class="phone"><img src="screenshots/blackout.jpg" width="540" height="1080" alt="Blackout-Modus" loading="lazy"></div>
+        <div>
+          <p class="kicker">Im Ernstfall</p>
+          <h3 style="font-size:26px">Schnell das Richtige tun</h3>
+          <ul class="feats">
+            <li><b>SOS</b><span>Notruf, Standort in Dezimal, UTM und MGRS, Taschenlampe, Licht- und Tonsignal.</span></li>
+            <li><b>Amtliche Warnungen</b><span>Meldungen aus NINA für deine Kreise, auch als Benachrichtigung.</span></li>
+            <li><b>Hochwasser-Pegel</b><span>Wasserstände von PEGELONLINE mit eigener Warnmarke.</span></li>
+            <li><b>Notfallradio</b><span>Welche Sender Durchsagen bringen und die UKW-Frequenzen deiner Region.</span></li>
+            <li><b>Blackout-Modus</b><span>Akkusparend in Schwarz, mit Schritt-für-Schritt-Hilfe ohne Strom.</span></li>
+            <li><b>Wetter und Ratgeber</b><span>DWD-Vorhersage, Unwetterwarnungen und kompakte Ratgeber mit Quelle.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="area">
+        <div class="phone"><img src="screenshots/karte.jpg" width="540" height="1080" alt="Offline-Karte" loading="lazy"></div>
+        <div>
+          <p class="kicker">Draußen</p>
+          <h3 style="font-size:26px">Sicher unterwegs</h3>
+          <ul class="feats">
+            <li><b>Offline-Karte</b><span>OpenStreetMap-Karten einmal laden, danach ohne Internet nutzen.</span></li>
+            <li><b>Routenplanung</b><span>Wanderungen per Fingertipp planen oder als GPX importieren, mit Gehzeit.</span></li>
+            <li><b>Tour-Tracker</b><span>Rückkehrzeit festlegen. Bist du nicht zurück, schlägt die App eine Nachricht an deinen Notfallkontakt vor.</span></li>
+            <li><b>Rettungspunkte</b><span>Forstliche Rettungspunkte offline auf der Karte und im SOS-Bereich.</span></li>
+            <li><b>Kompass und Punkte</b><span>Peilung, gemerkte Orte wie Auto oder Hütte und Hinführen per Karte.</span></li>
+            <li><b>Widget</b><span>Vorsorge-Status, Aufgaben, Warnungen und SOS-Knopf auf dem Startbildschirm.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenshots">
+    <div class="wrap">
+      <p class="kicker">Screenshots</p>
+      <h2>So sieht Wurzelwerk aus</h2>
+      <p class="intro">Ein ruhiges, dunkles Design, das auch nachts und bei wenig Akku gut lesbar bleibt. Zum Blättern seitlich wischen.</p>
+      <div class="gallery" tabindex="0" aria-label="Screenshots der App">
+        <figure><div class="phone"><img src="screenshots/start.jpg" width="540" height="1080" alt="Start" loading="lazy"></div><figcaption>Start</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/notvorrat.jpg" width="540" height="1080" alt="Notvorrat" loading="lazy"></div><figcaption>Notvorrat</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/rucksack.jpg" width="540" height="1080" alt="Notfallrucksack" loading="lazy"></div><figcaption>Notfallrucksack</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/notfallplan.jpg" width="540" height="1080" alt="Familien-Notfallplan" loading="lazy"></div><figcaption>Notfallplan</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/sos.jpg" width="540" height="1080" alt="SOS" loading="lazy"></div><figcaption>Notfall</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/wetter.jpg" width="540" height="1080" alt="Wetter" loading="lazy"></div><figcaption>Wetter</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/draussen.jpg" width="540" height="1080" alt="Draußen" loading="lazy"></div><figcaption>Draußen</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/kompass.jpg" width="540" height="1080" alt="Kompass" loading="lazy"></div><figcaption>Kompass</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/tour-tracker.jpg" width="540" height="1080" alt="Tour-Tracker" loading="lazy"></div><figcaption>Tour-Tracker</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/routen.jpg" width="540" height="1080" alt="Routen" loading="lazy"></div><figcaption>Routen</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/wissen.jpg" width="540" height="1080" alt="Wissen" loading="lazy"></div><figcaption>Wissen</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/ratgeber.jpg" width="540" height="1080" alt="Ratgeber" loading="lazy"></div><figcaption>Ratgeber</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/notfallkueche.jpg" width="540" height="1080" alt="Notfallküche" loading="lazy"></div><figcaption>Notfallküche</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/reisen.jpg" width="540" height="1080" alt="Reisen" loading="lazy"></div><figcaption>Reisen</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/kinder.jpg" width="540" height="1080" alt="Kinderbereich" loading="lazy"></div><figcaption>Kinderbereich</figcaption></figure>
+        <figure><div class="phone"><img src="screenshots/blackout.jpg" width="540" height="1080" alt="Blackout-Modus" loading="lazy"></div><figcaption>Blackout-Modus</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="datenschutz">
+    <div class="wrap">
+      <p class="kicker">Datenschutz</p>
+      <h2>Deine Daten bleiben bei dir</h2>
+      <p class="intro">Wurzelwerk braucht kein Konto und keine Google-Dienste. Was du einträgst, bleibt auf deinem Handy. Sichern kannst du es selbst als Datei.</p>
+      <div class="grid3">
+        <div class="box"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div>
+          <h3>Kein Tracking</h3><p>Keine Werbung, keine Analyse, kein Konto. Es gibt nichts, was ausgewertet werden könnte.</p></div>
+        <div class="box"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4.2-2.6M19 13a10 10 0 0 0-2.1-1.6M12 20h.01"/></svg></div>
+          <h3>Offline nutzbar</h3><p>Listen, Ratgeber, Notfallplan und Karte funktionieren ohne Internet, wenn es darauf ankommt.</p></div>
+        <div class="box"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg></div>
+          <h3>Offener Quellcode</h3><p>Der Code liegt öffentlich auf GitHub, die Builds sind reproduzierbar und unter MIT-Lizenz.</p></div>
+      </div>
+      <blockquote>„Datenschutz ist mir sehr wichtig. Daher funktioniert alles offline und es wird nichts getrackt.“<br><span class="note">Christoph Fischer, Entwickler</span></blockquote>
+      <p class="note" style="margin-top:18px">Internet wird nur für Dinge genutzt, die du selbst einrichtest: Wetter, Warnungen für deine Kreise, Pegel, Karten- und Rettungspunkte-Download. Dabei wird nur das Nötigste übertragen. Details in der <a href="https://github.com/chrisdesigns-de/Wurzelwerk/blob/main/docs/DATENSCHUTZ.md">Datenschutzerklärung</a>.</p>
+    </div>
+  </section>
+
+  <section id="installation">
+    <div class="wrap">
+      <p class="kicker">Installation</p>
+      <h2>In drei Schritten auf dem Handy</h2>
+      <p class="intro">Am einfachsten mit Obtainium: Die freie App installiert Wurzelwerk direkt aus den offiziellen Releases und meldet neue Versionen automatisch. Google Play folgt bald.</p>
+      <ol class="steps">
+        <li><h3>Obtainium installieren</h3><p>Über <a href="https://f-droid.org/packages/dev.imranr.obtainium.fdroid/">F-Droid</a> oder als APK von den <a href="https://github.com/ImranR98/Obtainium/releases/latest">Obtainium-Releases</a>.</p></li>
+        <li><h3>Wurzelwerk hinzufügen</h3><p>Auf dem Handy <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fchrisdesigns-de%2FWurzelwerk">diesen Link</a> antippen und in Obtainium auf „Hinzufügen“ tippen.</p></li>
+        <li><h3>Installieren</h3><p>Installation einmal erlauben, fertig. Updates meldet Obtainium per Benachrichtigung, deine Daten bleiben erhalten.</p></li>
+      </ol>
+      <details>
+        <summary>Ohne Obtainium installieren</summary>
+        <p>Die neueste <a href="https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest">APK von GitHub</a> auf dem Handy herunterladen und öffnen. Beim ersten Mal fragt Android, ob der Browser Apps installieren darf. Updates installierst du genauso.</p>
+      </details>
+      <details>
+        <summary>Echtheit prüfen</summary>
+        <p>Paketname <code>de.chrisdesigns.wurzelwerk</code>, SHA-256-Fingerabdruck des Signaturzertifikats:<br><code>15:B9:1C:4B:73:19:AE:26:3E:97:2F:EB:D4:2C:96:3E:22:8A:99:56:A1:EB:72:00:8B:31:99:A2:9D:44:80:75</code><br>Vergleichen lässt er sich zum Beispiel mit <a href="https://github.com/soupslurpr/AppVerifier">AppVerifier</a>.</p>
+      </details>
+      <p class="note" style="margin-top:18px">Voraussetzung: Android 8.0 oder neuer. Keine Google-Dienste nötig.</p>
+    </div>
+  </section>
+
+  <section id="quellen">
+    <div class="wrap">
+      <p class="kicker">Verlässliche Quellen</p>
+      <h2>Daten von Behörden und offenen Projekten</h2>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Daten</th><th>Quelle</th></tr></thead>
+          <tbody>
+            <tr><td>Amtliche Warnungen</td><td>BBK, <a href="https://warnung.bund.de">warnung.bund.de</a></td></tr>
+            <tr><td>Wetter und Unwetter</td><td>Deutscher Wetterdienst über <a href="https://brightsky.dev">Bright Sky</a></td></tr>
+            <tr><td>Hochwasser-Pegel</td><td>WSV, <a href="https://www.pegelonline.wsv.de">PEGELONLINE</a></td></tr>
+            <tr><td>Kartendaten</td><td>© OpenStreetMap-Mitwirkende, <a href="https://download.mapsforge.org">mapsforge.org</a></td></tr>
+            <tr><td>Rettungspunkte</td><td>© KWF, <a href="https://www.rettungspunkte-forst.de">rettungspunkte-forst.de</a></td></tr>
+            <tr><td>Vorsorge-Empfehlungen</td><td>Orientiert an den Ratgebern des BBK</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="warnbox" style="margin-top:24px"><strong>Wichtig:</strong> Wurzelwerk ist kein Angebot einer Behörde. Verlass dich im Ernstfall zusätzlich auf Cell Broadcast, Radio und Sirenen. Im Notfall immer die 112 wählen.</p>
+    </div>
+  </section>
+
+  <section id="mitmachen">
+    <div class="wrap" style="text-align:center">
+      <h2>Hilf mit, dass mehr Menschen vorbereitet sind</h2>
+      <p class="intro" style="margin-inline:auto">Erzähl Familie, Nachbarn und Freunden von Wurzelwerk. Ideen und Fehler kannst du direkt auf GitHub melden.</p>
+      <div class="cta" style="justify-content:center">
+        <a class="btn primary" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fchrisdesigns-de%2FWurzelwerk"><span class="t">Jetzt installieren</span></a>
+        <a class="btn" href="https://github.com/chrisdesigns-de/Wurzelwerk/issues"><span class="t">Idee oder Fehler melden</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#"><img src="img/icon.png" alt="" width="34" height="34">Wurzelwerk</a>
+      <p>Notfallvorsorge, offline und ohne Tracking. Ein Projekt von <a href="https://chrisdesigns.de">chrisdesigns.de</a>.</p>
+    </div>
+    <div>
+      <h3>Rechtliches</h3>
+      <ul>
+        <li><a href="https://github.com/chrisdesigns-de/Wurzelwerk/blob/main/docs/DATENSCHUTZ.md">Datenschutzerklärung</a></li>
+        <li><a href="https://github.com/chrisdesigns-de/Wurzelwerk/blob/main/docs/NUTZUNGSBEDINGUNGEN.md">Nutzungsbedingungen</a></li>
+        <li><a href="https://github.com/chrisdesigns-de/Wurzelwerk/blob/main/docs/DATEN-LOESCHEN.md">Daten löschen</a></li>
+        <li><a href="https://github.com/chrisdesigns-de/Wurzelwerk">Quellcode auf GitHub</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Impressum</h3>
+      <p>Christoph Fischer<br>chrisdesigns.de<br>Im Oberdorf 20<br>35325 Mücke<br><a href="mailto:wurzelwerk@chrisdesigns.de">wurzelwerk@chrisdesigns.de</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
