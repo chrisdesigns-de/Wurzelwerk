@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/chrisdesigns-de/Wurzelwerk?label=Download&color=8CBF7F"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/chrisdesigns-de/Wurzelwerk"><img alt="Mit Obtainium installieren" src="https://img.shields.io/badge/Obtainium-installieren-8CBF7F"></a>
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8.0%2B-3a3f3b">
   <img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-3a3f3b">
   <img alt="Kein Tracking" src="https://img.shields.io/badge/Tracking-keins-8CBF7F">
@@ -77,9 +78,25 @@ Ein Projekt von [chrisdesigns.de](https://chrisdesigns.de).
 
 ## Installation
 
-1. Die neueste APK unter [Releases](https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest) auf dem Handy herunterladen.
+### Mit Obtainium (empfohlen, mit automatischen Updates)
+
+[Obtainium](https://github.com/ImranR98/Obtainium) ist eine freie App, die Apps direkt aus den GitHub-Releases installiert und bei neuen Versionen Bescheid gibt. So bekommst du Updates von Wurzelwerk automatisch, ohne Google Play.
+
+1. **Obtainium installieren** – über [F-Droid](https://f-droid.org/packages/dev.imranr.obtainium.fdroid/) oder als APK von den [Obtainium-Releases](https://github.com/ImranR98/Obtainium/releases/latest).
+2. **Wurzelwerk hinzufügen** – auf dem Handy diesen Link antippen: **[Wurzelwerk zu Obtainium hinzufügen](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/chrisdesigns-de/Wurzelwerk)**. Obtainium öffnet sich mit der richtigen Adresse; dort auf **Hinzufügen** tippen.
+   Alternativ in Obtainium auf **App hinzufügen** tippen, die Adresse `https://github.com/chrisdesigns-de/Wurzelwerk` einfügen und **Hinzufügen** wählen.
+3. **Installieren** – Obtainium lädt die neueste Version und fragt, ob es Apps installieren darf. Einmal erlauben, dann installieren. Fragt Obtainium nach einer Datei, die `.apk` wählen (die `.aab`-Datei ist nur für Google Play).
+4. **Aktualisieren** – Obtainium prüft regelmäßig auf neue Versionen und meldet sich per Benachrichtigung. Ein Tipp auf **Aktualisieren** genügt; deine Daten bleiben erhalten. Von Hand prüfen: in Obtainium nach unten ziehen.
+
+**Echtheit prüfen (optional):** Paketname `de.chrisdesigns.wurzelwerk`, SHA-256-Fingerabdruck des Signaturzertifikats:
+`15:B9:1C:4B:73:19:AE:26:3E:97:2F:EB:D4:2C:96:3E:22:8A:99:56:A1:EB:72:00:8B:31:99:A2:9D:44:80:75`
+Mit der App [AppVerifier](https://github.com/soupslurpr/AppVerifier) lässt sich das nach der Installation vergleichen.
+
+### Von Hand (ohne Obtainium)
+
+1. Die neueste APK unter [Releases](https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest) auf dem Handy herunterladen (`wurzelwerk-<version>.apk`).
 2. Datei öffnen. Beim ersten Mal fragt Android, ob der Browser bzw. Dateimanager Apps installieren darf – einmal erlauben.
-3. Updates installierst du genauso; deine Daten bleiben erhalten.
+3. Updates installierst du genauso über die neueste APK; deine Daten bleiben erhalten.
 
 Voraussetzung: Android 8.0 oder neuer (Ziel-API 36 / Android 16). Keine Google-Dienste nötig. Jedes Release enthält neben der APK auch ein App Bundle (`.aab`) für Google Play.
 
