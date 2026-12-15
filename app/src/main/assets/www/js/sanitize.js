@@ -74,6 +74,11 @@ export function sanitizeState(s) {
     if (!out.plan.felder || typeof out.plan.felder !== 'object' || Array.isArray(out.plan.felder)) out.plan.felder = {};
   }
   if (out.kinder && (typeof out.kinder.missionen !== 'object' || out.kinder.missionen === null)) out.kinder.missionen = {};
+  if (out.kinder) {
+    const r = out.kinder.quizRekorde, ok = {};
+    if (r && typeof r === 'object' && !Array.isArray(r)) for (const [k, v] of Object.entries(r)) if (/^[a-z]{2,20}$/.test(k) && Number.isFinite(v) && v >= 0 && v <= 50) ok[k] = Math.floor(v);
+    out.kinder.quizRekorde = ok;
+  }
   if (out.settings) {
     const st = out.settings;
     st.warnRegions = Array.isArray(st.warnRegions) ? st.warnRegions.filter(r => typeof r === 'string' && /^\d{5}$/.test(r)).slice(0, 20) : [];

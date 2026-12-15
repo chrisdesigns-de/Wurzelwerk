@@ -1,10 +1,10 @@
 import { store } from '../store.js';
 import { icon, esc } from '../ui.js';
-import { MISSIONEN, QUIZ, RUCKSACK_SPIEL } from '../data/templates.js';
+import { MISSIONEN, QUIZZES, RUCKSACK_SPIEL } from '../data/templates.js';
 
 // Zustand für laufende Spiele (nur im Speicher)
 let mission = { id: null, step: 0 };
-let quiz = { i: 0, score: 0, picked: null };
+let quiz = { id: null, list: [], i: 0, score: 0, picked: null };
 let spiel = { items: [], found: [], wrong: [] };
 
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -17,6 +17,20 @@ function shuffle(a) {
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
+}
+
+// Rekord je Quiz; der alte Einzelrekord gehört zum ersten Quiz
+function rekord(k, id) {
+  const r = (k.quizRekorde || {})[id] || 0;
+  return id === QUIZZES[0].id ? Math.max(r, k.quizBest || 0) : r;
+}
+
+// Fragen und Antworten mischen, damit man nicht nach Position rät
+function mixQuiz(z) {
+  return shuffle(z.questions).map(q => {
+    const order = shuffle(q.a.map((_, i) => i));
+    return { q: q.q, info: q.info, a: order.map(i => q.a[i]), ok: order.indexOf(q.ok) };
+  });
 }
 
 function addStars(n) {
@@ -56,7 +70,7 @@ function home() {
     <h2 class="section-title">Spiele</h2>
     <div style="display:grid;gap:10px">
       <a class="kid-card" href="#/kinder/spiel" data-act="startSpiel"><span class="lead">${icon('backpack', 28)}</span><span style="flex:1">Rucksack packen</span>${k.spielBest ? `<span class="small muted">gewonnen</span>` : ''}</a>
-      <a class="kid-card" href="#/kinder/quiz" data-act="startQuiz"><span class="lead">${icon('trophy', 28)}</span><span style="flex:1">Quiz</span>${k.quizBest ? `<span class="small muted">Rekord ${k.quizBest}/${QUIZ.length}</span>` : ''}</a>
+      <a class="kid-card" href="#/kinder/quiz"><span class="lead">${icon('trophy', 28)}</span><span style="flex:1">Quiz<span class="small muted" style="display:block;font-weight:500">${QUIZZES.length} Themen</span></span>${icon('chevron', 22)}</a>
     </div>
     <p class="small muted" style="margin-top:20px;text-align:center">Tipp für Eltern: Macht die Missionen gemeinsam.</p>
   `;
@@ -82,20 +96,39 @@ function missionView(id) {
     <button class="btn primary block big-btn" data-act="nextStep" data-id="${m.id}">${mission.step === m.steps.length - 1 ? 'Mission geschafft!' : 'Erledigt – weiter'}</button>`;
 }
 
-function quizView() {
-  if (quiz.i >= QUIZ.length) {
-    return `${top('Quiz')}
+function quizList() {
+  const k = store.state.kinder;
+  return `${top('Quiz')}
+    <section class="card"><p class="kid-step">Such dir ein Thema aus! Für jede richtige Antwort gibt es einen Stern.</p></section>
+    <div style="display:grid;gap:10px">
+      ${QUIZZES.map(z => {
+        const r = rekord(k, z.id), all = z.questions.length;
+        return `<a class="kid-card ${r === all ? 'done' : ''}" href="#/kinder/quiz-${z.id}" data-act="startQuiz" data-id="${z.id}">
+          <span class="lead">${icon(r === all ? 'check' : z.icon, 28)}</span>
+          <span style="flex:1">${esc(z.title)}<span class="small muted" style="display:block;font-weight:500">${r ? 'Rekord ' + r + ' von ' + all : all + ' Fragen'}</span></span>
+        </a>`;
+      }).join('')}
+    </div>`;
+}
+
+function quizView(id) {
+  const z = QUIZZES.find(x => x.id === id);
+  if (!z) return quizList();
+  if (quiz.id !== id) quiz = { id, list: mixQuiz(z), i: 0, score: 0, picked: null };
+  const n = quiz.list.length;
+  if (quiz.i >= n) {
+    return `${top(z.title, '#/kinder/quiz')}
       <section class="kids-hero" style="text-align:center;justify-items:center">
         <div class="stars">${star(56)}</div>
-        <h1>${quiz.score} von ${QUIZ.length} richtig!</h1>
-        <p style="font-size:18px">${quiz.score === QUIZ.length ? 'Perfekt! Du bist ein echter Vorsorge-Profi.' : 'Super gemacht! Versuch es gleich noch einmal.'}</p>
+        <h1>${quiz.score} von ${n} richtig!</h1>
+        <p style="font-size:18px">${quiz.score === n ? 'Perfekt! Du bist ein echter Vorsorge-Profi.' : 'Super gemacht! Versuch es gleich noch einmal.'}</p>
       </section>
-      <div class="btn-row"><button class="btn primary big-btn" data-act="startQuiz">Nochmal</button><a class="btn big-btn" href="#/kinder">Fertig</a></div>`;
+      <div class="btn-row"><button class="btn primary big-btn" data-act="startQuiz" data-id="${z.id}">Nochmal</button><a class="btn big-btn" href="#/kinder/quiz">Anderes Thema</a></div>`;
   }
-  const q = QUIZ[quiz.i];
+  const q = quiz.list[quiz.i];
   const answered = quiz.picked !== null;
-  return `${top('Quiz')}
-    <p class="eyebrow">Frage ${quiz.i + 1} von ${QUIZ.length}</p>
+  return `${top(z.title, '#/kinder/quiz')}
+    <p class="eyebrow">Frage ${quiz.i + 1} von ${n}</p>
     <section class="card"><p class="kid-step">${esc(q.q)}</p></section>
     <div style="display:grid;gap:10px">
       ${q.a.map((a, idx) => {
@@ -128,7 +161,8 @@ function spielView() {
 export default {
   render(param) {
     if (param.startsWith('mission-')) return missionView(param.slice(8));
-    if (param === 'quiz') return quizView();
+    if (param === 'quiz') return quizList();
+    if (param.startsWith('quiz-')) return quizView(param.slice(5));
     if (param === 'spiel') return spielView();
     return home();
   },
@@ -142,20 +176,24 @@ export default {
       }
       refresh();
     },
-    startQuiz() {
-      quiz = { i: 0, score: 0, picked: null };
-      if (location.hash !== '#/kinder/quiz') location.hash = '#/kinder/quiz'; else refresh();
+    startQuiz({ id }) {
+      if (!id) return;
+      quiz = { id: null, list: [], i: 0, score: 0, picked: null };
+      const h = '#/kinder/quiz-' + id;
+      if (location.hash !== h) location.hash = h; else refresh();
     },
     answer({ idx }) {
       if (quiz.picked !== null) return;
       quiz.picked = +idx;
-      if (+idx === QUIZ[quiz.i].ok) { quiz.score++; addStars(1); } else refresh();
+      if (+idx === quiz.list[quiz.i].ok) { quiz.score++; addStars(1); } else refresh();
     },
     nextQ() {
       quiz.i++;
       quiz.picked = null;
-      if (quiz.i >= QUIZ.length && quiz.score > store.state.kinder.quizBest) {
-        store.update(s => { s.kinder.quizBest = quiz.score; });
+      const k = store.state.kinder;
+      if (quiz.i >= quiz.list.length && quiz.score > rekord(k, quiz.id)) {
+        const { id, score } = quiz;
+        store.update(s => { s.kinder.quizRekorde = { ...(s.kinder.quizRekorde || {}), [id]: score }; });
       } else refresh();
     },
     startSpiel() {

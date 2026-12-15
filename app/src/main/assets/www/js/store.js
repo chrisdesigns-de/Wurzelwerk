@@ -22,7 +22,7 @@ function defaults() {
     pruefungen: PRUEF_VORLAGEN.map(p => ({ id: uid(), name: p.name, days: p.days, last: null })),
     reisen: [],
     plan: { kontakte: [], felder: {}, aufgaben: [], gesundheit: '' },
-    kinder: { sterne: 0, missionen: {}, quizBest: 0, spielBest: 0 },
+    kinder: { sterne: 0, missionen: {}, quizBest: 0, quizRekorde: {}, spielBest: 0 },
     settings: { onboarded: false, supportHidden: false, recommendDone: false, supportShownAt: null, notify: false, productLookup: false, warnRegions: [], warnLevel: 'Moderate',
       notifyVorrat: true, notifyPruef: true, notifyReise: true, notifyPegel: true, notifyTourRoute: true,
       pegel: [], radioLand: null, radioEigene: [] },
