@@ -1,0 +1,2 @@
+• Fixed a crash when tapping a rescue point
+• Crash report after a crash: stays on the device, sent by e-mail only if you choose

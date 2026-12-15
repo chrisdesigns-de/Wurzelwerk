@@ -1,0 +1,2 @@
+• Absturz beim Tippen auf einen Rettungspunkt behoben
+• Fehlerbericht nach einem Absturz: bleibt auf dem Gerät, Versand nur auf Wunsch per E-Mail

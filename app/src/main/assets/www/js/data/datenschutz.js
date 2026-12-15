@@ -19,6 +19,7 @@ export const DATENSCHUTZ = [
       'Deine Eingaben speichert die App nur im App-Speicher deines Geräts. Der Entwickler hat darauf keinen Zugriff. Ein automatisches Cloud-Backup ist abgeschaltet.',
       'Eine Datensicherung erstellst du nur selbst als Datei; wohin du sie speicherst oder sendest, entscheidest du.',
       'Beim Deinstallieren der App werden alle Daten gelöscht.',
+      'Stürzt die App ab, legt sie einen Fehlerbericht nur auf deinem Gerät ab. Er enthält App- und Android-Version, Gerätemodell und die technische Fehlerstelle, keine Eingaben und keinen Standort. Beim nächsten Start fragt die App, ob du ihn per E-Mail sendest, kopierst oder verwirfst. Ohne deine Entscheidung wird nichts übertragen.',
     ],
   },
   {

@@ -457,6 +457,16 @@ class MapActivity : ComponentActivity() {
     }
 
     private fun showRescue(p: RescuePoint) {
+        if (isFinishing || isDestroyed) return
+        try { showRescueDialog(p) } catch (e: Throwable) {
+            de.chrisdesigns.wurzelwerk.CrashLog.record(this, "Rettungspunkt anzeigen", e)
+            AlertDialog.Builder(this).setTitle("Rettungspunkt " + p.name)
+                .setMessage(String.format(java.util.Locale.ROOT, "%.5f, %.5f", p.lat, p.lon))
+                .setPositiveButton("OK", null).show()
+        }
+    }
+
+    private fun showRescueDialog(p: RescuePoint) {
         val me = position?.takeIf { it.isVisible }?.position
         val sb = StringBuilder()
         if (p.desc.isNotBlank()) sb.append(p.desc).append("\n\n")

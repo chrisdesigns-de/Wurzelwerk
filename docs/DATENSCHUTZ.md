@@ -20,6 +20,8 @@ Eine Datensicherung erstellst du nur selbst als Datei; wohin du sie speicherst o
 
 Beim Deinstallieren der App werden alle Daten gelöscht.
 
+Stürzt die App ab, legt sie einen Fehlerbericht nur auf deinem Gerät ab. Er enthält App- und Android-Version, Gerätemodell und die technische Fehlerstelle, keine Eingaben und keinen Standort. Beim nächsten Start fragt die App, ob du ihn per E-Mail sendest, kopierst oder verwirfst. Ohne deine Entscheidung wird nichts übertragen.
+
 ## Berechtigungen
 
 Standort: für die Anzeige deiner Koordinaten im SOS-Bereich, deine Position auf der Offline-Karte, den nächsten Rettungspunkt und den Tour-Tracker. Während einer Tour zeichnet die App den Weg auch im Hintergrund auf; eine dauerhafte Benachrichtigung zeigt das an. Der Weg wird nur auf dem Gerät gespeichert.

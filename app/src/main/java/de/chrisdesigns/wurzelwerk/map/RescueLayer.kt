@@ -59,7 +59,14 @@ class RescueLayer(
         }
     }
 
-    override fun onTap(tapLatLong: LatLong, layerXY: Point, tapXY: Point): Boolean {
+    override fun onTap(tapLatLong: LatLong, layerXY: Point, tapXY: Point): Boolean = try {
+        tap(tapLatLong)
+    } catch (e: Throwable) {
+        de.chrisdesigns.wurzelwerk.CrashLog.record(ctx, "Tippen auf Rettungspunkt", e)
+        false
+    }
+
+    private fun tap(tapLatLong: LatLong): Boolean {
         val z = zoom()
         if (z < 11 || lastDrawn.isEmpty()) return false
         val tile = displayModel?.tileSize ?: 256
@@ -72,7 +79,8 @@ class RescueLayer(
         } ?: return false
         val d = hypot(MercatorProjection.longitudeToPixelX(hit.lon, mapSize) - tx, MercatorProjection.latitudeToPixelY(hit.lat, mapSize) - ty)
         if (d > limit) return false
-        onSelect(hit)
+        // erst nach dem Tippen ausführen, nicht mitten in der Gestenverarbeitung der Karte
+        android.os.Handler(android.os.Looper.getMainLooper()).post { onSelect(hit) }
         return true
     }
 }

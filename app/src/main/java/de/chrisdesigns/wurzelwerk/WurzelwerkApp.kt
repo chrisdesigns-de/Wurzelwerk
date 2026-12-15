@@ -6,6 +6,7 @@ import org.mapsforge.map.android.graphics.AndroidGraphicFactory
 class WurzelwerkApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        CrashLog.install(this)
         Notifications.createChannels(this)
         Files.cleanup(this)
         AndroidGraphicFactory.createInstance(this)
