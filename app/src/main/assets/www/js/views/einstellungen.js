@@ -16,6 +16,55 @@ function stepper(key, label, val, min, max) {
   </div>`;
 }
 
+function toggle(key, title, meta, on, disabled = false) {
+  return `<label class="row" style="padding:0;border:0;min-height:44px${disabled ? ';opacity:.5' : ''}"><input type="checkbox" class="check" data-change="notifyKind" data-key="${key}" ${on ? 'checked' : ''} ${disabled ? 'disabled' : ''}><span class="grow"><span class="title">${title}</span>${meta ? `<span class="meta">${meta}</span>` : ''}</span></label>`;
+}
+
+function notifySection() {
+  const st = store.state.settings;
+  const sup = notifySupport();
+  if (sup === 'none') return `<section class="card"><p class="small">Dieser Browser unterstützt keine Benachrichtigungen. Auf dem iPhone funktionieren sie nur, wenn Wurzelwerk über „Zum Home-Bildschirm“ installiert ist. Nutze sonst die Kalender-Datei.</p>
+    <button class="btn block" style="margin-top:12px" data-act="ics">${icon('calendar', 18)} Termine in den Kalender übernehmen</button></section>`;
+  const blocked = sup === 'denied' || (isNative && sup !== 'granted' && st.notify);
+  const on = st.notify && sup === 'granted';
+  const due = dueNow(store.state).length;
+  const lvl = st.warnLevel || 'Moderate';
+  const opt = (v, l) => `<button class="chip ${lvl === v ? 'on' : ''}" data-act="warnLevel" data-v="${v}">${l}</button>`;
+  const regions = (st.warnRegions || []).length;
+  const pegel = (st.pegel || []).length;
+  return `
+    <section class="card">
+      <h2>Erinnerungen</h2>
+      ${blocked ? `<p class="small" style="margin-top:6px">Benachrichtigungen sind ${isNative ? 'für Wurzelwerk' : 'für diese Seite'} blockiert. Erlaube sie in den ${isNative ? 'Android-' : 'Browser-'}Einstellungen.</p>` : ''}
+      <label class="row" style="padding:0;border:0;min-height:44px;margin-top:6px"><input type="checkbox" class="check" data-change="notify" ${on ? 'checked' : ''}><span class="grow"><span class="title">Erinnerungen einschalten</span><span class="meta">${on && due ? 'Gerade ' + due + ' fällig' : 'Die App prüft mehrmals täglich, ob etwas ansteht'}</span></span></label>
+      <div style="padding-left:12px;margin-top:4px">
+        ${toggle('notifyVorrat', 'Vorräte laufen ab', 'Eine Woche vor dem Haltbarkeitsdatum', st.notifyVorrat !== false, !on)}
+        ${toggle('notifyPruef', 'Fällige Prüfungen', 'z. B. Batterien, Wasser tauschen, Rucksack prüfen', st.notifyPruef !== false, !on)}
+        ${toggle('notifyReise', 'Anstehende Reisen', 'Drei Tage vorher, wenn noch etwas zu packen ist', st.notifyReise !== false, !on)}
+      </div>
+      <button class="btn block" style="margin-top:12px" data-act="ics">${icon('calendar', 18)} Termine in den Kalender übernehmen</button>
+      ${isNative ? '' : '<p class="small muted" style="margin-top:10px">Web-Apps melden sich zuverlässig, wenn du sie öffnest. Im Hintergrund klappt es nur bei installierter App und je nach Gerät. Für feste Termine ist die Kalender-Datei die sichere Wahl.</p>'}
+    </section>
+    ${isNative ? `
+    <section class="card">
+      <h2>Amtliche Warnungen</h2>
+      ${regions ? `<div class="chips" style="margin-top:10px">${opt('Minor', 'Alle Meldungen')}${opt('Moderate', 'Warnungen')}${opt('Severe', 'Nur Gefahr')}${opt('off', 'Aus')}</div>`
+        : `<p class="small muted" style="margin-top:6px">Noch keine Region gewählt.</p>`}
+      <a class="btn small" style="margin-top:10px" href="#/warnungen">${icon('alert', 16)} Regionen verwalten</a>
+    </section>
+    <section class="card">
+      <h2>Hochwasser-Pegel</h2>
+      ${toggle('notifyPegel', 'Bei Hochwasser melden', pegel ? 'Wenn ein gemerkter Pegel deine Warnmarke oder das mittlere Hochwasser erreicht' : 'Noch kein Pegel gemerkt', st.notifyPegel !== false)}
+      <a class="btn small" style="margin-top:10px" href="#/pegel">${icon('drop', 16)} Pegel verwalten</a>
+    </section>
+    <section class="card">
+      <h2>Tour-Tracker</h2>
+      ${toggle('notifyTourRoute', 'Abseits der Route', 'Hinweis, wenn du während einer Tour mehr als 100 m von der geplanten Route abweichst', st.notifyTourRoute !== false)}
+      <p class="small muted" style="margin-top:8px">Die Erinnerung zur Rückmeldung und die Anzeige „Tour läuft“ bleiben immer an. Sie sind die Sicherheitsfunktion des Tour-Trackers.</p>
+    </section>
+    <button class="btn ghost block" data-act="systemNotify">${icon('gear', 18)} Android-Einstellungen für Töne und Vibration</button>` : ''}`;
+}
+
 export default {
   render() {
     const h = store.state.household;
@@ -30,19 +79,8 @@ export default {
         ${stepper('days', 'Vorrat für Tage', h.days, 3, 30)}
       </section>
 
-      <h2 class="section-title">Erinnerungen</h2>
-      <section class="card">
-        ${(() => {
-          const sup = notifySupport();
-          const on = store.state.settings.notify && sup === 'granted';
-          const due = dueNow(store.state).length;
-          if (sup === 'none') return `<p class="small">Dieser Browser unterstützt keine Benachrichtigungen. Auf dem iPhone funktionieren sie nur, wenn Wurzelwerk über „Zum Home-Bildschirm“ installiert ist. Nutze sonst die Kalender-Datei.</p>`;
-          if (sup === 'denied') return `<p class="small">Benachrichtigungen sind für diese Seite blockiert. Du kannst sie in den Einstellungen des Browsers wieder erlauben.</p>`;
-          return `<label class="row" style="padding:0;border:0;min-height:44px"><input type="checkbox" class="check" data-change="notify" ${on ? 'checked' : ''}><span class="grow"><span class="title">Benachrichtigungen</span><span class="meta">Bei ablaufenden Vorräten, fälligen Prüfungen und anstehenden Reisen${on && due ? ' · gerade ' + due + ' fällig' : ''}</span></span></label>`;
-        })()}
-        <p class="small muted" style="margin-top:10px">${isNative ? 'Die App prüft mehrmals täglich im Hintergrund, ob etwas ansteht.' : 'Web-Apps melden sich zuverlässig, wenn du sie öffnest. Im Hintergrund klappt es nur bei installierter App und je nach Gerät. Für feste Termine ist die Kalender-Datei die sichere Wahl.'}</p>
-        <button class="btn block" style="margin-top:12px" data-act="ics">${icon('calendar', 18)} Termine in den Kalender übernehmen</button>
-      </section>
+      <h2 class="section-title">Benachrichtigungen</h2>
+      ${notifySection()}
 
       <h2 class="section-title">Barcode-Scanner</h2>
       <section class="card">
@@ -129,6 +167,9 @@ export default {
       store.update(s => { s.settings.notify = el.checked; });
       if (el.checked) toast('Erinnerungen eingeschaltet');
     },
+    notifyKind({ key }, el) { store.update(s => { s.settings[key] = el.checked; }); },
+    warnLevel({ v }) { store.update(s => { s.settings.warnLevel = v; }); },
+    systemNotify() { try { native.openNotificationSettings(); } catch { toast('Bitte öffne die Android-Einstellungen von Wurzelwerk'); } },
     productLookup(_, el) { store.update(s => { s.settings.productLookup = el.checked; }); },
     ics() {
       saveFile('wurzelwerk-termine.ics', 'text/calendar', buildICS(store.state));

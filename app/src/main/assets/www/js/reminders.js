@@ -49,9 +49,16 @@ export function schedule(s) {
   return out;
 }
 
+// Nur die Arten, die in den Einstellungen eingeschaltet sind
+export function notifySchedule(s) {
+  const st = s.settings;
+  const on = { p: st.notifyPruef !== false, v: st.notifyVorrat !== false, r: st.notifyReise !== false };
+  return schedule(s).filter(e => on[e.key[0]]);
+}
+
 export function dueNow(s) {
   const t = today();
-  return schedule(s).filter(e => e.date <= t);
+  return notifySchedule(s).filter(e => e.date <= t);
 }
 
 // ---------- Benachrichtigungen ----------
@@ -88,11 +95,11 @@ export function syncReminders(s) {
   syncTimer = setTimeout(async () => {
     if (native) {
       // Die Android-App prüft die Termine selbst im Hintergrund
-      try { native.setSchedule(JSON.stringify({ enabled: !!s.settings.notify, items: schedule(s) })); } catch { /* ältere App-Version */ }
+      try { native.setSchedule(JSON.stringify({ enabled: !!s.settings.notify, items: notifySchedule(s) })); } catch { /* ältere App-Version */ }
       return;
     }
     try {
-      await kvSet('schedule', schedule(s));
+      await kvSet('schedule', notifySchedule(s));
       await kvSet('enabled', !!s.settings.notify);
       if (s.settings.notify) await notifyDue();
     } catch { /* ohne IndexedDB keine Benachrichtigungen */ }

@@ -61,9 +61,34 @@ class NativeBridge(private val activity: MainActivity) {
     }
 
     @JavascriptInterface
+    fun setNotifyPrefs(json: String) {
+        Notifications.savePrefs(activity.applicationContext, json)
+    }
+
+    @JavascriptInterface
+    fun openNotificationSettings() {
+        activity.runOnUiThread {
+            try {
+                activity.startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, activity.packageName))
+            } catch (e: Exception) { }
+        }
+    }
+
+    @JavascriptInterface
     fun setSchedule(json: String) {
         if (json.length > 500_000) return
         Reminders.saveSchedule(activity, json)
+    }
+
+    @JavascriptInterface
+    fun openCompass() {
+        activity.runOnUiThread { de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(activity) }
+    }
+
+    @JavascriptInterface
+    fun openPoints() {
+        activity.runOnUiThread { activity.startActivity(Intent(activity, MapActivity::class.java).putExtra(MapActivity.EXTRA_POINTS, true)) }
     }
 
     @JavascriptInterface
@@ -75,8 +100,10 @@ class NativeBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun httpGet(id: String, url: String) {
         val u = android.net.Uri.parse(url)
-        val allowed = u.scheme == "https" && u.host == "warnung.bund.de" && u.port == -1 &&
-            u.encodedUserInfo == null && (u.path ?: "").startsWith("/api31/") && !(u.path ?: "").contains("..")
+        val path = u.path ?: ""
+        val allowed = u.scheme == "https" && u.port == -1 && u.encodedUserInfo == null && !path.contains("..") &&
+            ((u.host == "warnung.bund.de" && path.startsWith("/api31/")) ||
+                (u.host == "www.pegelonline.wsv.de" && path.startsWith("/webservices/rest-api/v2/")))
         Thread {
             val detail = JSONObject().put("type", "http").put("id", id)
             try {
@@ -89,6 +116,11 @@ class NativeBridge(private val activity: MainActivity) {
             }
             activity.sendJson(detail)
         }.start()
+    }
+
+    @JavascriptInterface
+    fun setPegelConfig(json: String) {
+        de.chrisdesigns.wurzelwerk.warn.Pegel.saveConfig(activity.applicationContext, json)
     }
 
     @JavascriptInterface

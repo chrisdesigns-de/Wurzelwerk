@@ -39,7 +39,7 @@ class TourService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         if (!t.offRoute && m.distanceM > 100) {
             TourStore.save(this, t.copy(offRoute = true))
-            if (Notifications.allowed(this)) {
+            if (Notifications.allowed(this) && Notifications.tourRouteOn(this)) {
                 val open = PendingIntent.getActivity(this, 20,
                     Intent(this, MapActivity::class.java).putExtra(MapActivity.EXTRA_ROUTE_ID, t.routeId),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

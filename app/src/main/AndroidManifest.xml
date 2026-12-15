@@ -47,6 +47,11 @@
             android:label="@string/map_title" />
 
         <activity
+            android:name=".compass.CompassActivity"
+            android:exported="false"
+            android:label="Kompass" />
+
+        <activity
             android:name=".tour.TourActivity"
             android:exported="false"
             android:launchMode="singleTop"

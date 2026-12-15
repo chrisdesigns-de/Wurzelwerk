@@ -32,6 +32,8 @@ const FILES = [
   './js/nativesync.js',
   './js/sanitize.js',
   './js/views/datenschutz.js',
+  './js/pegel.js',
+  './js/views/pegel.js',
   './js/data/datenschutz.js',
   './js/data/kreise.js',
   './js/data/templates.js',

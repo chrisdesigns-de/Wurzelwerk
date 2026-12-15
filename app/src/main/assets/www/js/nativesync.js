@@ -5,6 +5,8 @@ import { kreisName } from './nina.js';
 
 let lastWidget = '';
 let lastWarn = '';
+let lastPrefs = '';
+let lastPegel = '';
 
 export function widgetData(s) {
   const v = vorratStatus(s);
@@ -33,6 +35,14 @@ export function syncNative(s) {
     if (native.setWidgetData) {
       const w = JSON.stringify(widgetData(s));
       if (w !== lastWidget) { lastWidget = w; native.setWidgetData(w); }
+    }
+    if (native.setNotifyPrefs) {
+      const p = JSON.stringify({ tourRoute: s.settings.notifyTourRoute !== false, pegel: s.settings.notifyPegel !== false });
+      if (p !== lastPrefs) { lastPrefs = p; native.setNotifyPrefs(p); }
+    }
+    if (native.setPegelConfig) {
+      const p = JSON.stringify({ stations: (s.settings.pegel || []).map(x => ({ uuid: x.uuid, name: x.name, water: x.water, limit: x.limit })) });
+      if (p !== lastPegel) { lastPegel = p; native.setPegelConfig(p); }
     }
     if (native.setWarnConfig) {
       const regions = (s.settings.warnRegions || []).map(k => ({ kgs: k, name: kreisName(k) }));

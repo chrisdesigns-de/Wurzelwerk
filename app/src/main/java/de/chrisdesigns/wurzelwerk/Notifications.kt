@@ -15,6 +15,7 @@ object Notifications {
     const val CH_TOUR_ROUTE = "tour_route"
     const val CH_WARN = "warnungen"
     const val CH_WARN_INFO = "warnungen_info"
+    const val CH_PEGEL = "pegel"
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -51,7 +52,28 @@ object Notifications {
                 enableVibration(true)
             }
         )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_PEGEL, "Hochwasser-Pegel", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Meldet, wenn ein gemerkter Pegel deine Warnmarke oder das mittlere Hochwasser erreicht"
+                enableVibration(true)
+            }
+        )
     }
+
+    /** Welche Benachrichtigungen der Nutzer in den Einstellungen eingeschaltet hat (Web-Oberfläche schreibt sie). */
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("benachrichtigungen", Context.MODE_PRIVATE)
+
+    fun savePrefs(ctx: Context, json: String) {
+        if (json.length > 2000) return
+        val o = try { org.json.JSONObject(json) } catch (e: Exception) { return }
+        prefs(ctx).edit()
+            .putBoolean("tourRoute", o.optBoolean("tourRoute", true))
+            .putBoolean("pegel", o.optBoolean("pegel", true))
+            .apply()
+    }
+
+    fun tourRouteOn(ctx: Context) = prefs(ctx).getBoolean("tourRoute", true)
+    fun pegelOn(ctx: Context) = prefs(ctx).getBoolean("pegel", true)
 
     fun allowed(ctx: Context): Boolean =
         Build.VERSION.SDK_INT < 33 ||

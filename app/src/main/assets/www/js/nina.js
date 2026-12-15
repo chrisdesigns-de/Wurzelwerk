@@ -32,7 +32,7 @@ export function searchKreise(q) {
 
 // ---------- Abruf ----------
 let reqId = 0;
-function nativeGet(url, ms = 20000) {
+export function nativeGet(url, ms = 20000) {
   return new Promise((resolve, reject) => {
     const id = 'h' + (++reqId);
     const t = setTimeout(() => { window.removeEventListener('wurzelwerk-native', fn); reject(new Error('Zeitüberschreitung')); }, ms);
@@ -48,7 +48,7 @@ function nativeGet(url, ms = 20000) {
   });
 }
 
-async function fetchText(url, ms = 12000) {
+export async function fetchText(url, ms = 12000) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
   try {

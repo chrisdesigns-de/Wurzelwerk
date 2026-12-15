@@ -2,6 +2,7 @@
 import { store } from '../store.js';
 import { icon, esc, header, openDialog, toast, empty } from '../ui.js';
 import { isNative } from '../native.js';
+import { pegelRow, refreshPegel } from './pegel.js';
 import {
   SEVERITY, PROVIDER, sev, searchKreise, kreisName, cachedDashboard, cachedWarning,
   isStale, loadDashboard, loadWarning, currentWarnings, fmtTime,
@@ -44,6 +45,15 @@ function regionsCard(s) {
   </section>`;
 }
 
+function pegelCard(s) {
+  const list = s.settings.pegel || [];
+  return `<section class="card">
+    <div class="card-head"><h2>Hochwasser-Pegel</h2><a class="btn small" href="#/pegel">${list.length ? 'Verwalten' : icon('plus', 16) + ' Hinzufügen'}</a></div>
+    ${list.length ? `<div class="list" style="margin-top:10px">${list.map(pegelRow).join('')}</div>`
+      : `<p class="small muted" style="margin-top:6px">Wasserstände von Flüssen in deiner Nähe, mit Meldung bei Hochwasser.</p>`}
+  </section>`;
+}
+
 function notifyCard(s) {
   const lvl = s.settings.warnLevel || 'Moderate';
   if (!isNative) {
@@ -65,6 +75,7 @@ function list(s) {
   return `
     ${header('Warnungen', { back: '#/start', sub: 'NINA · Bund', actions: regions.length ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren" ${loading ? 'disabled' : ''}>${icon('refresh')}</button>` : '' })}
     ${regionsCard(s)}
+    ${pegelCard(s)}
     ${regions.length ? `
       ${loading ? `<p class="small muted">Warnungen werden geladen …</p>` : ''}
       ${error ? `<section class="card warn"><p class="small">${esc(error)}</p></section>` : ''}
@@ -124,7 +135,7 @@ export default {
   },
 
   async mounted(el, param) {
-    if (!param) { refreshWarnings(); return; }
+    if (!param) { refreshWarnings(); refreshPegel(); return; }
     const id = decodeURIComponent(param);
     const c = cachedWarning(id);
     if ((c && Date.now() - c.at < 5 * 60 * 1000) || detailLoading || !navigator.onLine) {

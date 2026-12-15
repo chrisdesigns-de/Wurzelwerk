@@ -186,6 +186,15 @@ export default {
 
       ${rescueCard()}
 
+      ${native && native.openCompass ? `<section class="card">
+        <h2>Orientierung</h2>
+        <div class="grid-2" style="margin-top:12px">
+          <button class="btn" data-act="compass">${icon('compass', 18)} Kompass</button>
+          <button class="btn" data-act="points">${icon('pin', 18)} Punkte &amp; Hinführen</button>
+        </div>
+        <p class="small muted" style="margin-top:10px">Kompass mit Peilung und Navigation zu gemerkten Punkten – funktioniert ohne Internet.</p>
+      </section>` : ''}
+
       <section class="card">
         <h2>Licht & Signal</h2>
         <div class="grid-2" style="margin-top:12px">
@@ -240,6 +249,8 @@ export default {
     sharePos() { shareText('Mein Standort', posText()); },
     rescueDownload() { native.openRescue(); },
     rescueMap() { native.openRescue(); },
+    compass() { native.openCompass(); },
+    points() { native.openPoints(); },
     copyPos() { navigator.clipboard.writeText(posText()).then(() => toast('Standort kopiert'), () => toast('Kopieren nicht möglich')); },
     async torch() {
       if (torch) { torchOff(); refresh(); return; }

@@ -63,8 +63,8 @@ import kotlin.math.roundToInt
 /** Offline-Karte mit Routenplanung (Wegpunkte, GPX) und einfacher Navigation. */
 class MapActivity : ComponentActivity() {
 
-    private enum class Screen { MAP, REGIONS, ROUTES }
-    private enum class Mode { VIEW, PLAN, NAV }
+    private enum class Screen { MAP, REGIONS, ROUTES, POINTS }
+    private enum class Mode { VIEW, PLAN, NAV, GOTO }
 
     private var screen = Screen.MAP
     private var mode = Mode.VIEW
@@ -88,6 +88,12 @@ class MapActivity : ComponentActivity() {
     private var focusMe = false
     private var offCount = 0
     private var offWarned = false
+
+    // Navigation zu einem Punkt (Luftlinie)
+    private var gotoTarget: Waypoint? = null
+    private var gotoLine: Polyline? = null
+    private var arrived = false
+    private var waypointLayer: WaypointLayer? = null
 
     // Bedienelemente auf der Karte
     private var info: TextView? = null
@@ -117,6 +123,7 @@ class MapActivity : ComponentActivity() {
             route != null -> showMap(Mode.NAV, route)
             intent.getBooleanExtra(EXTRA_RESCUE, false) -> { focusMe = true; showMap(Mode.VIEW) }
             intent.getBooleanExtra(EXTRA_ROUTES, false) -> showRoutes()
+            intent.getBooleanExtra(EXTRA_POINTS, false) -> showPoints()
             else -> showMap(Mode.VIEW)
         }
     }
@@ -155,12 +162,14 @@ class MapActivity : ComponentActivity() {
     private fun dot(p: RoutePoint, color: Int, radius: Float = 7f) =
         FixedPixelCircle(LatLong(p.lat, p.lon), radius, paint(color, 0f, Style.FILL), paint(0xFFFFFFFF.toInt(), 3f, Style.STROKE))
 
-    private fun showMap(m: Mode, route: Route? = null) {
+    private fun showMap(m: Mode, route: Route? = null, target: Waypoint? = null) {
         stopRefresh()
         destroyMap()
         screen = Screen.MAP
         mode = m
         navRoute = if (m == Mode.NAV) route else null
+        gotoTarget = if (m == Mode.GOTO) target else null
+        arrived = false
         offCount = 0; offWarned = false; follow = m == Mode.NAV
         if (m == Mode.PLAN) planPoints.clear()
 
@@ -202,11 +211,23 @@ class MapActivity : ComponentActivity() {
             layers.add(RescueLayer(this, { mapView?.model?.mapViewPosition?.zoomLevel?.toInt() ?: 0 }) { showRescue(it) })
         }
 
+        // Gemerkte Punkte; langes Drücken legt einen neuen an
+        if (m != Mode.PLAN) {
+            waypointLayer = WaypointLayer(this, { mapView?.model?.mapViewPosition?.zoomLevel?.toInt() ?: 0 },
+                { showWaypoint(it) }, { if (mode == Mode.VIEW || mode == Mode.GOTO) askNewPoint(it) }).also {
+                it.points = Waypoints.all(this)
+                it.target = gotoTarget
+                layers.add(it)
+            }
+        }
+        if (m == Mode.GOTO) gotoLine = line(emptyList(), 0xCCB3261E.toInt(), 3).also { layers.add(it) }
+
         // eigener Standort
         val bbox = ds.boundingBox()
         val last = lastKnown()?.let { LatLong(it.latitude, it.longitude) }?.takeIf { bbox?.contains(it) == true }
         val start = when {
             navRoute != null -> LatLong(navRoute!!.points.first().lat, navRoute!!.points.first().lon)
+            gotoTarget != null && last == null -> LatLong(gotoTarget!!.lat, gotoTarget!!.lon)
             m == Mode.VIEW && track.isNotEmpty() -> LatLong(track.last().first, track.last().second)
             last != null -> last
             else -> bbox.centerPoint
@@ -226,6 +247,7 @@ class MapActivity : ComponentActivity() {
         mv.setZoomLevel(if (m == Mode.VIEW && track.isEmpty() && last == null) 10 else 14)
         mapView = mv
         navRoute?.let { r -> mv.post { fitTo(r.points) } }
+        gotoTarget?.let { t -> if (last != null) mv.post { fitTo(listOf(RoutePoint(last.latitude, last.longitude), RoutePoint(t.lat, t.lon))) } }
 
         // Oberfläche
         val root = FrameLayout(this)
@@ -284,6 +306,7 @@ class MapActivity : ComponentActivity() {
         when (mode) {
             Mode.VIEW -> {
                 bar.addView(barButton("Standort", true) { centerOnMe() })
+                bar.addView(barButton("Punkte") { showPoints() })
                 bar.addView(barButton("Routen") { showRoutes() })
                 bar.addView(barButton("Karten") { showRegions() })
             }
@@ -299,6 +322,15 @@ class MapActivity : ComponentActivity() {
                     if (follow) centerOnMe()
                 })
                 bar.addView(barButton("Übersicht") { navRoute?.let { fitTo(it.points) }; follow = false })
+                bar.addView(barButton("Beenden") { showMap(Mode.VIEW) })
+            }
+            Mode.GOTO -> {
+                bar.addView(barButton("Kompass", true) { gotoTarget?.let { t -> de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this, t.name, t.lat, t.lon) } })
+                bar.addView(barButton("Übersicht") {
+                    val t = gotoTarget ?: return@barButton
+                    val me = position?.takeIf { it.isVisible }?.position
+                    if (me != null) fitTo(listOf(RoutePoint(me.latitude, me.longitude), RoutePoint(t.lat, t.lon))) else mapView?.setCenter(LatLong(t.lat, t.lon))
+                })
                 bar.addView(barButton("Beenden") { showMap(Mode.VIEW) })
             }
         }
@@ -325,6 +357,18 @@ class MapActivity : ComponentActivity() {
                     else "${Geo.fmtDistance(len)} · ca. ${Geo.fmtDuration(Geo.walkMinutes(len, 0.0, 0.0))}"
                 info2?.text = if (planPoints.isEmpty()) "Jeder weitere Tipp setzt einen Wegpunkt. Folge dabei den Wegen auf der Karte."
                     else "${planPoints.size} Wegpunkte · Gehzeit ohne Höhenmeter geschätzt"
+            }
+            Mode.GOTO -> {
+                val t = gotoTarget ?: return
+                val me = position?.takeIf { it.isVisible }?.position
+                info?.text = "Ziel: " + t.name
+                p.background = Ui.bg(if (arrived) 0xF02E5D2A.toInt() else 0xF01A1D1B.toInt(), 16f, this, Ui.BORDER)
+                info2?.setTextColor(if (arrived) 0xFFFFFFFF.toInt() else Ui.MUTED)
+                info2?.text = when {
+                    me == null -> "Warte auf GPS … Die rote Linie zeigt dann die Luftlinie zum Ziel."
+                    arrived -> "Ziel erreicht (unter 20 m)"
+                    else -> Waypoints.describe(me.latitude, me.longitude, t) + " · Luftlinie"
+                }
             }
             Mode.NAV -> {
                 val r = navRoute ?: return
@@ -444,6 +488,15 @@ class MapActivity : ComponentActivity() {
                 if (focusMe) mapView?.setZoomLevel(15)
             }
             Mode.PLAN -> {}
+            Mode.GOTO -> {
+                val t = gotoTarget ?: return
+                gotoLine?.setPoints(listOf(ll, LatLong(t.lat, t.lon)))
+                gotoLine?.requestRedraw()
+                val d = Geo.distance(loc.latitude, loc.longitude, t.lat, t.lon)
+                if (!arrived && d < 20 && loc.accuracy <= 30) { arrived = true; vibrate() }
+                else if (arrived && d > 40) arrived = false
+                updatePanel()
+            }
             Mode.NAV -> {
                 val r = navRoute ?: return
                 if (follow) mapView?.setCenter(ll)
@@ -485,8 +538,103 @@ class MapActivity : ComponentActivity() {
                 .setPositiveButton("112 anrufen") { _, _ ->
                     try { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112"))) } catch (e: Exception) { }
                 }
+                .setNeutralButton("Hinführen") { _, _ -> showMap(Mode.GOTO, target = Waypoint("rettungspunkt", "Rettungspunkt " + p.name, p.lat, p.lon)) }
                 .setNegativeButton("Schließen", null).show()
         }
+    }
+
+    // ---------- Gemerkte Punkte ----------
+    private fun askNewPoint(ll: LatLong) {
+        if (isFinishing || isDestroyed) return
+        val input = Ui.input(this, "z. B. Auto, Hütte, Treffpunkt")
+        val box = FrameLayout(this).apply {
+            val p = Ui.dp(this@MapActivity, 20)
+            setPadding(p, Ui.dp(this@MapActivity, 8), p, 0)
+            addView(Ui.text(this@MapActivity, "UTM: " + Utm.format(ll.latitude, ll.longitude), 13f, Ui.MUTED))
+            addView(input, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = Ui.dp(this@MapActivity, 28)
+            })
+        }
+        AlertDialog.Builder(this).setTitle("Punkt merken").setView(box)
+            .setPositiveButton("Speichern") { _, _ ->
+                Waypoints.add(this, input.text.toString(), ll.latitude, ll.longitude)
+                waypointLayer?.let { it.points = Waypoints.all(this); it.requestRedraw() }
+            }
+            .setNeutralButton("Hinführen") { _, _ ->
+                val name = input.text.toString().trim()
+                val w = if (name.isNotEmpty()) Waypoints.add(this, name, ll.latitude, ll.longitude)
+                    else Waypoint("ziel", "Ziel", ll.latitude, ll.longitude)
+                showMap(Mode.GOTO, target = w)
+            }
+            .setNegativeButton("Abbrechen", null).show()
+    }
+
+    private fun showWaypoint(w: Waypoint) {
+        if (isFinishing || isDestroyed) return
+        val me = position?.takeIf { it.isVisible }?.position ?: lastKnown()?.let { LatLong(it.latitude, it.longitude) }
+        val saved = Waypoints.all(this).any { it.id == w.id }
+        val title = w.name + (me?.let { "\n" + Waypoints.describe(it.latitude, it.longitude, w) } ?: "")
+        val items = mutableListOf("Hinführen (Karte)", "Kompass zum Punkt", "Koordinaten teilen")
+        if (saved) { items += "Umbenennen"; items += "Löschen" }
+        AlertDialog.Builder(this).setTitle(title)
+            .setItems(items.toTypedArray()) { _, which ->
+                when (items[which]) {
+                    "Hinführen (Karte)" -> showMap(Mode.GOTO, target = w)
+                    "Kompass zum Punkt" -> de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this, w.name, w.lat, w.lon)
+                    "Koordinaten teilen" -> shareWaypoint(w)
+                    "Umbenennen" -> askName("Umbenennen", w.name) { n -> Waypoints.rename(this, w.id, n); refreshWaypoints() }
+                    "Löschen" -> AlertDialog.Builder(this).setMessage("„${w.name}“ löschen?")
+                        .setPositiveButton("Löschen") { _, _ -> Waypoints.delete(this, w.id); refreshWaypoints() }
+                        .setNegativeButton("Abbrechen", null).show()
+                }
+            }.show()
+    }
+
+    private fun refreshWaypoints() {
+        if (screen == Screen.POINTS) { showPoints(); return }
+        waypointLayer?.let { it.points = Waypoints.all(this); it.requestRedraw() }
+    }
+
+    private fun shareWaypoint(w: Waypoint) {
+        val text = "${w.name}\nUTM: ${Utm.format(w.lat, w.lon)}\n" +
+            String.format(java.util.Locale.ROOT, "Dezimal: %.5f, %.5f", w.lat, w.lon) +
+            String.format(java.util.Locale.ROOT, "\nhttps://www.openstreetmap.org/?mlat=%.5f&mlon=%.5f#map=16/%.5f/%.5f", w.lat, w.lon, w.lat, w.lon)
+        try {
+            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), w.name))
+        } catch (e: Exception) { }
+    }
+
+    private fun showPoints() {
+        stopRefresh()
+        destroyMap()
+        screen = Screen.POINTS
+        val col = Ui.column(this)
+        col.addView(Ui.title(this, "Punkte"))
+        col.addView(Ui.text(this, "Merke dir Orte wie das Auto, die Hütte oder einen Treffpunkt und lass dich dorthin führen – per Karte oder Kompass, auch ohne Internet. Auf der Karte: lange auf eine Stelle drücken.", color = Ui.MUTED))
+        val me = lastKnown()
+        col.addView(Ui.button(this, "Aktuellen Standort merken", primary = true) {
+            val l = lastKnown()
+            if (l == null) {
+                AlertDialog.Builder(this).setMessage("Noch kein Standort bekannt. Öffne die Karte und warte, bis dein Standort angezeigt wird.").setPositiveButton("OK", null).show()
+            } else askName("Standort merken", "") { n -> Waypoints.add(this, n.takeIf { it != "Route" } ?: "Standort", l.latitude, l.longitude); showPoints() }
+        })
+        col.addView(Ui.button(this, "Kompass öffnen") { de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this) })
+        val list = Waypoints.all(this)
+        col.addView(Ui.label(this, if (list.isEmpty()) "Noch keine Punkte" else "Gemerkte Punkte"))
+        val sorted = if (me != null) list.sortedBy { Geo.distance(me.latitude, me.longitude, it.lat, it.lon) } else list.reversed()
+        for (w in sorted) {
+            val card = Ui.card(this)
+            card.addView(Ui.text(this, w.name, 17f, bold = true))
+            card.addView(Ui.text(this, (me?.let { Waypoints.describe(it.latitude, it.longitude, w) + " · " } ?: "") + "UTM " + Utm.format(w.lat, w.lon), 13f, Ui.MUTED))
+            card.addView(row(
+                Ui.button(this, "Hinführen", primary = true) {
+                    if (hasMaps()) showMap(Mode.GOTO, target = w) else de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this, w.name, w.lat, w.lon)
+                },
+                Ui.button(this, "Mehr …") { showWaypoint(w) },
+            ))
+            col.addView(card)
+        }
+        Ui.setContent(this, ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
     }
 
     private fun vibrate() {
@@ -763,6 +911,8 @@ class MapActivity : ComponentActivity() {
         store = null
         position = null
         planLine = null
+        gotoLine = null
+        waypointLayer = null
         planMarkers.clear()
         info = null; info2 = null; panel = null
     }
@@ -778,5 +928,6 @@ class MapActivity : ComponentActivity() {
         const val EXTRA_ROUTE_ID = "routeId"
         const val EXTRA_ROUTES = "routes"
         const val EXTRA_RESCUE = "rescue"
+        const val EXTRA_POINTS = "points"
     }
 }

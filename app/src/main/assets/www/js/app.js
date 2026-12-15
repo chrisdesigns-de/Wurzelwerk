@@ -16,9 +16,10 @@ import blackout from './views/blackout.js';
 import wetter from './views/wetter.js';
 import warnungen from './views/warnungen.js';
 import datenschutz from './views/datenschutz.js';
+import pegel from './views/pegel.js';
 import { syncNative } from './nativesync.js';
 
-const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter, warnungen, datenschutz };
+const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter, warnungen, datenschutz, pegel };
 
 const NAV = [
   ['start', 'Start', 'home'],

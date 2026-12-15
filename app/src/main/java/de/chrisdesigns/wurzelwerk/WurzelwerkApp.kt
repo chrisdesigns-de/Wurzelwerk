@@ -12,5 +12,6 @@ class WurzelwerkApp : Application() {
         AndroidGraphicFactory.createInstance(this)
         Reminders.schedulePeriodic(this)
         de.chrisdesigns.wurzelwerk.warn.Warnings.schedule(this)
+        de.chrisdesigns.wurzelwerk.warn.Pegel.schedule(this)
     }
 }
