@@ -85,6 +85,8 @@ Voraussetzung: Android 8.0 oder neuer (Ziel-API 36 / Android 16). Keine Google-D
 
 Datenschutzerklärung: [docs/DATENSCHUTZ.md](docs/DATENSCHUTZ.md) – dieselbe Fassung steht in der App unter Einstellungen.
 
+Nutzungsbedingungen: [docs/NUTZUNGSBEDINGUNGEN.md](docs/NUTZUNGSBEDINGUNGEN.md)
+
 ### Berechtigungen
 
 | Berechtigung | Wofür |
