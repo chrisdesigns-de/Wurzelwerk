@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Ui.edgeToEdge(this)
 
         val loader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -105,7 +106,12 @@ class MainActivity : ComponentActivity() {
                         callback.invoke(origin, true, false)
                     } else {
                         pendingGeo = origin to callback
-                        askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                        LocationConsent.ensure(this@MainActivity, {
+                            askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                        }, {
+                            pendingGeo?.let { (o, cb) -> cb.invoke(o, false, false) }
+                            pendingGeo = null
+                        })
                     }
                 }
 
@@ -132,7 +138,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        setContentView(webView)
+        Ui.setContent(this, webView)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {

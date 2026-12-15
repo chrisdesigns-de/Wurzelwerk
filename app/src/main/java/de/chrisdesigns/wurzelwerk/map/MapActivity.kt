@@ -27,6 +27,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import de.chrisdesigns.wurzelwerk.Files
+import de.chrisdesigns.wurzelwerk.LocationConsent
 import de.chrisdesigns.wurzelwerk.rescue.Rescue
 import de.chrisdesigns.wurzelwerk.rescue.RescuePoint
 import de.chrisdesigns.wurzelwerk.utm.Utm
@@ -83,6 +84,7 @@ class MapActivity : ComponentActivity() {
     // Navigation
     private var navRoute: Route? = null
     private var follow = true
+    private var askedLocation = false
     private var focusMe = false
     private var offCount = 0
     private var offWarned = false
@@ -104,6 +106,7 @@ class MapActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Ui.edgeToEdge(this)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = goBack()
         })
@@ -237,7 +240,7 @@ class MapActivity : ComponentActivity() {
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply {
             bottomMargin = Ui.dp(this@MapActivity, 78)
         })
-        setContentView(root)
+        Ui.setContent(this, root, 0xFF0F1110.toInt())
         updatePanel()
         startLocation()
     }
@@ -407,7 +410,12 @@ class MapActivity : ComponentActivity() {
     private fun startLocation() {
         if (mapView == null) return
         if (!hasLocation()) {
-            askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            if (!askedLocation) {
+                askedLocation = true
+                LocationConsent.ensure(this, {
+                    askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                })
+            }
             return
         }
         val lm = getSystemService(LocationManager::class.java)
@@ -535,7 +543,7 @@ class MapActivity : ComponentActivity() {
             ))
             col.addView(card)
         }
-        setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
+        Ui.setContent(this, ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
     }
 
     private fun row(vararg views: View) = LinearLayout(this).apply {
@@ -608,7 +616,7 @@ class MapActivity : ComponentActivity() {
         regionList = list
         col.addView(list)
         col.addView(Ui.text(this, "Kartendaten: © OpenStreetMap-Mitwirkende (ODbL), Kartendateien: mapsforge.org", 12f, Ui.MUTED))
-        setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
+        Ui.setContent(this, ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
         renderRegions()
         startRefresh()
     }

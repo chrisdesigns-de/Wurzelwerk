@@ -34,3 +34,5 @@
 <p>Datenquellen: Kartendaten © OpenStreetMap-Mitwirkende (ODbL), Kartendateien von mapsforge.org; Warnungen: BBK (warnung.bund.de); Wetter: Deutscher Wetterdienst über Bright Sky; Rettungspunkte: © KWF-Rettungspunkte, Datenurheber, www.rettungspunkte-forst.de (CC BY-ND 4.0).</p>
 
 <p>Wurzelwerk ersetzt keine amtlichen Warnsysteme. Verlass dich im Ernstfall zusätzlich auf Cell Broadcast, Radio und Sirenen und wähle bei Gefahr die 112.</p>
+
+<p>Wurzelwerk ist ein privates Projekt und kein Angebot einer Behörde. Die amtlichen Warnungen stammen vom Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (https://warnung.bund.de), die Wetterdaten vom Deutschen Wetterdienst (https://www.dwd.de).</p>

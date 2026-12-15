@@ -20,6 +20,7 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import de.chrisdesigns.wurzelwerk.LocationConsent
 import de.chrisdesigns.wurzelwerk.Notifications
 import de.chrisdesigns.wurzelwerk.Ui
 import de.chrisdesigns.wurzelwerk.Files
@@ -51,6 +52,11 @@ class TourActivity : ComponentActivity() {
             .setNegativeButton("Abbrechen", null).show()
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Ui.edgeToEdge(this)
+    }
+
     override fun onResume() {
         super.onResume()
         render()
@@ -60,7 +66,7 @@ class TourActivity : ComponentActivity() {
         val t = TourStore.load(this)
         val col = Ui.column(this)
         if (t != null && t.active) renderActive(col, t) else renderNew(col)
-        setContentView(ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
+        Ui.setContent(this, ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
     }
 
     // ---------- Neue Tour ----------
@@ -186,7 +192,11 @@ class TourActivity : ComponentActivity() {
         val need = mutableListOf<String>()
         if (!hasLocation()) { need += Manifest.permission.ACCESS_FINE_LOCATION; need += Manifest.permission.ACCESS_COARSE_LOCATION }
         if (Build.VERSION.SDK_INT >= 33 && !Notifications.allowed(this)) need += Manifest.permission.POST_NOTIFICATIONS
-        if (need.isEmpty()) doStart() else askPermissions.launch(need.toTypedArray())
+        when {
+            need.isEmpty() -> doStart()
+            !hasLocation() -> LocationConsent.ensure(this, { askPermissions.launch(need.toTypedArray()) }, { doStart() })
+            else -> askPermissions.launch(need.toTypedArray())
+        }
     }
 
     private fun doStart() {

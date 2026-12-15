@@ -1,0 +1,4 @@
+• Läuft jetzt mit Android 16 als Ziel und nutzt den ganzen Bildschirm
+• Hinweis vor der Standortfreigabe: wofür der Standort genutzt wird
+• Datenschutzerklärung direkt in der App (Einstellungen)
+• Klarer Hinweis: Wurzelwerk ist kein Angebot einer Behörde

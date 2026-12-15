@@ -15,9 +15,10 @@ import kueche from './views/kueche.js';
 import blackout from './views/blackout.js';
 import wetter from './views/wetter.js';
 import warnungen from './views/warnungen.js';
+import datenschutz from './views/datenschutz.js';
 import { syncNative } from './nativesync.js';
 
-const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter, warnungen };
+const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter, warnungen, datenschutz };
 
 const NAV = [
   ['start', 'Start', 'home'],

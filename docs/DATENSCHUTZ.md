@@ -1,0 +1,57 @@
+# Datenschutzerklärung für Wurzelwerk
+
+Stand: 15.12.2026
+
+## Kurz gesagt
+
+Wurzelwerk funktioniert ohne Konto, ohne Werbung, ohne Tracking und ohne Analyse-Werkzeuge. Alles, was du eingibst – Vorrat, Rucksäcke, Notfallplan, Routen und Touren – bleibt auf deinem Gerät.
+
+Ins Internet geht die App nur für Funktionen, die du selbst nutzt oder einrichtest. Dabei wird nur das Nötigste übertragen.
+
+## Verantwortlicher
+
+Christoph Fischer, chrisdesigns.de, Im Oberdorf 20, 35325 Mücke. E-Mail: wurzelwerk@chrisdesigns.de
+
+## Daten auf deinem Gerät
+
+Deine Eingaben speichert die App nur im App-Speicher deines Geräts. Der Entwickler hat darauf keinen Zugriff. Ein automatisches Cloud-Backup ist abgeschaltet.
+
+Eine Datensicherung erstellst du nur selbst als Datei; wohin du sie speicherst oder sendest, entscheidest du.
+
+Beim Deinstallieren der App werden alle Daten gelöscht.
+
+## Berechtigungen
+
+Standort: für die Anzeige deiner Koordinaten im SOS-Bereich, deine Position auf der Offline-Karte, den nächsten Rettungspunkt und den Tour-Tracker. Während einer Tour zeichnet die App den Weg auch im Hintergrund auf; eine dauerhafte Benachrichtigung zeigt das an. Der Weg wird nur auf dem Gerät gespeichert.
+
+Kamera: für den Barcode-Scanner und die Taschenlampe. Bilder werden nicht gespeichert oder übertragen.
+
+Benachrichtigungen, Wecker und Erinnerungen: für Erinnerungen, Warnungen und den Tour-Tracker.
+
+## Verbindungen ins Internet
+
+Bei jeder Verbindung erhält der jeweilige Server technisch bedingt deine IP-Adresse und übliche Verbindungsdaten. Zusätzlich wird nur Folgendes übertragen:
+
+- Wetter (Daten des Deutschen Wetterdienstes über brightsky.dev): die Koordinaten des gewählten Ortes. Tippst du auf „Meinen Standort verwenden“, ist das dein aktueller Standort.
+- Ortssuche fürs Wetter (geocoding-api.open-meteo.com): der eingegebene Suchbegriff.
+- Amtliche Warnungen (warnung.bund.de, Bundesamt für Bevölkerungsschutz und Katastrophenhilfe): die Kennnummer der von dir gewählten Kreise.
+- Produktsuche per Barcode (world.openfoodfacts.org, standardmäßig ausgeschaltet): die Barcode-Nummer.
+- Download von Offline-Karten (download.mapsforge.org) und Rettungspunkten (rettungspunkte-forst.de): nur der Abruf der Datei.
+
+Weitergegeben oder verkauft werden keine Daten. Die Dienste werden nur in dem Moment angefragt, in dem du die Funktion nutzt.
+
+Links auf externe Seiten öffnen deinen Browser; dort gelten die Datenschutzbestimmungen der jeweiligen Seite.
+
+## Google Play
+
+Wenn du Wurzelwerk über Google Play installierst, verarbeitet Google Daten im Rahmen des Play Stores nach eigenen Datenschutzbestimmungen. Google stellt Entwicklern zusammengefasste Statistiken (z. B. Installationszahlen, Abstürze) bereit, aus denen keine einzelnen Personen erkennbar sind.
+
+## Rechtsgrundlagen und Speicherdauer
+
+Die Übertragungen dienen ausschließlich der Bereitstellung der von dir genutzten Funktionen (Art. 6 Abs. 1 lit. b DSGVO). Der Entwickler speichert keine Daten über dich.
+
+## Deine Rechte
+
+Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Da der Entwickler keine Daten über dich speichert, liegen ihm in der Regel keine Daten vor. Fragen beantwortet wurzelwerk@chrisdesigns.de.
+
+Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.

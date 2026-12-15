@@ -81,7 +81,9 @@ Ein Projekt von [chrisdesigns.de](https://chrisdesigns.de).
 2. Datei öffnen. Beim ersten Mal fragt Android, ob der Browser bzw. Dateimanager Apps installieren darf – einmal erlauben.
 3. Updates installierst du genauso; deine Daten bleiben erhalten.
 
-Voraussetzung: Android 8.0 oder neuer. Keine Google-Dienste nötig.
+Voraussetzung: Android 8.0 oder neuer (Ziel-API 36 / Android 16). Keine Google-Dienste nötig. Jedes Release enthält neben der APK auch ein App Bundle (`.aab`) für Google Play.
+
+Datenschutzerklärung: [docs/DATENSCHUTZ.md](docs/DATENSCHUTZ.md) – dieselbe Fassung steht in der App unter Einstellungen.
 
 ### Berechtigungen
 

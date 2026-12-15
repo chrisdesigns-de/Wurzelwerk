@@ -73,7 +73,7 @@ function list(s) {
       ${at ? `<p class="small muted" style="margin-top:8px">Stand: ${new Date(at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} Uhr</p>` : ''}
       ${notifyCard(s)}` : empty('alert', 'Noch keine Region', 'Füge deinen Kreis hinzu, um amtliche Warnungen zu sehen.', `<button class="btn primary" data-act="addRegion">${icon('plus', 18)} Region hinzufügen</button>`)}
     <section class="card">
-      <p class="small muted">Quelle: Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (NINA, <a href="https://warnung.bund.de" target="_blank" rel="noopener">warnung.bund.de</a>). Meldungen werden unverändert angezeigt. Verlass dich im Ernstfall zusätzlich auf Cell Broadcast, Radio und Sirenen.</p>
+      <p class="small muted">Quelle: Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (NINA, <a href="https://warnung.bund.de" target="_blank" rel="noopener">warnung.bund.de</a>). Meldungen werden unverändert angezeigt. Wurzelwerk ist kein Angebot einer Behörde. Verlass dich im Ernstfall zusätzlich auf Cell Broadcast, Radio und Sirenen.</p>
     </section>`;
 }
 

@@ -1,0 +1,4 @@
+• Now targets Android 16 and uses the full screen
+• Notice before location access explaining what it is used for
+• Privacy policy inside the app (settings)
+• Clear note: Wurzelwerk is not affiliated with any government agency

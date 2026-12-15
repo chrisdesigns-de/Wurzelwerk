@@ -18,3 +18,5 @@
 <p><b>Privacy</b>: no account, no ads, no tracking, no Google services. All data stays on your device. The app only goes online for things you set up yourself: weather, warnings and downloading maps and rescue points.</p>
 
 <p>Data sources: map data © OpenStreetMap contributors (ODbL), map files by mapsforge.org; warnings: BBK (warnung.bund.de); weather: DWD via Bright Sky; rescue points: © KWF-Rettungspunkte, www.rettungspunkte-forst.de (CC BY-ND 4.0).</p>
+
+<p>Wurzelwerk is a private project and not affiliated with any government agency. Official warnings come from the German Federal Office of Civil Protection and Disaster Assistance (https://warnung.bund.de), weather data from the German Weather Service (https://www.dwd.de).</p>

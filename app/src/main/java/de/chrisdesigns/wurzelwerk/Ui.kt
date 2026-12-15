@@ -25,6 +25,33 @@ object Ui {
     const val SOFT = 0xFF2A2F2B.toInt()
     const val DANGER = 0xFFE5735F.toInt()
 
+    /**
+     * Ab Android 15 zeichnen Apps immer randlos (bis unter Status- und Navigationsleiste).
+     * Diese Funktion setzt den Inhalt und hält ihn mit Abständen von den Systemleisten,
+     * Kameraausschnitten und der Tastatur fern.
+     */
+    fun setContent(activity: androidx.activity.ComponentActivity, view: View, background: Int = BG) {
+        val frame = android.widget.FrameLayout(activity).apply {
+            setBackgroundColor(background)
+            addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(frame) { v, insets ->
+            val t = androidx.core.view.WindowInsetsCompat.Type
+            val i = insets.getInsets(t.systemBars() or t.displayCutout() or t.ime())
+            v.setPadding(i.left, i.top, i.right, i.bottom)
+            androidx.core.view.WindowInsetsCompat.CONSUMED
+        }
+        activity.setContentView(frame)
+    }
+
+    /** Randlose Darstellung mit hellen Symbolen auf den dunklen Systemleisten */
+    fun edgeToEdge(activity: androidx.activity.ComponentActivity) {
+        activity.enableEdgeToEdge(
+            androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
+    }
+
     fun dp(ctx: Context, v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), ctx.resources.displayMetrics).toInt()
 
     fun bg(color: Int, radius: Float, ctx: Context, stroke: Int? = null) = GradientDrawable().apply {

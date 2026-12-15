@@ -103,7 +103,7 @@ export default {
           <span class="wx-range"><strong>${fmtNum(d.max, 0)}°</strong> <span class="muted">${fmtNum(d.min, 0)}°</span></span></div>`).join('')}</div>` : ''}
         <p class="small muted" style="padding:12px 4px 0">${loading ? 'Wird aktualisiert … · ' : ''}${error ? 'Offline – ' : ''}Stand: ${new Date(c.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} Uhr.
           Daten: <a href="https://www.dwd.de" target="_blank" rel="noopener" style="color:var(--primary)">Deutscher Wetterdienst</a>, bereitgestellt über
-          <a href="https://brightsky.dev" target="_blank" rel="noopener" style="color:var(--primary)">Bright Sky</a>. Amtliche Warnungen zusätzlich über NINA prüfen.</p>
+          <a href="https://brightsky.dev" target="_blank" rel="noopener" style="color:var(--primary)">Bright Sky</a>. Wurzelwerk ist kein Angebot des DWD oder einer anderen Behörde. Amtliche Warnungen zusätzlich über NINA prüfen.</p>
       ` : ''}`;
   },
 
