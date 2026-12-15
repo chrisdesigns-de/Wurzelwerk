@@ -12,6 +12,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowInsetsCompat
 
 /** Kleine Helfer für die nativen Bildschirme im Stil der Web-App (dunkel, grüner Akzent). */
 object Ui {
@@ -36,8 +38,9 @@ object Ui {
             addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(frame) { v, insets ->
-            val t = androidx.core.view.WindowInsetsCompat.Type
-            val i = insets.getInsets(t.systemBars() or t.displayCutout() or t.ime())
+            val i = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
+            )
             v.setPadding(i.left, i.top, i.right, i.bottom)
             androidx.core.view.WindowInsetsCompat.CONSUMED
         }
