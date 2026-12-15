@@ -18,10 +18,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/start.jpg" width="200" alt="Startseite mit Vorsorge-Status">
-  <img src="docs/screenshots/notvorrat.jpg" width="200" alt="Notvorrat">
-  <img src="docs/screenshots/sos.jpg" width="200" alt="SOS-Bereich">
-  <img src="docs/screenshots/karte.jpg" width="200" alt="Offline-Karte">
+  <img src="docs/screenshots/start.jpg" width="200" alt="Start mit Lage und Vorsorge-Status">
+  <img src="docs/screenshots/vorsorge.jpg" width="200" alt="Bereich Vorsorge">
+  <img src="docs/screenshots/sos.jpg" width="200" alt="Notfall-Bereich">
+  <img src="docs/screenshots/draussen.jpg" width="200" alt="Bereich Draußen">
 </p>
 
 Wurzelwerk hilft dir, dich und deine Familie entspannt auf Notfälle vorzubereiten – vom Stromausfall bis zum Wochenendausflug. Die App orientiert sich an den Empfehlungen des Bundesamts für Bevölkerungsschutz und Katastrophenhilfe (BBK) und funktioniert auch dann, wenn Netz und Strom weg sind.
@@ -60,22 +60,31 @@ Ein Projekt von [chrisdesigns.de](https://chrisdesigns.de).
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/willkommen.jpg" width="200" alt="Willkommensbildschirm"></td>
-    <td><img src="docs/screenshots/datenschutz.jpg" width="200" alt="Datenschutz"></td>
-    <td><img src="docs/screenshots/bereiche.jpg" width="200" alt="Alle Bereiche"></td>
+    <td><img src="docs/screenshots/wissen.jpg" width="200" alt="Wissen"></td>
+    <td><img src="docs/screenshots/notvorrat.jpg" width="200" alt="Notvorrat"></td>
     <td><img src="docs/screenshots/rucksack.jpg" width="200" alt="Notfallrucksack"></td>
+    <td><img src="docs/screenshots/notfallplan.jpg" width="200" alt="Notfallplan"></td>
   </tr>
   <tr>
-    <td align="center">Willkommen</td><td align="center">Datenschutz</td><td align="center">Alle Bereiche</td><td align="center">Notfallrucksack</td>
+    <td align="center">Wissen</td><td align="center">Notvorrat</td><td align="center">Notfallrucksack</td><td align="center">Notfallplan</td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/notfallplan.jpg" width="200" alt="Familien-Notfallplan"></td>
-    <td><img src="docs/screenshots/wissen.jpg" width="200" alt="Ratgeber"></td>
-    <td><img src="docs/screenshots/blackout.jpg" width="200" alt="Blackout-Modus"></td>
+    <td><img src="docs/screenshots/karte.jpg" width="200" alt="Offline-Karte"></td>
+    <td><img src="docs/screenshots/kompass.jpg" width="200" alt="Kompass"></td>
     <td><img src="docs/screenshots/tour-tracker.jpg" width="200" alt="Tour-Tracker"></td>
+    <td><img src="docs/screenshots/wetter.jpg" width="200" alt="Wetter"></td>
   </tr>
   <tr>
-    <td align="center">Notfallplan</td><td align="center">Ratgeber</td><td align="center">Blackout-Modus</td><td align="center">Tour-Tracker</td>
+    <td align="center">Offline-Karte</td><td align="center">Kompass</td><td align="center">Tour-Tracker</td><td align="center">Wetter</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/blackout.jpg" width="200" alt="Blackout-Modus"></td>
+    <td><img src="docs/screenshots/notfallkueche.jpg" width="200" alt="Notfallküche"></td>
+    <td><img src="docs/screenshots/reisen.jpg" width="200" alt="Reisen"></td>
+    <td><img src="docs/screenshots/kinder.jpg" width="200" alt="Kinderbereich"></td>
+  </tr>
+  <tr>
+    <td align="center">Blackout-Modus</td><td align="center">Notfallküche</td><td align="center">Reisen</td><td align="center">Kinderbereich</td>
   </tr>
 </table>
 
