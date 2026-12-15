@@ -1,6 +1,6 @@
 // Bereich „Draußen“: Karte, Punkte, Kompass, Routen, Tour – ohne Internet
 import { store } from '../store.js';
-import { header, hubTile, toast } from '../ui.js';
+import { header, hubTile, toast, banner } from '../ui.js';
 import { native } from '../native.js';
 
 const call = (fn, ...a) => { if (native && native[fn]) native[fn](...a); else toast('Diese Funktion gibt es in der Android-App'); };
@@ -10,6 +10,7 @@ export default {
     const app = !!native;
     return `
       ${header('Draußen', { sub: 'Unterwegs im Wald und auf Tour – auch ohne Netz' })}
+      ${banner('draussen')}
       <div class="hub-grid">
         ${hubTile({ act: 'map', icon: 'map', tone: 'green', title: 'Offline-Karte', meta: 'Karten laden, Standort, Rettungspunkte', wide: true })}
         ${hubTile({ act: 'points', icon: 'flag', tone: 'orange', title: 'Punkte', meta: 'Merken und hinführen lassen' })}

@@ -1,6 +1,6 @@
 // Bereich „Vorsorge“: alles, was man vorher in Ruhe erledigt
 import { store } from '../store.js';
-import { header, hubTile, fmtNum } from '../ui.js';
+import { header, hubTile, fmtNum, banner } from '../ui.js';
 import { vorratStatus, rucksackStatus, planStatus, pruefStatus, nextTrip } from '../calc.js';
 
 export default {
@@ -9,6 +9,7 @@ export default {
     const v = vorratStatus(s), r = rucksackStatus(s), p = planStatus(s), c = pruefStatus(s), trip = nextTrip(s);
     return `
       ${header('Vorsorge', { sub: 'Was du vorher erledigst – in Ruhe, Schritt für Schritt' })}
+      ${banner('vorsorge')}
       <div class="hub-grid">
         ${hubTile({ href: '#/vorrat', icon: 'box', tone: 'green', title: 'Notvorrat', meta: `Wasser für ${fmtNum(v.waterDays)} von ${v.days} Tagen${v.expiring.length ? ' · ' + v.expiring.length + ' läuft bald ab' : ''}` })}
         ${hubTile({ href: '#/rucksack', icon: 'backpack', tone: 'orange', title: 'Notfallrucksack', meta: s.rucksaecke.length ? `${r.done} von ${r.total} Teilen gepackt` : 'Noch keiner angelegt' })}
