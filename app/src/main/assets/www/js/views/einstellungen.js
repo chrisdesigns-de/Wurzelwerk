@@ -1,5 +1,5 @@
 import { store } from '../store.js';
-import { icon, esc, header, confirmDialog, toast } from '../ui.js';
+import { icon, esc, header, confirmDialog, toast, shareText, recommendText } from '../ui.js';
 import { APP } from '../config.js';
 import { checkForUpdate, hardReload } from '../update.js';
 import { isNative, native, saveFile } from '../native.js';
@@ -100,6 +100,8 @@ export default {
 
       <h2 class="section-title">Unterstützen</h2>
       <section class="card soft">
+        <p class="small">Am meisten hilft es, wenn du Wurzelwerk weitersagst.</p>
+        <button class="btn block" style="margin:12px 0" data-act="recommend">${icon('share', 18)} App weiterempfehlen</button>
         <p class="small">${esc(APP.name)} ist kostenlos, ohne Werbung und ohne Tracking. Wenn dir die App hilft, kannst du die Entwicklung freiwillig unterstützen.</p>
         ${supportLinks.length ? `<div class="btn-row" style="margin-top:12px">${supportLinks.map(l => `<a class="btn primary" href="${esc(l.url)}" target="_blank" rel="noopener">${icon('heart', 18)} ${esc(l.label)}</a>`).join('')}</div>`
           : `<p class="small muted" style="margin-top:8px">Die Möglichkeit zur Unterstützung wird gerade eingerichtet.</p>`}
@@ -190,6 +192,7 @@ export default {
     async hardReload() {
       if (await confirmDialog('Cache leeren?', 'Die App lädt alle Dateien neu vom Server. Deine Daten bleiben erhalten.', 'Neu laden')) hardReload();
     },
+    recommend() { shareText(APP.name, recommendText(APP)); },
     supportHidden(_, el) { store.update(s => { s.settings.supportHidden = el.checked; }); },
     onboarding() {
       store.update(s => { s.settings.onboarded = false; });

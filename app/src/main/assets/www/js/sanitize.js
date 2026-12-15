@@ -78,6 +78,7 @@ export function sanitizeState(s) {
     const st = out.settings;
     st.warnRegions = Array.isArray(st.warnRegions) ? st.warnRegions.filter(r => typeof r === 'string' && /^\d{5}$/.test(r)).slice(0, 20) : [];
     if (!['Minor', 'Moderate', 'Severe', 'off'].includes(st.warnLevel)) st.warnLevel = 'Moderate';
+    if (st.recommendDone !== undefined && typeof st.recommendDone !== 'boolean') st.recommendDone = false;
     for (const k of ['notifyVorrat', 'notifyPruef', 'notifyReise', 'notifyPegel', 'notifyTourRoute']) if (st[k] !== undefined && typeof st[k] !== 'boolean') st[k] = true;
     st.pegel = Array.isArray(st.pegel) ? st.pegel.filter(p => p && typeof p === 'object' && typeof p.uuid === 'string' && /^[0-9a-f-]{36}$/.test(p.uuid)).slice(0, 10)
       .map(p => ({ uuid: p.uuid, name: String(p.name || '').slice(0, 80), water: String(p.water || '').slice(0, 80), limit: Number.isFinite(p.limit) && p.limit > 0 && p.limit < 5000 ? Math.round(p.limit) : null })) : [];

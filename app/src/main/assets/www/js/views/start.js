@@ -1,6 +1,7 @@
 import { welcome, welcomeActions, welcomeMounted } from './willkommen.js';
 import { store, today } from '../store.js';
-import { icon, ring, esc, header, banner, fmtDate, daysUntil, fmtNum, toast, hubTile } from '../ui.js';
+import { icon, ring, esc, header, banner, fmtDate, daysUntil, fmtNum, toast, hubTile, shareText, recommendText } from '../ui.js';
+import { APP } from '../config.js';
 import { overall, vorratStatus, rucksackStatus, planStatus, pruefStatus, nextTrip } from '../calc.js';
 import { cached, isStale, loadWeather, activeAlerts } from '../weather.js';
 import { alertCard } from './wetter.js';
@@ -65,7 +66,9 @@ export default {
     }
     if (p.done < p.total) todos.push(`<a class="row" href="#/familie"><span class="lead">${icon('family')}</span><span class="grow"><span class="title">Familien-Notfallplan vervollständigen</span><span class="meta">${p.done} von ${p.total} Punkten erledigt</span></span>${icon('chevron', 18)}</a>`);
 
-    const showSupport = !s.settings.supportHidden && total >= 50 &&
+    // Nach erledigtem Familien-Notfallplan einmal um eine Weiterempfehlung bitten
+    const showRecommend = !s.settings.supportHidden && !s.settings.recommendDone && p.total > 0 && p.done >= p.total;
+    const showSupport = !showRecommend && !s.settings.supportHidden && total >= 50 &&
       (!s.settings.supportShownAt || daysUntil(s.settings.supportShownAt) <= -365);
 
     return `
@@ -100,6 +103,12 @@ export default {
         ${hubTile({ href: '#/radio/lage', icon: 'radio', tone: 'teal', title: 'Notfallradio', meta: radioMeta(s) })}
         ${isNative ? hubTile({ act: 'openMap', icon: 'map', tone: 'green', title: 'Offline-Karte', meta: 'Standort, Punkte, Routen' }) : hubTile({ href: '#/wetter', icon: 'cloudsun', tone: 'blue', title: 'Wetter', meta: 'Vorhersage des DWD' })}
       </div>
+
+      ${showRecommend ? `<section class="card soft">
+        <div class="card-head"><h2>Notfallplan steht!</h2><button class="icon-btn small" data-act="hideRecommend" aria-label="Hinweis schließen">${icon('x', 18)}</button></div>
+        <p class="small">Kennst du jemanden, dem Wurzelwerk auch helfen würde? Familie, Nachbarn, Freunde: Vorsorge wirkt am besten gemeinsam.</p>
+        <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-act="recommend">${icon('share', 18)} App weiterempfehlen</button></div>
+      </section>` : ''}
 
       ${showSupport ? `<section class="card soft">
         <div class="card-head"><h2>Gefällt dir die App?</h2><button class="icon-btn small" data-act="hideSupport" aria-label="Hinweis schließen">${icon('x', 18)}</button></div>
@@ -142,6 +151,13 @@ export default {
         if (p) p.last = today();
       });
       toast('Als erledigt markiert');
+    },
+    recommend() {
+      shareText(APP.name, recommendText(APP));
+      store.update(s => { s.settings.recommendDone = true; });
+    },
+    hideRecommend() {
+      store.update(s => { s.settings.recommendDone = true; });
     },
     hideSupport() {
       store.update(s => { s.settings.supportShownAt = today(); });

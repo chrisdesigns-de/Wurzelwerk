@@ -203,6 +203,11 @@ export function toast(text) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+// Text zum Weiterempfehlen der App
+export function recommendText(app) {
+  return `${app.name}: kostenlose Notfallvorsorge-App ohne Werbung und ohne Tracking. Notvorrat, Notfallrucksack, Warnungen, Offline-Karte und Erste Hilfe an einem Ort.\n${app.shareUrl}`;
+}
+
 export async function shareText(title, text) {
   if (window.WurzelwerkNative) { window.WurzelwerkNative.shareText(title, text); return; }
   if (navigator.share) {
