@@ -4,6 +4,11 @@ Categories:
   - Navigation
   - Science & Education
 License: MIT
+AntiFeatures:
+  NonFreeNet:
+    de: Amtliche Warnungen werden von warnung.bund.de (BBK) abgerufen, einem Dienst ohne freien Quellcode. Die Funktion ist optional.
+    en-US: Official warnings are fetched from warnung.bund.de (German Federal Office of Civil Protection), a service without free source code. The feature is optional.
+
 AuthorName: Christoph Fischer
 AuthorEmail: wurzelwerk@chrisdesigns.de
 WebSite: https://github.com/chrisdesigns-de/Wurzelwerk
@@ -18,9 +23,9 @@ Repo: https://github.com/chrisdesigns-de/Wurzelwerk.git
 Binaries: https://github.com/chrisdesigns-de/Wurzelwerk/releases/download/v%v/wurzelwerk-%v.apk
 
 Builds:
-  - versionName: 0.3.0
-    versionCode: 300
-    commit: v0.3.0
+  - versionName: 0.4.3
+    versionCode: 403
+    commit: v0.4.3
     subdir: app
     sudo:
       - apt-get update
@@ -33,5 +38,5 @@ AllowedAPKSigningKeys: 15b91c4b7319ae263e972febd42c963e228a9956a1eb72008b3199a29
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.3.0
-CurrentVersionCode: 300
+CurrentVersion: 0.4.3
+CurrentVersionCode: 403
