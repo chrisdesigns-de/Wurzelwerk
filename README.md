@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/chrisdesigns-de/Wurzelwerk?label=Download&color=8CBF7F"></a>
-  <a href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/chrisdesigns-de/Wurzelwerk"><img alt="Mit Obtainium installieren" src="https://img.shields.io/badge/Obtainium-installieren-8CBF7F"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fchrisdesigns-de%2FWurzelwerk"><img alt="Mit Obtainium installieren" src="https://img.shields.io/badge/Obtainium-installieren-8CBF7F"></a>
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8.0%2B-3a3f3b">
   <img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-3a3f3b">
   <img alt="Kein Tracking" src="https://img.shields.io/badge/Tracking-keins-8CBF7F">
@@ -83,7 +83,7 @@ Ein Projekt von [chrisdesigns.de](https://chrisdesigns.de).
 [Obtainium](https://github.com/ImranR98/Obtainium) ist eine freie App, die Apps direkt aus den GitHub-Releases installiert und bei neuen Versionen Bescheid gibt. So bekommst du Updates von Wurzelwerk automatisch, ohne Google Play.
 
 1. **Obtainium installieren** – über [F-Droid](https://f-droid.org/packages/dev.imranr.obtainium.fdroid/) oder als APK von den [Obtainium-Releases](https://github.com/ImranR98/Obtainium/releases/latest).
-2. **Wurzelwerk hinzufügen** – auf dem Handy diesen Link antippen: **[Wurzelwerk zu Obtainium hinzufügen](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/chrisdesigns-de/Wurzelwerk)**. Obtainium öffnet sich mit der richtigen Adresse; dort auf **Hinzufügen** tippen.
+2. **Wurzelwerk hinzufügen** – auf dem Handy diesen Link antippen: **[Wurzelwerk zu Obtainium hinzufügen](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fchrisdesigns-de%2FWurzelwerk)**. Obtainium öffnet sich mit der richtigen Adresse; dort auf **Hinzufügen** tippen.
    Alternativ in Obtainium auf **App hinzufügen** tippen, die Adresse `https://github.com/chrisdesigns-de/Wurzelwerk` einfügen und **Hinzufügen** wählen.
 3. **Installieren** – Obtainium lädt die neueste Version und fragt, ob es Apps installieren darf. Einmal erlauben, dann installieren. Fragt Obtainium nach einer Datei, die `.apk` wählen (die `.aab`-Datei ist nur für Google Play).
 4. **Aktualisieren** – Obtainium prüft regelmäßig auf neue Versionen und meldet sich per Benachrichtigung. Ein Tipp auf **Aktualisieren** genügt; deine Daten bleiben erhalten. Von Hand prüfen: in Obtainium nach unten ziehen.
