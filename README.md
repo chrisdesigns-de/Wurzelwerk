@@ -31,7 +31,7 @@
 
 Wer vorsorgen will, braucht sonst eine Warn-App, eine Wetter-App, eine Pegel-App, eine Liste für den Vorrat und eine Karte für unterwegs. **Wurzelwerk bündelt das in einer übersichtlichen App** – kostenlos, ohne Werbung, ohne Konto und ohne Tracking. Die App orientiert sich an den Empfehlungen des Bundesamts für Bevölkerungsschutz und Katastrophenhilfe (BBK) und funktioniert auch dann, wenn Netz und Strom weg sind.
 
-**[➜ Jetzt kostenlos installieren](#installation)** · in 2 Minuten eingerichtet
+**[➜ Jetzt kostenlos installieren](#installation)** · in 2 Minuten eingerichtet · Website: **[wurzelwerk-app.de](https://wurzelwerk-app.de)**
 
 ## Warum Wurzelwerk?
 
@@ -155,7 +155,7 @@ Wurzelwerk gibt es kostenlos für Android ab Version 8. Google Play folgt bald �
 
 ## Weitersagen und mitmachen
 
-Vorsorge wirkt am besten gemeinsam. **Erzähl Familie, Nachbarn und Freunden von Wurzelwerk** – in der App geht das unter *Einstellungen → App weiterempfehlen*.
+Vorsorge wirkt am besten gemeinsam. **Erzähl Familie, Nachbarn und Freunden von Wurzelwerk** – am einfachsten mit dem Link **[wurzelwerk-app.de](https://wurzelwerk-app.de)**. In der App geht das unter *Einstellungen → App weiterempfehlen*.
 
 Ideen, Fragen oder einen Fehler gefunden? Schreib an [wurzelwerk@chrisdesigns.de](mailto:wurzelwerk@chrisdesigns.de) oder [eröffne ein Issue](https://github.com/chrisdesigns-de/Wurzelwerk/issues). Ein ⭐ für das Repository hilft ebenfalls, damit mehr Menschen die App finden.
 
@@ -268,4 +268,4 @@ Die `.jks`-Datei sicher aufbewahren – ohne sie lassen sich keine Updates mehr 
 
 Quellcode unter [MIT-Lizenz](LICENSE). Für Daten Dritter gelten die oben genannten Lizenzen.
 
-© Christoph Fischer · [chrisdesigns.de](https://chrisdesigns.de) · wurzelwerk@chrisdesigns.de
+© Christoph Fischer · [wurzelwerk-app.de](https://wurzelwerk-app.de) · [chrisdesigns.de](https://chrisdesigns.de) · wurzelwerk@chrisdesigns.de

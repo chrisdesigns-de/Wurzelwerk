@@ -36,3 +36,5 @@
 <p>Wurzelwerk ersetzt keine amtlichen Warnsysteme. Verlass dich im Ernstfall zusätzlich auf Cell Broadcast, Radio und Sirenen und wähle bei Gefahr die 112.</p>
 
 <p>Wurzelwerk ist ein privates Projekt und kein Angebot einer Behörde. Die amtlichen Warnungen stammen vom Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (https://warnung.bund.de), die Wetterdaten vom Deutschen Wetterdienst (https://www.dwd.de).</p>
+
+<p>Website: https://wurzelwerk-app.de</p>
