@@ -1,0 +1,5 @@
+V2 Signer: certificate DN: CN=Christoph Fischer, OU=chrisdesigns.de, O=chrisdesigns.de, L=MÃ¼cke, ST=Hessen, C=DE
+V2 Signer: certificate SHA-256 digest: 15b91c4b7319ae263e972febd42c963e228a9956a1eb72008b3199a29d448075
+V2 Signer: certificate SHA-1 digest: 4da0463b042e7b491597f51974093ca86dbce6ae
+V2 Signer: certificate MD5 digest: 9c9ec60fc672ac722d0a6cf9dfb0075e
+290292dcc5e8dee894e1037d5d4e14316b4d114b5b6b37289b933b93a4ebe85a  /home/runner/work/Wurzelwerk/Wurzelwerk/app/build/outputs/apk/release/app-release.apk
