@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.compass
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlertDialog
@@ -86,7 +87,7 @@ class CompassActivity : ComponentActivity(), SensorEventListener {
         bearing = savedInstanceState?.getFloat("bearing", -1f)?.takeIf { it >= 0 }
 
         val col = Ui.column(this)
-        col.addView(Ui.title(this, if (hasTarget) "Ziel: ${targetName ?: "Punkt"}" else "Kompass"))
+        col.addView(Ui.title(this, if (hasTarget) tr("Ziel:") + " " + (targetName ?: tr("Punkt")) else tr("Kompass")))
         view = CompassView(this)
         col.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         headingText = Ui.text(this, "–", 34f, bold = true).apply { gravity = Gravity.CENTER }
@@ -97,13 +98,13 @@ class CompassActivity : ComponentActivity(), SensorEventListener {
         col.addView(accuracyText)
 
         if (!hasTarget) {
-            bearingBtn = Ui.button(this, "Peilung festhalten", primary = true) { toggleBearing() } as TextView
+            bearingBtn = Ui.button(this, tr("Peilung festhalten"), primary = true) { toggleBearing() } as TextView
             col.addView(bearingBtn)
             col.addView(row(
                 Ui.button(this, "−10°") { adjust(-10f) }, Ui.button(this, "−1°") { adjust(-1f) },
                 Ui.button(this, "+1°") { adjust(1f) }, Ui.button(this, "+10°") { adjust(10f) },
             ))
-            col.addView(Ui.button(this, "Richtung eingeben") { enterBearing() })
+            col.addView(Ui.button(this, tr("Richtung eingeben")) { enterBearing() })
         } else {
             bearingBtn = TextView(this)
         }
@@ -111,16 +112,16 @@ class CompassActivity : ComponentActivity(), SensorEventListener {
         hint = Ui.text(this, "", 13f, Ui.MUTED)
         col.addView(hint)
         col.addView(Ui.text(this,
-            if (hasTarget) "Der orange Pfeil zeigt zum Ziel, die grüne Markierung oben ist deine Blickrichtung. Dreh dich, bis beide übereinstimmen. Die Richtung ist die Luftlinie – Wege, Bäche und Hänge musst du selbst beachten."
-            else "So peilst du: Handy waagerecht halten und mit der Oberkante auf das Ziel richten (z. B. einen Berg oder Turm), dann „Peilung festhalten“. Danach zeigt der orange Pfeil die gemerkte Richtung, auch wenn du dich umdrehst. Für den Rückweg: 180° dazurechnen.",
+            if (hasTarget) tr("Der orange Pfeil zeigt zum Ziel, die grüne Markierung oben ist deine Blickrichtung. Dreh dich, bis beide übereinstimmen. Die Richtung ist die Luftlinie – Wege, Bäche und Hänge musst du selbst beachten.")
+            else tr("So peilst du: Handy waagerecht halten und mit der Oberkante auf das Ziel richten (z. B. einen Berg oder Turm), dann „Peilung festhalten“. Danach zeigt der orange Pfeil die gemerkte Richtung, auch wenn du dich umdrehst. Für den Rückweg: 180° dazurechnen."),
             13f, Ui.MUTED))
-        col.addView(Ui.text(this, "Metall, Magnete, Handyhüllen mit Magnet und Autos lenken den Kompass ab. Er zeigt rechtweisend Nord, sobald ein Standort bekannt ist, sonst magnetisch Nord.", 12f, Ui.MUTED))
+        col.addView(Ui.text(this, tr("Metall, Magnete, Handyhüllen mit Magnet und Autos lenken den Kompass ab. Er zeigt rechtweisend Nord, sobald ein Standort bekannt ist, sonst magnetisch Nord."), 12f, Ui.MUTED))
         Ui.setContent(this, ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
 
         sm = getSystemService(SensorManager::class.java)
         if (sm?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) == null && sm?.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD) == null) {
-            headingText.text = "Kein Kompass"
-            hint.text = "Dieses Gerät hat keinen Magnetfeldsensor. Nutze die Sonne oder eine Karte zur Orientierung."
+            headingText.text = tr("Kein Kompass")
+            hint.text = tr("Dieses Gerät hat keinen Magnetfeldsensor. Nutze die Sonne oder eine Karte zur Orientierung.")
         }
         updateTexts()
         if (hasTarget || hasLocation()) startLocation()
@@ -208,7 +209,7 @@ class CompassActivity : ComponentActivity(), SensorEventListener {
         if (sensor.type != Sensor.TYPE_MAGNETIC_FIELD) return
         accuracyText.text = when (accuracy) {
             SensorManager.SENSOR_STATUS_UNRELIABLE, SensorManager.SENSOR_STATUS_ACCURACY_LOW ->
-                "Kompass ungenau: Handy einige Male in Form einer liegenden 8 bewegen."
+                tr("Kompass ungenau: Handy einige Male in Form einer liegenden 8 bewegen.")
             else -> ""
         }
     }
@@ -253,17 +254,17 @@ class CompassActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun enterBearing() {
-        val input = Ui.input(this, "Grad, z. B. 135", bearing?.roundToInt()?.toString() ?: "").apply { inputType = InputType.TYPE_CLASS_NUMBER }
+        val input = Ui.input(this, tr("Grad, z. B. 135"), bearing?.roundToInt()?.toString() ?: "").apply { inputType = InputType.TYPE_CLASS_NUMBER }
         val box = FrameLayout(this).apply {
             val p = Ui.dp(this@CompassActivity, 20)
             setPadding(p, Ui.dp(this@CompassActivity, 8), p, 0)
             addView(input)
         }
-        AlertDialog.Builder(this).setTitle("Richtung in Grad (0–359)").setView(box)
-            .setPositiveButton("Übernehmen") { _, _ ->
+        AlertDialog.Builder(this).setTitle(tr("Richtung in Grad (0–359)")).setView(box)
+            .setPositiveButton(tr("Übernehmen")) { _, _ ->
                 input.text.toString().toIntOrNull()?.let { bearing = ((it % 360 + 360) % 360).toFloat(); updateTexts() }
             }
-            .setNegativeButton("Abbrechen", null).show()
+            .setNegativeButton(tr("Abbrechen"), null).show()
     }
 
     private fun updateTexts() {
@@ -276,27 +277,27 @@ class CompassActivity : ComponentActivity(), SensorEventListener {
             else -> bearing
         }
         view.target = tb
-        if (!hasTarget) bearingBtn.text = if (bearing == null) "Peilung festhalten" else "Peilung löschen (${bearing!!.roundToInt()}° ${Waypoints.direction(bearing!!.toDouble())})"
+        if (!hasTarget) bearingBtn.text = if (bearing == null) tr("Peilung festhalten") else tr("Peilung löschen (${bearing!!.roundToInt()}° ${Waypoints.direction(bearing!!.toDouble())})")
         guide.text = when {
-            hasTarget && loc == null -> "Warte auf GPS …"
+            hasTarget && loc == null -> tr("Warte auf GPS …")
             tb == null -> ""
             else -> {
                 val diff = (((tb - heading) % 360 + 540) % 360) - 180
                 val turn = when {
-                    abs(diff) <= 5 -> "Auf Kurs"
+                    abs(diff) <= 5 -> tr("Auf Kurs")
                     diff > 0 -> "${abs(diff).roundToInt()}° nach rechts drehen"
                     else -> "${abs(diff).roundToInt()}° nach links drehen"
                 }
                 if (hasTarget && loc != null) {
                     val d = Geo.distance(loc.latitude, loc.longitude, targetLat, targetLon)
-                    if (d < 15) "Ziel erreicht" else "${Geo.fmtDistance(d)} · ${tb.roundToInt()}° · $turn"
-                } else "Ziel ${tb.roundToInt()}° · $turn"
+                    if (d < 15) tr("Ziel erreicht") else "${Geo.fmtDistance(d)} · ${tb.roundToInt()}° · $turn"
+                } else tr("Ziel ${tb.roundToInt()}° · $turn")
             }
         }
         hint.text = when {
-            hasTarget && loc != null -> "GPS-Genauigkeit ca. ${loc.accuracy.roundToInt()} m"
+            hasTarget && loc != null -> tr("GPS-Genauigkeit ca. ${loc.accuracy.roundToInt()} m")
             loc != null -> "Rechtweisend Nord (Missweisung ${"%.1f".format(declination)}°)"
-            else -> "Magnetisch Nord"
+            else -> tr("Magnetisch Nord")
         }
     }
 

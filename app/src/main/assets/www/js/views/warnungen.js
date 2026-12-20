@@ -3,6 +3,7 @@ import { store } from '../store.js';
 import { icon, esc, header, openDialog, toast, empty } from '../ui.js';
 import { isNative } from '../native.js';
 import { pegelRow, refreshPegel } from './pegel.js';
+import { LOCALE, LANG } from '../i18n.js';
 import {
   SEVERITY, PROVIDER, sev, searchKreise, kreisName, cachedDashboard, cachedWarning,
   isStale, loadDashboard, loadWarning, currentWarnings, fmtTime,
@@ -74,6 +75,7 @@ function list(s) {
   const at = ages.length ? Math.min(...ages) : 0;
   return `
     ${header('Warnungen', { back: '#/lage', sub: 'NINA · Bund', actions: regions.length ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren" ${loading ? 'disabled' : ''}>${icon('refresh')}</button>` : '' })}
+    ${LANG === 'en' ? GERMAN_NOTE : ''}
     ${regionsCard(s)}
     ${pegelCard(s)}
     <a class="card row" style="border:0;text-decoration:none" href="#/radio/warnungen"><span class="lead">${icon('speaker', 18)}</span><span class="grow"><span class="title">Notfallradio</span><span class="meta">Durchsagen bei Stromausfall – Sender und Frequenzen</span></span>${icon('chevron', 18)}</a>
@@ -82,7 +84,7 @@ function list(s) {
       ${error ? `<section class="card warn"><p class="small">${esc(error)}</p></section>` : ''}
       ${items.length ? `<div class="list">${items.map(w => warnRow(w, regions.length > 1)).join('')}</div>`
         : (at ? `<section class="card soft"><h2>Keine Warnungen</h2><p class="small" style="margin-top:4px">Für deine Regionen liegen gerade keine Meldungen vor.</p></section>` : '')}
-      ${at ? `<p class="small muted" style="margin-top:8px">Stand: ${new Date(at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} Uhr</p>` : ''}
+      ${at ? `<p class="small muted" style="margin-top:8px">Stand: ${new Date(at).toLocaleString(LOCALE, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} Uhr</p>` : ''}
       ${notifyCard(s)}` : empty('alert', 'Noch keine Region', 'Füge deinen Kreis hinzu, um amtliche Warnungen zu sehen.', `<button class="btn primary" data-act="addRegion">${icon('plus', 18)} Region hinzufügen</button>`)}
     <section class="card">
       <p class="small muted">Quelle: Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (NINA, <a href="https://warnung.bund.de" target="_blank" rel="noopener">warnung.bund.de</a>). Meldungen werden unverändert angezeigt. Wurzelwerk ist kein Angebot einer Behörde. Verlass dich im Ernstfall zusätzlich auf Cell Broadcast, Radio und Sirenen.</p>
@@ -100,6 +102,7 @@ function detail(id) {
   const cancel = /cancel/i.test(d.msgType);
   return `
     ${header('Warnung', { back: '#/warnungen', sub: cancel ? 'Entwarnung' : sv.label })}
+    ${LANG === 'en' ? GERMAN_NOTE : ''}
     <section class="card alert-card sev-border-${cancel ? 'ok' : sv.cls}">
       <p class="eyebrow">${esc(cancel ? 'Entwarnung' : sv.label)}${d.event ? ' · ' + esc(d.event) : ''}</p>
       <h2 style="margin-top:4px">${esc(d.headline)}</h2>
@@ -129,6 +132,9 @@ export async function refreshWarnings(force = false) {
     : 'Einige Regionen konnten nicht aktualisiert werden.';
   refresh();
 }
+
+// Amtliche Texte gibt es nur auf Deutsch; in der englischen Fassung kurz darauf hinweisen
+const GERMAN_NOTE = `<p class="small muted" style="margin:0 0 12px">Official alerts are published by the German authorities in German and are shown unchanged.</p>`;
 
 export default {
   render(param) {

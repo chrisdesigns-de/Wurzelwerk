@@ -2,6 +2,7 @@
 import { native } from './native.js';
 import { overall, vorratStatus, rucksackStatus, pruefStatus, nextTrip } from './calc.js';
 import { kreisName } from './nina.js';
+import { tr, LANG } from './i18n.js';
 
 let lastWidget = '';
 let lastWarn = '';
@@ -14,9 +15,9 @@ export function widgetData(s) {
   const c = pruefStatus(s);
   const trip = nextTrip(s);
   const next = [];
-  for (const p of c.list.slice(0, 2)) next.push({ title: p.name, date: p.due, kind: 'pruef' });
-  for (const i of v.expiring.slice(0, 2)) next.push({ title: i.name + ' läuft ab', date: i.mhd, kind: 'vorrat' });
-  if (trip && trip.start) next.push({ title: 'Reise: ' + trip.name, date: trip.start, kind: 'reise' });
+  for (const p of c.list.slice(0, 2)) next.push({ title: tr(p.name), date: p.due, kind: 'pruef' });
+  for (const i of v.expiring.slice(0, 2)) next.push({ title: tr(i.name + ' läuft ab'), date: i.mhd, kind: 'vorrat' });
+  if (trip && trip.start) next.push({ title: tr('Reise: ') + trip.name, date: trip.start, kind: 'reise' });
   next.sort((a, b) => String(a.date).localeCompare(String(b.date)));
   return {
     total: Math.round(overall(s)),
@@ -29,9 +30,11 @@ export function widgetData(s) {
   };
 }
 
+let langSent = false;
 export function syncNative(s) {
   if (!native) return;
   try {
+    if (native.setLanguage && !langSent) { langSent = true; native.setLanguage(LANG); }
     if (native.setWidgetData) {
       const w = JSON.stringify(widgetData(s));
       if (w !== lastWidget) { lastWidget = w; native.setWidgetData(w); }

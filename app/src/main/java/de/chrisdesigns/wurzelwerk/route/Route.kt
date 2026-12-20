@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.route
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -21,7 +22,7 @@ data class Route(
 
     /** z. B. „12,4 km · ca. 3 Std 20 Min · ↑ 420 m“ */
     fun summary(): String {
-        val sb = StringBuilder(Geo.fmtDistance(lengthM)).append(" · ca. ").append(Geo.fmtDuration(walkMinutes))
+        val sb = StringBuilder(Geo.fmtDistance(lengthM)).append(tr(" · ca. ")).append(Geo.fmtDuration(walkMinutes))
         ascentM?.let { sb.append(" · ↑ ").append(it.toInt()).append(" m") }
         return sb.toString()
     }
@@ -44,7 +45,7 @@ object RouteStore {
     }
 
     fun create(ctx: Context, name: String, points: List<RoutePoint>): Route {
-        val r = Route(UUID.randomUUID().toString(), name.ifBlank { "Route" }, points, System.currentTimeMillis())
+        val r = Route(UUID.randomUUID().toString(), name.ifBlank { tr("Route") }, points, System.currentTimeMillis())
         save(ctx, r)
         return r
     }
@@ -73,6 +74,6 @@ object RouteStore {
             val a = arr.getJSONArray(i)
             RoutePoint(a.getDouble(0), a.getDouble(1), if (a.length() > 2) a.getDouble(2) else null)
         }
-        return Route(o.getString("id"), o.optString("name", "Route"), pts, o.optLong("created"))
+        return Route(o.getString("id"), o.optString("name", tr("Route")), pts, o.optLong("created"))
     }
 }

@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.warn
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -119,7 +120,7 @@ object Warnings {
                     val id = item.getString("id")
                     if (found.containsKey(id)) continue
                     val data = item.optJSONObject("payload")?.optJSONObject("data") ?: JSONObject()
-                    val title = item.optJSONObject("i18nTitle")?.optString("de").orEmpty().ifBlank { data.optString("headline", "Warnung") }
+                    val title = item.optJSONObject("i18nTitle")?.optString("de").orEmpty().ifBlank { data.optString("headline", tr("Warnung")) }
                     found[id] = Warning(id, title, data.optString("severity", "Unknown"), data.optString("msgType", "Alert"),
                         data.optString("provider"), item.optString("sent"), r.kgs)
                 }
@@ -164,18 +165,18 @@ object Warnings {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val label = when {
-            w.isCancel -> "Entwarnung"
-            w.rank >= 4 -> "Extreme Gefahr"
-            w.rank == 3 -> "Gefahr"
-            w.rank == 2 -> "Warnung"
-            else -> "Information"
+            w.isCancel -> tr("Entwarnung")
+            w.rank >= 4 -> tr("Extreme Gefahr")
+            w.rank == 3 -> tr("Gefahr")
+            w.rank == 2 -> tr("Warnung")
+            else -> tr("Information")
         }
         val channel = if (w.rank >= 2 && !w.isCancel) Notifications.CH_WARN else Notifications.CH_WARN_INFO
         val n = Notification.Builder(ctx, channel)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle(listOf(label, region).filter { it.isNotBlank() }.joinToString(" · "))
             .setContentText(w.headline)
-            .setStyle(Notification.BigTextStyle().bigText(w.headline + "\n\nQuelle: NINA (warnung.bund.de)"))
+            .setStyle(Notification.BigTextStyle().bigText(w.headline + tr("\n\nQuelle: NINA (warnung.bund.de)")))
             .setCategory(Notification.CATEGORY_ALARM)
             .setContentIntent(open)
             .setAutoCancel(true)

@@ -1,3 +1,4 @@
+import { LOCALE, tr } from './i18n.js';
 // Kleine UI-Helfer ohne externe Bibliotheken
 
 export function esc(v) {
@@ -99,7 +100,7 @@ export function bar(pct, warn = false) {
 }
 
 export function fmtNum(n, digits = 1) {
-  return Number(n || 0).toLocaleString('de-DE', { maximumFractionDigits: digits });
+  return Number(n || 0).toLocaleString(LOCALE, { maximumFractionDigits: digits });
 }
 
 export function fmtDate(iso) {
@@ -210,6 +211,7 @@ export function recommendText(app) {
 }
 
 export async function shareText(title, text) {
+  title = tr(title); text = tr(text);
   if (window.WurzelwerkNative) { window.WurzelwerkNative.shareText(title, text); return; }
   if (navigator.share) {
     try { await navigator.share({ title, text }); return; } catch (e) { if (e.name === 'AbortError') return; }

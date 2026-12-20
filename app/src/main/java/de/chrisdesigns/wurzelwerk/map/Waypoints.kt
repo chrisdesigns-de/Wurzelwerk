@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.map
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.content.Context
 import de.chrisdesigns.wurzelwerk.route.Geo
 import org.json.JSONArray
@@ -29,7 +30,7 @@ object Waypoints {
         (0 until arr.length()).map { arr.getJSONObject(it) }.mapNotNull {
             val lat = it.optDouble("lat"); val lon = it.optDouble("lon")
             if (lat.isNaN() || lon.isNaN() || lat !in -90.0..90.0 || lon !in -180.0..180.0) null
-            else Waypoint(it.optString("id"), it.optString("name").take(60).ifBlank { "Punkt" }, lat, lon)
+            else Waypoint(it.optString("id"), it.optString("name").take(60).ifBlank { tr("Punkt") }, lat, lon)
         }
     } catch (e: Exception) { emptyList() }
 
@@ -40,7 +41,7 @@ object Waypoints {
     }
 
     fun add(ctx: Context, name: String, lat: Double, lon: Double): Waypoint {
-        val w = Waypoint(java.util.UUID.randomUUID().toString(), name.trim().take(60).ifBlank { "Punkt" }, lat, lon)
+        val w = Waypoint(java.util.UUID.randomUUID().toString(), name.trim().take(60).ifBlank { tr("Punkt") }, lat, lon)
         write(ctx, all(ctx) + w)
         return w
     }
@@ -53,7 +54,7 @@ object Waypoints {
     /** Himmelsrichtung als Text, z. B. „NO“ */
     fun direction(bearing: Double): String {
         val dirs = arrayOf("N", "NO", "O", "SO", "S", "SW", "W", "NW")
-        return dirs[(((bearing % 360) + 360) % 360 / 45 + 0.5).toInt() % 8]
+        return tr(dirs[(((bearing % 360) + 360) % 360 / 45 + 0.5).toInt() % 8])
     }
 
     fun describe(fromLat: Double, fromLon: Double, w: Waypoint): String {

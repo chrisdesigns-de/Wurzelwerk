@@ -2,6 +2,7 @@
 import { store } from '../store.js';
 import { icon, esc, banner, toast } from '../ui.js';
 import { isNative } from '../native.js';
+import { LANG, LANGS, setLanguage } from '../i18n.js';
 
 let step = 0;
 
@@ -28,7 +29,10 @@ function steps(s) {
     {
       img: 'start',
       title: 'Willkommen bei Wurzelwerk',
-      body: `<p>Schön, dass du da bist! Wurzelwerk hilft dir, dich und deine Familie entspannt auf Notfälle vorzubereiten – vom Stromausfall bis zum Wochenendausflug.</p>
+      body: `<div class="chips" style="justify-content:center;margin-bottom:16px" role="radiogroup" aria-label="Sprache · Language" data-no-tr>
+          ${LANGS.map(l => `<button type="button" class="chip ${l.id === LANG ? 'on' : ''}" role="radio" aria-checked="${l.id === LANG}" data-act="wLang" data-lang="${l.id}">${esc(l.label)}</button>`).join('')}
+        </div>
+        <p>Schön, dass du da bist! Wurzelwerk hilft dir, dich und deine Familie entspannt auf Notfälle vorzubereiten – vom Stromausfall bis zum Wochenendausflug.</p>
         <p class="small muted">Ein kurzer Rundgang, dann richten wir gemeinsam deinen Haushalt ein.</p>`,
     },
     {
@@ -143,6 +147,7 @@ function go(d) {
 
 export const welcomeActions = {
   wNext() { go(1); },
+  wLang({ lang }) { setLanguage(lang); },
   wPrev() { go(-1); },
   wSkip() { step = steps(store.state).length - 1; go(0); },
   finishOnboarding() {

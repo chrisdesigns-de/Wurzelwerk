@@ -1,4 +1,5 @@
 import { store } from './store.js';
+import { initLang } from './i18n.js';
 import { icon } from './ui.js';
 import { syncReminders } from './reminders.js';
 import start from './views/start.js';
@@ -122,6 +123,8 @@ viewEl.addEventListener('submit', e => {
   if (fn) fn(el.dataset, el, e);
 });
 
+// Sprache vor dem ersten Anzeigen laden
+await initLang();
 current = parseRoute();
 render();
 syncReminders(store.state);

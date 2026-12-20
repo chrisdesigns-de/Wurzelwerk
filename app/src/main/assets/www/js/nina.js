@@ -3,6 +3,7 @@
 // inhaltlich unverändert angezeigt und für den Offline-Fall gespeichert.
 import { native, isNative } from './native.js';
 import { KREISE } from './data/kreise.js';
+import { LOCALE } from './i18n.js';
 
 const API = 'https://warnung.bund.de/api31';
 const MAX_AGE = 10 * 60 * 1000;
@@ -145,5 +146,5 @@ export function fmtTime(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d)) return '';
-  return d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  return d.toLocaleString(LOCALE, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
 }

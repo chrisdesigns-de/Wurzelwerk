@@ -20,41 +20,41 @@ object Notifications {
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CH_REMINDERS, "Erinnerungen", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Ablaufende Vorräte, fällige Prüfungen und anstehende Reisen"
+            NotificationChannel(CH_REMINDERS, tr("Erinnerungen"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = tr("Ablaufende Vorräte, fällige Prüfungen und anstehende Reisen")
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_TOUR_ALARM, "Tour: Rückmeldung fällig", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Meldet sich, wenn du nach einer Tour nicht rechtzeitig zurück bist"
+            NotificationChannel(CH_TOUR_ALARM, tr("Tour: Rückmeldung fällig"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tr("Meldet sich, wenn du nach einer Tour nicht rechtzeitig zurück bist")
                 enableVibration(true)
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_TOUR_RUNNING, "Tour läuft", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Zeigt an, dass der Tour-Tracker aktiv ist"
+            NotificationChannel(CH_TOUR_RUNNING, tr("Tour läuft"), NotificationManager.IMPORTANCE_LOW).apply {
+                description = tr("Zeigt an, dass der Tour-Tracker aktiv ist")
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_WARN, "Amtliche Warnungen", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Warnungen aus NINA (warnung.bund.de) für deine Regionen"
+            NotificationChannel(CH_WARN, tr("Amtliche Warnungen"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tr("Warnungen aus NINA (warnung.bund.de) für deine Regionen")
                 enableVibration(true)
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_WARN_INFO, "Hinweise und Entwarnungen", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Weniger dringende Meldungen und Entwarnungen aus NINA"
+            NotificationChannel(CH_WARN_INFO, tr("Hinweise und Entwarnungen"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = tr("Weniger dringende Meldungen und Entwarnungen aus NINA")
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_TOUR_ROUTE, "Tour: Abseits der Route", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Meldet sich, wenn du während einer Tour die geplante Route verlässt"
+            NotificationChannel(CH_TOUR_ROUTE, tr("Tour: Abseits der Route"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = tr("Meldet sich, wenn du während einer Tour die geplante Route verlässt")
                 enableVibration(true)
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_PEGEL, "Hochwasser-Pegel", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Meldet, wenn ein gemerkter Pegel deine Warnmarke oder das mittlere Hochwasser erreicht"
+            NotificationChannel(CH_PEGEL, tr("Hochwasser-Pegel"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tr("Meldet, wenn ein gemerkter Pegel deine Warnmarke oder das mittlere Hochwasser erreicht")
                 enableVibration(true)
             }
         )

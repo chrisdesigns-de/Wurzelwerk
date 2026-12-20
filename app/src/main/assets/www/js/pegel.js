@@ -2,6 +2,7 @@
 // Daten: Datenlizenz Deutschland – Zero – 2.0. Rohwerte ohne Gewähr.
 import { isNative } from './native.js';
 import { nativeGet, fetchText } from './nina.js';
+import { LOCALE } from './i18n.js';
 
 export const API = 'https://www.pegelonline.wsv.de/webservices/rest-api/v2';
 const MAX_AGE = 15 * 60 * 1000;
@@ -100,5 +101,5 @@ export function fmtTime(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d)) return '';
-  return d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  return d.toLocaleString(LOCALE, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' Uhr';
 }

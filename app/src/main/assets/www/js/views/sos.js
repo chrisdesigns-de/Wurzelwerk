@@ -2,6 +2,7 @@ import { store } from '../store.js';
 import { icon, esc, header, shareText, toast, hubTile } from '../ui.js';
 import { fmtUTM, fmtMGRS } from '../utm.js';
 import { native } from '../native.js';
+import { LOCALE } from '../i18n.js';
 
 const DIRS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
 const dirText = b => DIRS[Math.round(((b % 360) + 360) % 360 / 45) % 8];
@@ -242,7 +243,7 @@ export default {
       navigator.geolocation.getCurrentPosition(
         p => {
           locating = false;
-          pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' };
+          pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, time: new Date().toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }) + ' Uhr' };
           refresh();
         },
         err => {

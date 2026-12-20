@@ -7,11 +7,11 @@ import java.net.URL
 /** Einfache HTTP-Abrufe ohne Zusatzbibliotheken. */
 object Net {
     class HttpError(val status: Int) : Exception("HTTP $status")
-    class TooLarge : Exception("Datei zu groß")
+    class TooLarge : Exception(tr("Datei zu groß"))
 
     private fun open(url: String, timeoutMs: Int): HttpURLConnection {
         val u = URL(url)
-        require(u.protocol == "https") { "Nur verschlüsselte Verbindungen erlaubt" }
+        require(u.protocol == "https") { tr("Nur verschlüsselte Verbindungen erlaubt") }
         val c = u.openConnection() as HttpURLConnection
         c.connectTimeout = timeoutMs
         c.readTimeout = timeoutMs

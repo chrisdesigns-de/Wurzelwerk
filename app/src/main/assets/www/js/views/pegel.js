@@ -3,12 +3,13 @@ import { store } from '../store.js';
 import { icon, esc, header, openDialog, toast, empty, confirmDialog, field } from '../ui.js';
 import { isNative } from '../native.js';
 import { searchStations, nearStations, cached, isStale, loadCurrent, level, trendText, fmtTime } from '../pegel.js';
+import { LOCALE } from '../i18n.js';
 
 let loading = false;
 let error = '';
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
 
-const fmtVal = (v, unit = 'cm') => v == null ? '–' : `${Math.round(v).toLocaleString('de-DE')} ${esc(unit)}`;
+const fmtVal = (v, unit = 'cm') => v == null ? '–' : `${Math.round(v).toLocaleString(LOCALE)} ${esc(unit)}`;
 
 /** Kompakte Zeile für die Warnungen-Übersicht */
 export function pegelRow(p) {

@@ -1,5 +1,8 @@
 package de.chrisdesigns.wurzelwerk.route
 
+import de.chrisdesigns.wurzelwerk.I18n
+import de.chrisdesigns.wurzelwerk.tr
+
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.asin
@@ -52,14 +55,14 @@ object Geo {
     }
 
     fun fmtDistance(m: Double): String =
-        if (m < 1000) "${m.roundToInt()} m" else String.format(Locale.GERMANY, "%.1f km", m / 1000)
+        if (m < 1000) "${m.roundToInt()} m" else String.format(if (I18n.app?.let { I18n.lang(it) } == "en") Locale.UK else Locale.GERMANY, "%.1f km", m / 1000)
 
     fun fmtDuration(min: Int): String {
         val h = min / 60; val m = min % 60
         return when {
-            h == 0 -> "$m Min"
-            m == 0 -> "$h Std"
-            else -> "$h Std $m Min"
+            h == 0 -> tr("$m Min")
+            m == 0 -> tr("$h Std")
+            else -> tr("$h Std $m Min")
         }
     }
 

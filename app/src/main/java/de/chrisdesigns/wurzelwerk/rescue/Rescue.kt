@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.rescue
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.content.Context
 import android.util.Xml
 import de.chrisdesigns.wurzelwerk.Net
@@ -41,26 +42,26 @@ object Rescue {
 
     /** Lädt die aktuelle GPX-Ausgabe herunter (läuft im Hintergrund-Thread). */
     fun download(ctx: Context, progress: (String) -> Unit) {
-        progress("Suche aktuelle Version …")
+        progress(tr("Suche aktuelle Version …"))
         val url = try {
             Regex("""https://docs\.rettungspunkte-forst\.de/KWF_RP_V[0-9_]+_GPX\.zip""").find(Net.getText(PAGE))?.value ?: FALLBACK
         } catch (e: Exception) { FALLBACK }
         val version = Regex("""V(\d+)_(\d+)""").find(url)?.let { "${it.groupValues[1]}.${it.groupValues[2]}" } ?: ""
         val zip = File(ctx.cacheDir, "rettungspunkte.zip")
         Net.download(url, zip, maxBytes = 60L * 1024 * 1024) { done, total ->
-            progress(if (total > 0) "Lade … ${done * 100 / total} %" else "Lade … ${done / 1_000_000} MB")
+            progress(if (total > 0) tr("Lade … ${done * 100 / total} %") else tr("Lade … ${done / 1_000_000} MB"))
         }
-        progress("Bereite Daten auf …")
+        progress(tr("Bereite Daten auf …"))
         val points = ArrayList<RescuePoint>(70_000)
         ZipInputStream(zip.inputStream().buffered()).use { zin ->
             while (true) {
                 val e = zin.nextEntry ?: break
                 if (!e.isDirectory && e.name.lowercase().endsWith(".gpx")) parse(Limited(zin, 300L * 1024 * 1024), points)
-                if (points.size > MAX_POINTS) throw IllegalStateException("Unerwartet viele Rettungspunkte – Datei verworfen")
+                if (points.size > MAX_POINTS) throw IllegalStateException(tr("Unerwartet viele Rettungspunkte – Datei verworfen"))
             }
         }
         zip.delete()
-        if (points.isEmpty()) throw IllegalStateException("Keine Rettungspunkte in der Datei gefunden")
+        if (points.isEmpty()) throw IllegalStateException(tr("Keine Rettungspunkte in der Datei gefunden"))
         points.sortBy { it.lat }
         val tmp = File(ctx.filesDir, "rettungspunkte.tmp")
         tmp.bufferedWriter().use { w ->
@@ -84,12 +85,12 @@ object Rescue {
         private var count = 0L
         override fun read(): Int {
             val b = inner.read()
-            if (b >= 0 && ++count > limit) throw IllegalStateException("Datei zu groß")
+            if (b >= 0 && ++count > limit) throw IllegalStateException(tr("Datei zu groß"))
             return b
         }
         override fun read(b: ByteArray, off: Int, len: Int): Int {
             val n = inner.read(b, off, len)
-            if (n > 0) { count += n; if (count > limit) throw IllegalStateException("Datei zu groß") }
+            if (n > 0) { count += n; if (count > limit) throw IllegalStateException(tr("Datei zu groß")) }
             return n
         }
         override fun close() {}

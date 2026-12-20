@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.warn
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -105,11 +106,11 @@ object Pegel {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val cm = "${Math.round(value)} cm"
         val place = listOf(s.name, s.water).filter { it.isNotBlank() }.joinToString(" · ")
-        val title = if (entwarnung) "Pegel fällt: $place" else "Hochwasser: $place"
+        val title = if (entwarnung) tr("Pegel fällt: $place") else tr("Hochwasser: $place")
         val text = when {
-            entwarnung -> "Der Wasserstand liegt wieder bei $cm."
-            overLimit -> "Der Wasserstand hat deine Warnmarke von ${s.limit} cm erreicht: $cm."
-            else -> "Der Wasserstand liegt über dem mittleren Hochwasser: $cm."
+            entwarnung -> tr("Der Wasserstand liegt wieder bei $cm.")
+            overLimit -> tr("Der Wasserstand hat deine Warnmarke von ${s.limit} cm erreicht: $cm.")
+            else -> tr("Der Wasserstand liegt über dem mittleren Hochwasser: $cm.")
         }
         val n = Notification.Builder(ctx, Notifications.CH_PEGEL)
             .setSmallIcon(R.drawable.ic_stat)

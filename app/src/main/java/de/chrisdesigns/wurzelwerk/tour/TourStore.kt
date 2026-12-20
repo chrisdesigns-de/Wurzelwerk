@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.tour
 
+import de.chrisdesigns.wurzelwerk.I18n
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
@@ -117,27 +118,30 @@ object TourStore {
         }
     } catch (e: Exception) { emptyList() }
 
-    /** Vorgefertigte Nachricht an den Notfallkontakt */
+    /** Vorgefertigte Nachricht an den Notfallkontakt (in der Sprache der App) */
     fun message(t: Tour): String {
+        val en = I18n.app?.let { I18n.lang(it) } == "en"
         val sb = StringBuilder()
-        sb.append("Hallo ${t.contactName.ifBlank { "" }}".trim()).append(", ich bin von meiner Tour")
+        val hello = if (en) "Hi" else "Hallo"
+        sb.append("$hello ${t.contactName.ifBlank { "" }}".trim())
+        sb.append(if (en) ", I'm not back from my tour" else ", ich bin von meiner Tour")
         if (t.name.isNotBlank()) sb.append(" „${t.name}“")
-        sb.append(" noch nicht zurück (geplant bis ${fmtTime(t.returnAt)}).")
+        sb.append(if (en) " yet (planned until ${fmtTime(t.returnAt)})." else " noch nicht zurück (geplant bis ${fmtTime(t.returnAt)}).")
         if (t.lastLat != null && t.lastLon != null) {
-            sb.append(" Letzter bekannter Standort (${fmtTime(t.lastTime ?: 0)}): ")
+            sb.append(if (en) " Last known location (${fmtTime(t.lastTime ?: 0)}): " else " Letzter bekannter Standort (${fmtTime(t.lastTime ?: 0)}): ")
             sb.append(String.format(java.util.Locale.ROOT, "%.5f, %.5f", t.lastLat, t.lastLon))
             sb.append(" (UTM ").append(de.chrisdesigns.wurzelwerk.utm.Utm.format(t.lastLat, t.lastLon)).append(")")
             sb.append(" – https://www.openstreetmap.org/?mlat=")
             sb.append(String.format(java.util.Locale.ROOT, "%.5f&mlon=%.5f#map=16/%.5f/%.5f", t.lastLat, t.lastLon, t.lastLat, t.lastLon))
         }
         if (t.routeName.isNotBlank()) {
-            sb.append(" Geplante Route: „${t.routeName}“")
-            if (t.routeKm > 0) sb.append(String.format(java.util.Locale.GERMANY, " (%.1f km)", t.routeKm))
+            sb.append(if (en) " Planned route: „${t.routeName}“" else " Geplante Route: „${t.routeName}“")
+            if (t.routeKm > 0) sb.append(String.format(if (en) java.util.Locale.UK else java.util.Locale.GERMANY, " (%.1f km)", t.routeKm))
             sb.append(".")
-            if (t.offRoute) sb.append(" Ich war zuletzt abseits der Route.")
+            if (t.offRoute) sb.append(if (en) " I was last off the route." else " Ich war zuletzt abseits der Route.")
         }
-        if (t.note.isNotBlank()) sb.append(" Hinweis: ${t.note}")
-        sb.append(" Bitte melde dich bei mir. (Gesendet mit Wurzelwerk)")
+        if (t.note.isNotBlank()) sb.append(if (en) " Note: ${t.note}" else " Hinweis: ${t.note}")
+        sb.append(if (en) " Please get in touch with me. (Sent with Wurzelwerk)" else " Bitte melde dich bei mir. (Gesendet mit Wurzelwerk)")
         return sb.toString()
     }
 

@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.widget
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -52,11 +53,11 @@ class WurzelwerkWidget : AppWidgetProvider() {
             val d = try { LocalDate.parse(iso.take(10)) } catch (e: Exception) { return "" }
             val days = ChronoUnit.DAYS.between(LocalDate.now(), d)
             return when {
-                days < -1 -> "seit ${-days} Tagen fällig"
-                days == -1L -> "seit gestern fällig"
+                days < -1 -> tr("seit ${-days} Tagen fällig")
+                days == -1L -> tr("seit gestern fällig")
                 days == 0L -> "heute"
                 days == 1L -> "morgen"
-                days < 14 -> "in $days Tagen"
+                days < 14 -> tr("in $days Tagen")
                 else -> d.format(DateTimeFormatter.ofPattern("dd.MM.", Locale.GERMANY))
             }
         }
@@ -66,26 +67,26 @@ class WurzelwerkWidget : AppWidgetProvider() {
             val data = try { JSONObject(prefs(ctx).getString("data", "{}")!!) } catch (e: Exception) { JSONObject() }
 
             if (!data.has("total")) {
-                v.setTextViewText(R.id.w_status, "Öffne die App, um loszulegen")
-                v.setTextViewText(R.id.w_next, "Notvorrat, Notfallrucksack und Notfallplan an einem Ort.")
+                v.setTextViewText(R.id.w_status, tr("Öffne die App, um loszulegen"))
+                v.setTextViewText(R.id.w_next, tr("Notvorrat, Notfallrucksack und Notfallplan an einem Ort."))
             } else {
                 val water = data.optDouble("waterDays", 0.0)
                 val days = data.optInt("days", 10)
-                v.setTextViewText(R.id.w_status, "Vorsorge ${data.optInt("total")} % · Wasser ${fmt(water)}/$days Tage")
+                v.setTextViewText(R.id.w_status, tr("Vorsorge ${data.optInt("total")} % · Wasser ${fmt(water)}/$days Tage"))
                 val next = data.optJSONArray("next")
                 val lines = mutableListOf<String>()
                 if (next != null) for (i in 0 until next.length()) {
                     val o = next.getJSONObject(i)
                     val when_ = relDate(o.optString("date"))
-                    lines.add("• " + o.optString("title") + if (when_.isNotEmpty()) " – $when_" else "")
+                    lines.add("• " + o.optString("title") + if (when_.isNotEmpty()) tr(" – $when_") else "")
                 }
-                v.setTextViewText(R.id.w_next, if (lines.isEmpty()) "Alles erledigt – gerade steht nichts an." else lines.joinToString("\n"))
+                v.setTextViewText(R.id.w_next, if (lines.isEmpty()) tr("Alles erledigt – gerade steht nichts an.") else lines.joinToString("\n"))
             }
 
             val warns = Warnings.current(ctx).filter { !it.isCancel && it.rank >= 2 }
             if (warns.isNotEmpty()) {
                 val top = warns.first()
-                val more = if (warns.size > 1) " (+${warns.size - 1})" else ""
+                val more = if (warns.size > 1) tr(" (+${warns.size - 1})") else ""
                 v.setTextViewText(R.id.w_warn, "⚠ " + top.headline + more)
                 v.setViewVisibility(R.id.w_warn, View.VISIBLE)
                 v.setOnClickPendingIntent(R.id.w_warn, open(ctx, "#/warnungen", 2))

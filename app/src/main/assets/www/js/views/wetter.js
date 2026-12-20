@@ -1,6 +1,7 @@
 import { store } from '../store.js';
 import { icon, esc, header, fmtNum, toast } from '../ui.js';
 import { geocode, cached, isStale, loadWeather, activeAlerts, SEVERITY, ratgeberFor, CONDITION, WEATHER_ICON } from '../weather.js';
+import { LOCALE } from '../i18n.js';
 
 let loading = false;
 let error = '';
@@ -31,9 +32,9 @@ const dayName = iso => {
   const diff = Math.round((d - today) / 86400000);
   if (diff === 0) return 'Heute';
   if (diff === 1) return 'Morgen';
-  return d.toLocaleDateString('de-DE', { weekday: 'long' });
+  return d.toLocaleDateString(LOCALE, { weekday: 'long' });
 };
-const time = iso => new Date(iso).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const time = iso => new Date(iso).toLocaleString(LOCALE, { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 export function alertCard(a, compact = false) {
   const sev = SEVERITY[a.severity] || SEVERITY.minor;
@@ -101,7 +102,7 @@ export default {
           <span class="lead">${icon(WEATHER_ICON[d.icon] || 'cloud', 20)}</span>
           <span class="grow"><span class="title">${dayName(d.date)}</span><span class="meta">${esc(CONDITION[d.icon] || '')}${d.prob ? ' · Regen ' + d.prob + ' %' : ''}${d.rain >= 0.5 ? ' · ' + fmtNum(d.rain) + ' mm' : ''}${d.gust >= 50 ? ' · Böen ' + d.gust + ' km/h' : ''}</span></span>
           <span class="wx-range"><strong>${fmtNum(d.max, 0)}°</strong> <span class="muted">${fmtNum(d.min, 0)}°</span></span></div>`).join('')}</div>` : ''}
-        <p class="small muted" style="padding:12px 4px 0">${loading ? 'Wird aktualisiert … · ' : ''}${error ? 'Offline – ' : ''}Stand: ${new Date(c.at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} Uhr.
+        <p class="small muted" style="padding:12px 4px 0">${loading ? 'Wird aktualisiert … · ' : ''}${error ? 'Offline – ' : ''}Stand: ${new Date(c.at).toLocaleString(LOCALE, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} Uhr.
           Daten: <a href="https://www.dwd.de" target="_blank" rel="noopener" style="color:var(--primary)">Deutscher Wetterdienst</a>, bereitgestellt über
           <a href="https://brightsky.dev" target="_blank" rel="noopener" style="color:var(--primary)">Bright Sky</a>. Wurzelwerk ist kein Angebot des DWD oder einer anderen Behörde. Amtliche Warnungen zusätzlich über NINA prüfen.</p>
       ` : ''}`;

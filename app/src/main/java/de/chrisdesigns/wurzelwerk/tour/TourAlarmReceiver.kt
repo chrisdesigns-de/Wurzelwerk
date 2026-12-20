@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.tour
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -45,21 +46,21 @@ class TourAlarmReceiver : BroadcastReceiver() {
 
             val b = Notification.Builder(ctx, Notifications.CH_TOUR_ALARM)
                 .setSmallIcon(R.drawable.ic_stat)
-                .setContentTitle("Bist du zurück?")
+                .setContentTitle(tr("Bist du zurück?"))
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .setAutoCancel(false)
-                .addAction(Notification.Action.Builder(null, "Ich bin zurück", back).build())
-                .addAction(Notification.Action.Builder(null, "+30 Min", extend).build())
+                .addAction(Notification.Action.Builder(null, tr("Ich bin zurück"), back).build())
+                .addAction(Notification.Action.Builder(null, tr("+30 Min"), extend).build())
 
             if (tour.contactTel.isNotBlank()) {
                 val sms = PendingIntent.getActivity(ctx, 13, smsIntent(tour), flags)
-                val text = "Deine geplante Rückkehr (${TourStore.fmtTime(tour.returnAt)}) ist vorbei. " +
-                    "Soll ${tour.contactName.ifBlank { tour.contactTel }} eine vorbereitete Nachricht mit deinem letzten Standort bekommen?"
+                val text = tr("Deine geplante Rückkehr (${TourStore.fmtTime(tour.returnAt)}) ist vorbei. ") +
+                    tr("Soll ${tour.contactName.ifBlank { tour.contactTel }} eine vorbereitete Nachricht mit deinem letzten Standort bekommen?")
                 b.setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
-                b.addAction(Notification.Action.Builder(null, "Nachricht senden", sms).build())
+                b.addAction(Notification.Action.Builder(null, tr("Nachricht senden"), sms).build())
             } else {
-                val text = "Deine geplante Rückkehr (${TourStore.fmtTime(tour.returnAt)}) ist vorbei. Melde dich bei jemandem, falls du Hilfe brauchst."
+                val text = tr("Deine geplante Rückkehr (${TourStore.fmtTime(tour.returnAt)}) ist vorbei. Melde dich bei jemandem, falls du Hilfe brauchst.")
                 b.setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
             }
             if (Notifications.allowed(ctx)) ctx.getSystemService(NotificationManager::class.java).notify(NOTIF_ID, b.build())

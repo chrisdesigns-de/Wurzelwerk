@@ -59,24 +59,24 @@ object CrashLog {
         val text = try { f.readText() } catch (_: Throwable) { "" }
         if (text.isBlank()) { f.delete(); return }
         AlertDialog.Builder(a)
-            .setTitle("Wurzelwerk wurde unerwartet beendet")
-            .setMessage("Ein Fehlerbericht liegt auf deinem Gerät. Er enthält nur technische Angaben (App- und Android-Version, Gerätemodell, Fehlerstelle), keine Eingaben und keinen Standort.\n\nMöchtest du ihn per E-Mail an den Entwickler senden? Du siehst die Mail vor dem Absenden.")
-            .setPositiveButton("Per E-Mail senden") { _, _ ->
+            .setTitle(tr("Wurzelwerk wurde unerwartet beendet"))
+            .setMessage(tr("Ein Fehlerbericht liegt auf deinem Gerät. Er enthält nur technische Angaben (App- und Android-Version, Gerätemodell, Fehlerstelle), keine Eingaben und keinen Standort.\n\nMöchtest du ihn per E-Mail an den Entwickler senden? Du siehst die Mail vor dem Absenden."))
+            .setPositiveButton(tr("Per E-Mail senden")) { _, _ ->
                 val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
                     .putExtra(Intent.EXTRA_EMAIL, arrayOf("wurzelwerk@chrisdesigns.de"))
-                    .putExtra(Intent.EXTRA_SUBJECT, "Wurzelwerk Fehlerbericht")
+                    .putExtra(Intent.EXTRA_SUBJECT, tr("Wurzelwerk Fehlerbericht"))
                     .putExtra(Intent.EXTRA_TEXT, text)
                 try { a.startActivity(i) } catch (_: Exception) { copy(a, text) }
                 f.delete()
             }
-            .setNeutralButton("Kopieren") { _, _ -> copy(a, text); f.delete() }
-            .setNegativeButton("Verwerfen") { _, _ -> f.delete() }
+            .setNeutralButton(tr("Kopieren")) { _, _ -> copy(a, text); f.delete() }
+            .setNegativeButton(tr("Verwerfen")) { _, _ -> f.delete() }
             .show()
     }
 
     private fun copy(a: Activity, text: String) {
         val cm = a.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("Wurzelwerk Fehlerbericht", text))
-        Toast.makeText(a, "Fehlerbericht kopiert", Toast.LENGTH_SHORT).show()
+        cm.setPrimaryClip(ClipData.newPlainText(tr("Wurzelwerk Fehlerbericht"), text))
+        Toast.makeText(a, tr("Fehlerbericht kopiert"), Toast.LENGTH_SHORT).show()
     }
 }

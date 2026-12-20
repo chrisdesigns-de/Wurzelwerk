@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.tour
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.Manifest
 import android.app.AlarmManager
 import android.app.AlertDialog
@@ -47,9 +48,9 @@ class TourActivity : ComponentActivity() {
     private val askPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (hasLocation()) doStart()
         else AlertDialog.Builder(this)
-            .setMessage("Ohne Standortfreigabe kann der Weg nicht aufgezeichnet werden. Die Rückkehr-Erinnerung funktioniert trotzdem.")
-            .setPositiveButton("Trotzdem starten") { _, _ -> doStart() }
-            .setNegativeButton("Abbrechen", null).show()
+            .setMessage(tr("Ohne Standortfreigabe kann der Weg nicht aufgezeichnet werden. Die Rückkehr-Erinnerung funktioniert trotzdem."))
+            .setPositiveButton(tr("Trotzdem starten")) { _, _ -> doStart() }
+            .setNegativeButton(tr("Abbrechen"), null).show()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,18 +72,18 @@ class TourActivity : ComponentActivity() {
 
     // ---------- Neue Tour ----------
     private fun renderNew(col: LinearLayout) {
-        col.addView(Ui.title(this, "Tour-Tracker"))
-        col.addView(Ui.text(this, "Melde deine Tour an. Bist du zur geplanten Zeit nicht zurück, erinnert dich die App und schlägt vor, deinem Notfallkontakt eine vorbereitete Nachricht mit deinem letzten Standort zu senden.", color = Ui.MUTED))
+        col.addView(Ui.title(this, tr("Tour-Tracker")))
+        col.addView(Ui.text(this, tr("Melde deine Tour an. Bist du zur geplanten Zeit nicht zurück, erinnert dich die App und schlägt vor, deinem Notfallkontakt eine vorbereitete Nachricht mit deinem letzten Standort zu senden."), color = Ui.MUTED))
 
-        col.addView(Ui.label(this, "Tour"))
-        nameField = Ui.input(this, "z. B. Rundweg Vogelsberg").also { col.addView(it) }
-        noteField = Ui.input(this, "Route, Ziel, Begleitung (optional)", multiline = true).also { col.addView(it) }
+        col.addView(Ui.label(this, tr("Tour")))
+        nameField = Ui.input(this, tr("z. B. Rundweg Vogelsberg")).also { col.addView(it) }
+        noteField = Ui.input(this, tr("Route, Ziel, Begleitung (optional)"), multiline = true).also { col.addView(it) }
 
         routes = RouteStore.all(this)
         if (routes.isNotEmpty()) {
-            col.addView(Ui.label(this, "Route (optional)"))
+            col.addView(Ui.label(this, tr("Route (optional)")))
             val rg = RadioGroup(this)
-            rg.addView(RadioButton(this).apply { id = 999; text = "Ohne Route"; setTextColor(Ui.TEXT); textSize = 16f })
+            rg.addView(RadioButton(this).apply { id = 999; text = tr("Ohne Route"); setTextColor(Ui.TEXT); textSize = 16f })
             routes.forEachIndexed { i, r ->
                 rg.addView(RadioButton(this).apply {
                     id = 1000 + i
@@ -103,13 +104,13 @@ class TourActivity : ComponentActivity() {
                 routeHint?.visibility = if (selectedRoute != null) android.view.View.VISIBLE else android.view.View.GONE
             }
             col.addView(rg)
-            routeHint = Ui.text(this, "Rückkehrzeit vorgeschlagen: Gehzeit plus 30 Minuten Puffer für Pausen. Verlässt du die Route, meldet sich die App.", 12f, Ui.MUTED).also {
+            routeHint = Ui.text(this, tr("Rückkehrzeit vorgeschlagen: Gehzeit plus 30 Minuten Puffer für Pausen. Verlässt du die Route, meldet sich die App."), 12f, Ui.MUTED).also {
                 it.visibility = if (selectedRoute != null) android.view.View.VISIBLE else android.view.View.GONE
                 col.addView(it)
             }
         }
 
-        col.addView(Ui.label(this, "Zurück bis"))
+        col.addView(Ui.label(this, tr("Zurück bis")))
         returnLabel = Ui.text(this, "", 20f, bold = true)
         col.addView(returnLabel)
         updateReturnLabel()
@@ -123,9 +124,9 @@ class TourActivity : ComponentActivity() {
             })
         }
         col.addView(quick)
-        col.addView(Ui.button(this, "Uhrzeit wählen …") { pickTime() })
+        col.addView(Ui.button(this, tr("Uhrzeit wählen …")) { pickTime() })
 
-        col.addView(Ui.label(this, "Notfallkontakt"))
+        col.addView(Ui.label(this, tr("Notfallkontakt")))
         contacts = TourStore.contacts(this)
         if (contacts.isNotEmpty()) {
             val g = RadioGroup(this)
@@ -137,26 +138,26 @@ class TourActivity : ComponentActivity() {
                     textSize = 16f
                 })
             }
-            g.addView(RadioButton(this).apply { id = 99; text = "Andere Nummer"; setTextColor(Ui.TEXT); textSize = 16f })
+            g.addView(RadioButton(this).apply { id = 99; text = tr("Andere Nummer"); setTextColor(Ui.TEXT); textSize = 16f })
             g.check(100)
             contactGroup = g
             col.addView(g)
-            col.addView(Ui.text(this, "Kontakte stammen aus deinem Familien-Notfallplan.", 12f, Ui.MUTED))
+            col.addView(Ui.text(this, tr("Kontakte stammen aus deinem Familien-Notfallplan."), 12f, Ui.MUTED))
         } else {
-            col.addView(Ui.text(this, "Tipp: Trage Notfallkontakte im Familien-Notfallplan ein, dann kannst du sie hier auswählen.", 13f, Ui.MUTED))
+            col.addView(Ui.text(this, tr("Tipp: Trage Notfallkontakte im Familien-Notfallplan ein, dann kannst du sie hier auswählen."), 13f, Ui.MUTED))
         }
-        telField = Ui.input(this, "Telefonnummer (optional)", phone = true).also { col.addView(it) }
+        telField = Ui.input(this, tr("Telefonnummer (optional)"), phone = true).also { col.addView(it) }
 
-        col.addView(Ui.button(this, "Tour starten", primary = true) { start() }.apply {
+        col.addView(Ui.button(this, tr("Tour starten"), primary = true) { start() }.apply {
             layoutParams = Ui.lp(this@TourActivity, top = 12, bottom = 10)
         })
 
         val track = TourStore.track(this)
-        if (track.size > 1) col.addView(Ui.button(this, "Letzte Tour auf der Karte") { openMap() })
+        if (track.size > 1) col.addView(Ui.button(this, tr("Letzte Tour auf der Karte")) { openMap() })
     }
 
     private fun updateReturnLabel() {
-        returnLabel.text = TourStore.fmtTime(returnAt) + " Uhr"
+        returnLabel.text = TourStore.fmtTime(returnAt) + tr(" Uhr")
     }
 
     private fun pickTime() {
@@ -183,9 +184,9 @@ class TourActivity : ComponentActivity() {
     private fun start() {
         if (selectedContact() == null) {
             AlertDialog.Builder(this)
-                .setMessage("Ohne Notfallkontakt erinnert dich die App nur selbst. Trotzdem starten?")
-                .setPositiveButton("Starten") { _, _ -> requestAndStart() }
-                .setNegativeButton("Abbrechen", null).show()
+                .setMessage(tr("Ohne Notfallkontakt erinnert dich die App nur selbst. Trotzdem starten?"))
+                .setPositiveButton(tr("Starten")) { _, _ -> requestAndStart() }
+                .setNegativeButton(tr("Abbrechen"), null).show()
         } else requestAndStart()
     }
 
@@ -224,48 +225,48 @@ class TourActivity : ComponentActivity() {
     private fun renderActive(col: LinearLayout, t: Tour) {
         // falls inzwischen die Wecker-Berechtigung erteilt wurde: neu einplanen
         if (t.returnAt > System.currentTimeMillis()) TourAlarms.schedule(this, t.returnAt)
-        col.addView(Ui.title(this, if (t.name.isNotBlank()) t.name else "Tour läuft"))
+        col.addView(Ui.title(this, if (t.name.isNotBlank()) t.name else tr("Tour läuft")))
         val card = Ui.card(this)
-        card.addView(Ui.text(this, "Zurück bis ${TourStore.fmtTime(t.returnAt)} Uhr", 20f, bold = true))
-        if (System.currentTimeMillis() > t.returnAt) card.addView(Ui.text(this, "Rückkehrzeit überschritten!", 15f, Ui.DANGER, bold = true))
-        card.addView(Ui.text(this, "Gestartet ${TourStore.fmtTime(t.startedAt)} Uhr", 13f, Ui.MUTED))
-        if (t.contactTel.isNotBlank()) card.addView(Ui.text(this, "Notfallkontakt: ${t.contactName.ifBlank { t.contactTel }} (${t.contactTel})", 14f, Ui.MUTED))
+        card.addView(Ui.text(this, tr("Zurück bis ${TourStore.fmtTime(t.returnAt)} Uhr"), 20f, bold = true))
+        if (System.currentTimeMillis() > t.returnAt) card.addView(Ui.text(this, tr("Rückkehrzeit überschritten!"), 15f, Ui.DANGER, bold = true))
+        card.addView(Ui.text(this, tr("Gestartet ${TourStore.fmtTime(t.startedAt)} Uhr"), 13f, Ui.MUTED))
+        if (t.contactTel.isNotBlank()) card.addView(Ui.text(this, tr("Notfallkontakt: ${t.contactName.ifBlank { t.contactTel }} (${t.contactTel})"), 14f, Ui.MUTED))
         val pts = TourStore.track(this).size
         card.addView(Ui.text(this,
-            if (t.lastTime != null) "Letzter Standort: ${TourStore.fmtTime(t.lastTime)} Uhr · $pts Punkte" else "Noch kein GPS-Standort aufgezeichnet",
+            if (t.lastTime != null) tr("Letzter Standort: ${TourStore.fmtTime(t.lastTime)} Uhr · $pts Punkte") else tr("Noch kein GPS-Standort aufgezeichnet"),
             13f, Ui.MUTED))
-        if (t.routeName.isNotBlank()) card.addView(Ui.text(this, "Route: ${t.routeName}" + if (t.offRoute) " · zuletzt abseits der Route" else "", 14f, if (t.offRoute) Ui.DANGER else Ui.MUTED))
+        if (t.routeName.isNotBlank()) card.addView(Ui.text(this, tr("Route: ${t.routeName}") + if (t.offRoute) tr(" · zuletzt abseits der Route") else "", 14f, if (t.offRoute) Ui.DANGER else Ui.MUTED))
         if (t.note.isNotBlank()) card.addView(Ui.text(this, t.note, 14f))
         col.addView(card)
 
-        col.addView(Ui.button(this, "Ich bin zurück", primary = true) {
+        col.addView(Ui.button(this, tr("Ich bin zurück"), primary = true) {
             TourActionReceiver.finishTour(this); render()
         })
-        col.addView(Ui.button(this, "30 Minuten verlängern") {
+        col.addView(Ui.button(this, tr("30 Minuten verlängern")) {
             TourActionReceiver.extend(this, 30); render()
         })
         val route = RouteStore.get(this, t.routeId)
         if (route != null) {
-            col.addView(Ui.button(this, "Navigation starten") {
+            col.addView(Ui.button(this, tr("Navigation starten")) {
                 startActivity(Intent(this, MapActivity::class.java).putExtra(MapActivity.EXTRA_ROUTE_ID, route.id))
             })
-            col.addView(Ui.button(this, "Route teilen (GPX)") {
-                Files.share(this, Files.slug(route.name) + ".gpx", "application/gpx+xml", Gpx.write(route.name, route.points), "Meine geplante Route: ${route.name}")
+            col.addView(Ui.button(this, tr("Route teilen (GPX)")) {
+                Files.share(this, Files.slug(route.name) + ".gpx", "application/gpx+xml", Gpx.write(route.name, route.points), tr("Meine geplante Route: ${route.name}"))
             })
         } else {
-            col.addView(Ui.button(this, "Weg auf der Karte") { openMap() })
+            col.addView(Ui.button(this, tr("Weg auf der Karte")) { openMap() })
         }
         if (t.contactTel.isNotBlank()) {
-            col.addView(Ui.button(this, "Nachricht jetzt senden") {
+            col.addView(Ui.button(this, tr("Nachricht jetzt senden")) {
                 val cur = TourStore.load(this) ?: t
                 try { startActivity(TourAlarmReceiver.smsIntent(cur)) } catch (e: Exception) { }
             })
         }
 
         if (Build.VERSION.SDK_INT >= 31 && !getSystemService(AlarmManager::class.java).canScheduleExactAlarms()) {
-            col.addView(Ui.label(this, "Hinweis"))
-            col.addView(Ui.text(this, "Für eine pünktliche Erinnerung braucht die App die Berechtigung „Wecker und Erinnerungen“. Ohne sie kann sich die Erinnerung um einige Minuten verzögern.", 13f, Ui.MUTED))
-            col.addView(Ui.button(this, "Berechtigung erteilen") {
+            col.addView(Ui.label(this, tr("Hinweis")))
+            col.addView(Ui.text(this, tr("Für eine pünktliche Erinnerung braucht die App die Berechtigung „Wecker und Erinnerungen“. Ohne sie kann sich die Erinnerung um einige Minuten verzögern."), 13f, Ui.MUTED))
+            col.addView(Ui.button(this, tr("Berechtigung erteilen")) {
                 try {
                     startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
                 } catch (e: Exception) { }

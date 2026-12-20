@@ -3,6 +3,7 @@ import { today } from './store.js';
 import { addDays, fmtDate, daysUntil } from './ui.js';
 import { pruefStatus } from './calc.js';
 import { native, waitForNative } from './native.js';
+import { tr } from './i18n.js';
 
 // ---------- kleiner IndexedDB-Speicher, den auch der Service Worker lesen kann ----------
 function idb() {
@@ -35,16 +36,16 @@ export async function kvGet(key) {
 export function schedule(s) {
   const out = [];
   for (const p of pruefStatus(s).list) {
-    out.push({ key: `p:${p.id}:${p.due}`, date: p.due, title: p.name, body: p.last ? `Fällig seit ${fmtDate(p.due)}` : 'Noch nie erledigt' });
+    out.push({ key: `p:${p.id}:${p.due}`, date: p.due, title: tr(p.name), body: tr(p.last ? `Fällig seit ${fmtDate(p.due)}` : 'Noch nie erledigt') });
   }
   for (const v of s.vorrat) {
     if (!v.mhd) continue;
-    out.push({ key: `v:${v.id}:${v.mhd}`, date: addDays(v.mhd, -7), title: `${v.name} läuft bald ab`, body: `Haltbar bis ${fmtDate(v.mhd)} – verbrauchen und nachkaufen` });
+    out.push({ key: `v:${v.id}:${v.mhd}`, date: addDays(v.mhd, -7), title: tr(`${v.name} läuft bald ab`), body: tr(`Haltbar bis ${fmtDate(v.mhd)} – verbrauchen und nachkaufen`) });
   }
   for (const r of s.reisen) {
     if (!r.start || !r.items.some(i => !i.done)) continue;
     const open = r.items.filter(i => !i.done).length;
-    out.push({ key: `r:${r.id}:${r.start}`, date: addDays(r.start, -3), title: `Reise „${r.name}“ beginnt bald`, body: `Noch ${open} Dinge zu packen` });
+    out.push({ key: `r:${r.id}:${r.start}`, date: addDays(r.start, -3), title: tr(`Reise „${r.name}“ beginnt bald`), body: tr(`Noch ${open} Dinge zu packen`) });
   }
   return out;
 }
@@ -116,7 +117,7 @@ export async function notifyDue() {
   const fresh = sched.filter(e => e.date <= t && !sent[e.key]);
   if (!fresh.length) return;
   if (fresh.length > 3) {
-    await reg.showNotification('Wurzelwerk', { body: `${fresh.length} Dinge stehen an: ${fresh.slice(0, 3).map(e => e.title).join(', ')} …`, icon: 'icons/icon-192.png', tag: 'ww-sammel', data: { url: './#/start' } });
+    await reg.showNotification('Wurzelwerk', { body: tr(`${fresh.length} Dinge stehen an: ${fresh.slice(0, 3).map(e => e.title).join(', ')} …`), icon: 'icons/icon-192.png', tag: 'ww-sammel', data: { url: './#/start' } });
   } else {
     for (const e of fresh) {
       await reg.showNotification(e.title, { body: e.body, icon: 'icons/icon-192.png', tag: e.key, data: { url: './#/start' } });
@@ -158,17 +159,17 @@ export function buildICS(s) {
   };
   const t = today();
   for (const p of pruefStatus(s).list) {
-    add({ uid: 'p-' + p.id, date: p.due < t ? t : p.due, title: `Vorsorge: ${p.name}`, desc: `Wiederholt sich alle ${p.days} Tage.`, rrule: `FREQ=DAILY;INTERVAL=${p.days}` });
+    add({ uid: 'p-' + p.id, date: p.due < t ? t : p.due, title: tr(`Vorsorge: ${p.name}`), desc: tr(`Wiederholt sich alle ${p.days} Tage.`), rrule: `FREQ=DAILY;INTERVAL=${p.days}` });
   }
   for (const v of s.vorrat) {
     if (!v.mhd || daysUntil(v.mhd) < 0) continue;
     const d = addDays(v.mhd, -7);
-    add({ uid: 'v-' + v.id, date: d < t ? t : d, title: `Notvorrat: ${v.name} läuft ab`, desc: `Haltbar bis ${fmtDate(v.mhd)}. Verbrauchen und nachkaufen.` });
+    add({ uid: 'v-' + v.id, date: d < t ? t : d, title: tr(`Notvorrat: ${v.name} läuft ab`), desc: tr(`Haltbar bis ${fmtDate(v.mhd)}. Verbrauchen und nachkaufen.`) });
   }
   for (const r of s.reisen) {
     if (!r.start || daysUntil(r.start) < 0) continue;
     const d = addDays(r.start, -3);
-    add({ uid: 'r-' + r.id, date: d < t ? t : d, title: `Packliste prüfen: ${r.name}`, desc: `Die Reise beginnt am ${fmtDate(r.start)}.` });
+    add({ uid: 'r-' + r.id, date: d < t ? t : d, title: tr(`Packliste prüfen: ${r.name}`), desc: tr(`Die Reise beginnt am ${fmtDate(r.start)}.`) });
   }
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//chrisdesigns//Wurzelwerk//DE', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Wurzelwerk Vorsorge', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
 }

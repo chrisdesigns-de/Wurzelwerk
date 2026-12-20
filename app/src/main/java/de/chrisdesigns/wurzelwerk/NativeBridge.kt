@@ -20,6 +20,18 @@ class NativeBridge(private val activity: MainActivity) {
     @JavascriptInterface
     fun appVersion(): String = BuildConfig.VERSION_NAME
 
+    /** Sprache der nativen Bildschirme und Benachrichtigungen ("de" oder "en") */
+    @JavascriptInterface
+    fun setLanguage(lang: String) {
+        val old = I18n.lang(activity)
+        I18n.setLang(activity, lang)
+        // Widget und Benachrichtigungskanäle sofort in der neuen Sprache
+        if (old != I18n.lang(activity)) activity.runOnUiThread {
+            runCatching { Notifications.createChannels(activity) }
+            runCatching { de.chrisdesigns.wurzelwerk.widget.WurzelwerkWidget.updateAll(activity) }
+        }
+    }
+
     @JavascriptInterface
     fun torch(on: Boolean): Boolean {
         return try {

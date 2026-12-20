@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.tour
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationManager
@@ -45,8 +46,8 @@ class TourService : Service() {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 nm.notify(ROUTE_NOTIF_ID, Notification.Builder(this, Notifications.CH_TOUR_ROUTE)
                     .setSmallIcon(R.drawable.ic_stat)
-                    .setContentTitle("Abseits der Route")
-                    .setContentText("Du bist etwa ${Geo.fmtDistance(m.distanceM)} von „${t.routeName}“ entfernt.")
+                    .setContentTitle(tr("Abseits der Route"))
+                    .setContentText(tr("Du bist etwa ${Geo.fmtDistance(m.distanceM)} von „${t.routeName}“ entfernt."))
                     .setContentIntent(open)
                     .setAutoCancel(true)
                     .build())
@@ -115,8 +116,8 @@ class TourService : Service() {
         )
         return Notification.Builder(ctx, Notifications.CH_TOUR_RUNNING)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("Tour läuft" + if (t.name.isNotBlank()) ": ${t.name}" else "")
-            .setContentText("Zurück bis ${TourStore.fmtTime(t.returnAt)}")
+            .setContentTitle(tr("Tour läuft") + if (t.name.isNotBlank()) tr(": ${t.name}") else "")
+            .setContentText(tr("Zurück bis ${TourStore.fmtTime(t.returnAt)}"))
             .setContentIntent(open)
             .setOngoing(true)
             .build()

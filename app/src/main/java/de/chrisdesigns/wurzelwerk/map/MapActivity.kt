@@ -1,5 +1,6 @@
 package de.chrisdesigns.wurzelwerk.map
 
+import de.chrisdesigns.wurzelwerk.tr
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlertDialog
@@ -133,9 +134,9 @@ class MapActivity : ComponentActivity() {
     private fun goBack() {
         when {
             screen == Screen.MAP && mode == Mode.PLAN && planPoints.isNotEmpty() ->
-                AlertDialog.Builder(this).setMessage("Planung verwerfen?")
-                    .setPositiveButton("Verwerfen") { _, _ -> planPoints.clear(); showRoutes() }
-                    .setNegativeButton("Weiter planen", null).show()
+                AlertDialog.Builder(this).setMessage(tr("Planung verwerfen?"))
+                    .setPositiveButton(tr("Verwerfen")) { _, _ -> planPoints.clear(); showRoutes() }
+                    .setNegativeButton(tr("Weiter planen"), null).show()
             screen == Screen.MAP && mode != Mode.VIEW -> showMap(Mode.VIEW)
             screen != Screen.MAP && hasMaps() -> showMap(Mode.VIEW)
             else -> finish()
@@ -305,33 +306,33 @@ class MapActivity : ComponentActivity() {
         }
         when (mode) {
             Mode.VIEW -> {
-                bar.addView(barButton("Standort", true) { centerOnMe() })
-                bar.addView(barButton("Punkte") { showPoints() })
-                bar.addView(barButton("Routen") { showRoutes() })
-                bar.addView(barButton("Karten") { showRegions() })
+                bar.addView(barButton(tr("Standort"), true) { centerOnMe() })
+                bar.addView(barButton(tr("Punkte")) { showPoints() })
+                bar.addView(barButton(tr("Routen")) { showRoutes() })
+                bar.addView(barButton(tr("Karten")) { showRegions() })
             }
             Mode.PLAN -> {
-                bar.addView(barButton("Rückgängig") { undoPlanPoint() })
-                bar.addView(barButton("Speichern", true) { savePlan() })
-                bar.addView(barButton("Abbrechen") { goBack() })
+                bar.addView(barButton(tr("Rückgängig")) { undoPlanPoint() })
+                bar.addView(barButton(tr("Speichern"), true) { savePlan() })
+                bar.addView(barButton(tr("Abbrechen")) { goBack() })
             }
             Mode.NAV -> {
-                bar.addView(barButton(if (follow) "Folgen: an" else "Folgen: aus", true) { b ->
+                bar.addView(barButton(if (follow) tr("Folgen: an") else tr("Folgen: aus"), true) { b ->
                     follow = !follow
-                    (b as? TextView)?.text = if (follow) "Folgen: an" else "Folgen: aus"
+                    (b as? TextView)?.text = if (follow) tr("Folgen: an") else tr("Folgen: aus")
                     if (follow) centerOnMe()
                 })
-                bar.addView(barButton("Übersicht") { navRoute?.let { fitTo(it.points) }; follow = false })
-                bar.addView(barButton("Beenden") { showMap(Mode.VIEW) })
+                bar.addView(barButton(tr("Übersicht")) { navRoute?.let { fitTo(it.points) }; follow = false })
+                bar.addView(barButton(tr("Beenden")) { showMap(Mode.VIEW) })
             }
             Mode.GOTO -> {
-                bar.addView(barButton("Kompass", true) { gotoTarget?.let { t -> de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this, t.name, t.lat, t.lon) } })
-                bar.addView(barButton("Übersicht") {
+                bar.addView(barButton(tr("Kompass"), true) { gotoTarget?.let { t -> de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this, t.name, t.lat, t.lon) } })
+                bar.addView(barButton(tr("Übersicht")) {
                     val t = gotoTarget ?: return@barButton
                     val me = position?.takeIf { it.isVisible }?.position
                     if (me != null) fitTo(listOf(RoutePoint(me.latitude, me.longitude), RoutePoint(t.lat, t.lon))) else mapView?.setCenter(LatLong(t.lat, t.lon))
                 })
-                bar.addView(barButton("Beenden") { showMap(Mode.VIEW) })
+                bar.addView(barButton(tr("Beenden")) { showMap(Mode.VIEW) })
             }
         }
         return bar
@@ -354,21 +355,21 @@ class MapActivity : ComponentActivity() {
             }
             Mode.PLAN -> {
                 val len = Geo.length(planPoints)
-                info?.text = if (planPoints.isEmpty()) "Tippe auf die Karte, um den Start zu setzen"
+                info?.text = if (planPoints.isEmpty()) tr("Tippe auf die Karte, um den Start zu setzen")
                     else "${Geo.fmtDistance(len)} · ca. ${Geo.fmtDuration(Geo.walkMinutes(len, 0.0, 0.0))}"
-                info2?.text = if (planPoints.isEmpty()) "Jeder weitere Tipp setzt einen Wegpunkt. Folge dabei den Wegen auf der Karte."
+                info2?.text = if (planPoints.isEmpty()) tr("Jeder weitere Tipp setzt einen Wegpunkt. Folge dabei den Wegen auf der Karte.")
                     else "${planPoints.size} Wegpunkte · Gehzeit ohne Höhenmeter geschätzt"
             }
             Mode.GOTO -> {
                 val t = gotoTarget ?: return
                 val me = position?.takeIf { it.isVisible }?.position
-                info?.text = "Ziel: " + t.name
+                info?.text = tr("Ziel: ") + t.name
                 p.background = Ui.bg(if (arrived) 0xF02E5D2A.toInt() else 0xF01A1D1B.toInt(), 16f, this, Ui.BORDER)
                 info2?.setTextColor(if (arrived) 0xFFFFFFFF.toInt() else Ui.MUTED)
                 info2?.text = when {
-                    me == null -> "Warte auf GPS … Die rote Linie zeigt dann die Luftlinie zum Ziel."
-                    arrived -> "Ziel erreicht (unter 20 m)"
-                    else -> Waypoints.describe(me.latitude, me.longitude, t) + " · Luftlinie"
+                    me == null -> tr("Warte auf GPS … Die rote Linie zeigt dann die Luftlinie zum Ziel.")
+                    arrived -> tr("Ziel erreicht (unter 20 m)")
+                    else -> Waypoints.describe(me.latitude, me.longitude, t) + tr(" · Luftlinie")
                 }
             }
             Mode.NAV -> {
@@ -378,13 +379,13 @@ class MapActivity : ComponentActivity() {
                 p.background = Ui.bg(if (off) 0xF08C1D18.toInt() else 0xF01A1D1B.toInt(), 16f, this, Ui.BORDER)
                 info2?.setTextColor(if (off) 0xFFFFFFFF.toInt() else Ui.MUTED)
                 info2?.text = when {
-                    off -> "Abseits der Route – etwa ${Geo.fmtDistance(distanceToRoute!!)} entfernt"
+                    off -> tr("Abseits der Route – etwa ${Geo.fmtDistance(distanceToRoute!!)} entfernt")
                     along != null -> {
                         val rest = max(0.0, r.lengthM - along)
                         val min = if (r.lengthM > 0) (r.walkMinutes * rest / r.lengthM).roundToInt() else 0
-                        "Noch ${Geo.fmtDistance(rest)} · ca. ${Geo.fmtDuration(min)}"
+                        tr("Noch ${Geo.fmtDistance(rest)} · ca. ${Geo.fmtDuration(min)}")
                     }
-                    else -> r.summary() + " · warte auf GPS …"
+                    else -> r.summary() + tr(" · warte auf GPS …")
                 }
             }
         }
@@ -417,26 +418,26 @@ class MapActivity : ComponentActivity() {
 
     private fun savePlan() {
         if (planPoints.size < 2) {
-            Toast.makeText(this, "Setze mindestens zwei Punkte.", Toast.LENGTH_SHORT).show(); return
+            Toast.makeText(this, tr("Setze mindestens zwei Punkte."), Toast.LENGTH_SHORT).show(); return
         }
-        askName("Route speichern", "") { name ->
+        askName(tr("Route speichern"), "") { name ->
             val r = RouteStore.create(this, name, planPoints.toList())
             planPoints.clear()
-            Toast.makeText(this, "„${r.name}“ gespeichert", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, tr("„${r.name}“ gespeichert"), Toast.LENGTH_SHORT).show()
             showRoutes()
         }
     }
 
     private fun askName(title: String, value: String, onOk: (String) -> Unit) {
-        val input = Ui.input(this, "z. B. Rundweg zum Aussichtsturm", value)
+        val input = Ui.input(this, tr("z. B. Rundweg zum Aussichtsturm"), value)
         val box = FrameLayout(this).apply {
             val p = Ui.dp(this@MapActivity, 20)
             setPadding(p, Ui.dp(this@MapActivity, 8), p, 0)
             addView(input)
         }
         AlertDialog.Builder(this).setTitle(title).setView(box)
-            .setPositiveButton("Speichern") { _, _ -> onOk(input.text.toString().trim().ifEmpty { "Route" }) }
-            .setNegativeButton("Abbrechen", null).show()
+            .setPositiveButton(tr("Speichern")) { _, _ -> onOk(input.text.toString().trim().ifEmpty { tr("Route") }) }
+            .setNegativeButton(tr("Abbrechen"), null).show()
     }
 
     // ---------- Standort ----------
@@ -515,7 +516,7 @@ class MapActivity : ComponentActivity() {
         if (isFinishing || isDestroyed) return
         try { showRescueDialog(p) } catch (e: Throwable) {
             de.chrisdesigns.wurzelwerk.CrashLog.record(this, "Rettungspunkt anzeigen", e)
-            AlertDialog.Builder(this).setTitle("Rettungspunkt " + p.name)
+            AlertDialog.Builder(this).setTitle(tr("Rettungspunkt ") + p.name)
                 .setMessage(String.format(java.util.Locale.ROOT, "%.5f, %.5f", p.lat, p.lon))
                 .setPositiveButton("OK", null).show()
         }
@@ -529,25 +530,25 @@ class MapActivity : ComponentActivity() {
             val d = Geo.distance(me.latitude, me.longitude, p.lat, p.lon)
             val dirs = arrayOf("N", "NO", "O", "SO", "S", "SW", "W", "NW")
             val b = Rescue.bearing(me.latitude, me.longitude, p.lat, p.lon)
-            sb.append("Entfernung: ").append(Geo.fmtDistance(d)).append(" Richtung ").append(dirs[((b + 22.5) / 45).toInt() % 8]).append("\n")
+            sb.append(tr("Entfernung: ")).append(Geo.fmtDistance(d)).append(tr(" Richtung ")).append(dirs[((b + 22.5) / 45).toInt() % 8]).append("\n")
         }
         sb.append("UTM: ").append(Utm.format(p.lat, p.lon)).append("\n")
-        sb.append(String.format(java.util.Locale.ROOT, "Dezimal: %.5f, %.5f", p.lat, p.lon)).append("\n\n")
-        sb.append("Am Notruf sagen: „Ich bin am Rettungspunkt ").append(p.name).append("“.\n\n").append(Rescue.ATTRIBUTION)
+        sb.append(String.format(java.util.Locale.ROOT, tr("Dezimal: %.5f, %.5f"), p.lat, p.lon)).append("\n\n")
+        sb.append(tr("Am Notruf sagen: „Ich bin am Rettungspunkt ")).append(p.name).append("“.\n\n").append(Rescue.ATTRIBUTION)
         runOnUiThread {
-            AlertDialog.Builder(this).setTitle("Rettungspunkt " + p.name).setMessage(sb.toString())
-                .setPositiveButton("112 anrufen") { _, _ ->
+            AlertDialog.Builder(this).setTitle(tr("Rettungspunkt ") + p.name).setMessage(sb.toString())
+                .setPositiveButton(tr("112 anrufen")) { _, _ ->
                     try { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:112"))) } catch (e: Exception) { }
                 }
-                .setNeutralButton("Hinführen") { _, _ -> showMap(Mode.GOTO, target = Waypoint("rettungspunkt", "Rettungspunkt " + p.name, p.lat, p.lon)) }
-                .setNegativeButton("Schließen", null).show()
+                .setNeutralButton(tr("Hinführen")) { _, _ -> showMap(Mode.GOTO, target = Waypoint("rettungspunkt", tr("Rettungspunkt ") + p.name, p.lat, p.lon)) }
+                .setNegativeButton(tr("Schließen"), null).show()
         }
     }
 
     // ---------- Gemerkte Punkte ----------
     private fun askNewPoint(ll: LatLong) {
         if (isFinishing || isDestroyed) return
-        val input = Ui.input(this, "z. B. Auto, Hütte, Treffpunkt")
+        val input = Ui.input(this, tr("z. B. Auto, Hütte, Treffpunkt"))
         val box = FrameLayout(this).apply {
             val p = Ui.dp(this@MapActivity, 20)
             setPadding(p, Ui.dp(this@MapActivity, 8), p, 0)
@@ -556,18 +557,18 @@ class MapActivity : ComponentActivity() {
                 topMargin = Ui.dp(this@MapActivity, 28)
             })
         }
-        AlertDialog.Builder(this).setTitle("Punkt merken").setView(box)
-            .setPositiveButton("Speichern") { _, _ ->
+        AlertDialog.Builder(this).setTitle(tr("Punkt merken")).setView(box)
+            .setPositiveButton(tr("Speichern")) { _, _ ->
                 Waypoints.add(this, input.text.toString(), ll.latitude, ll.longitude)
                 waypointLayer?.let { it.points = Waypoints.all(this); it.requestRedraw() }
             }
-            .setNeutralButton("Hinführen") { _, _ ->
+            .setNeutralButton(tr("Hinführen")) { _, _ ->
                 val name = input.text.toString().trim()
                 val w = if (name.isNotEmpty()) Waypoints.add(this, name, ll.latitude, ll.longitude)
-                    else Waypoint("ziel", "Ziel", ll.latitude, ll.longitude)
+                    else Waypoint("ziel", tr("Ziel"), ll.latitude, ll.longitude)
                 showMap(Mode.GOTO, target = w)
             }
-            .setNegativeButton("Abbrechen", null).show()
+            .setNegativeButton(tr("Abbrechen"), null).show()
     }
 
     private fun showWaypoint(w: Waypoint) {
@@ -575,18 +576,18 @@ class MapActivity : ComponentActivity() {
         val me = position?.takeIf { it.isVisible }?.position ?: lastKnown()?.let { LatLong(it.latitude, it.longitude) }
         val saved = Waypoints.all(this).any { it.id == w.id }
         val title = w.name + (me?.let { "\n" + Waypoints.describe(it.latitude, it.longitude, w) } ?: "")
-        val items = mutableListOf("Hinführen (Karte)", "Kompass zum Punkt", "Koordinaten teilen")
-        if (saved) { items += "Umbenennen"; items += "Löschen" }
+        val items = mutableListOf(tr("Hinführen (Karte)"), tr("Kompass zum Punkt"), tr("Koordinaten teilen"))
+        if (saved) { items += tr("Umbenennen"); items += tr("Löschen") }
         AlertDialog.Builder(this).setTitle(title)
             .setItems(items.toTypedArray()) { _, which ->
                 when (items[which]) {
-                    "Hinführen (Karte)" -> showMap(Mode.GOTO, target = w)
-                    "Kompass zum Punkt" -> de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this, w.name, w.lat, w.lon)
-                    "Koordinaten teilen" -> shareWaypoint(w)
-                    "Umbenennen" -> askName("Umbenennen", w.name) { n -> Waypoints.rename(this, w.id, n); refreshWaypoints() }
-                    "Löschen" -> AlertDialog.Builder(this).setMessage("„${w.name}“ löschen?")
-                        .setPositiveButton("Löschen") { _, _ -> Waypoints.delete(this, w.id); refreshWaypoints() }
-                        .setNegativeButton("Abbrechen", null).show()
+                    tr("Hinführen (Karte)") -> showMap(Mode.GOTO, target = w)
+                    tr("Kompass zum Punkt") -> de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this, w.name, w.lat, w.lon)
+                    tr("Koordinaten teilen") -> shareWaypoint(w)
+                    tr("Umbenennen") -> askName("Umbenennen", w.name) { n -> Waypoints.rename(this, w.id, n); refreshWaypoints() }
+                    tr("Löschen") -> AlertDialog.Builder(this).setMessage(tr("„${w.name}“ löschen?"))
+                        .setPositiveButton(tr("Löschen")) { _, _ -> Waypoints.delete(this, w.id); refreshWaypoints() }
+                        .setNegativeButton(tr("Abbrechen"), null).show()
                 }
             }.show()
     }
@@ -598,7 +599,7 @@ class MapActivity : ComponentActivity() {
 
     private fun shareWaypoint(w: Waypoint) {
         val text = "${w.name}\nUTM: ${Utm.format(w.lat, w.lon)}\n" +
-            String.format(java.util.Locale.ROOT, "Dezimal: %.5f, %.5f", w.lat, w.lon) +
+            String.format(java.util.Locale.ROOT, tr("Dezimal: %.5f, %.5f"), w.lat, w.lon) +
             String.format(java.util.Locale.ROOT, "\nhttps://www.openstreetmap.org/?mlat=%.5f&mlon=%.5f#map=16/%.5f/%.5f", w.lat, w.lon, w.lat, w.lon)
         try {
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), w.name))
@@ -610,28 +611,28 @@ class MapActivity : ComponentActivity() {
         destroyMap()
         screen = Screen.POINTS
         val col = Ui.column(this)
-        col.addView(Ui.title(this, "Punkte"))
-        col.addView(Ui.text(this, "Merke dir Orte wie das Auto, die Hütte oder einen Treffpunkt und lass dich dorthin führen – per Karte oder Kompass, auch ohne Internet. Auf der Karte: lange auf eine Stelle drücken.", color = Ui.MUTED))
+        col.addView(Ui.title(this, tr("Punkte")))
+        col.addView(Ui.text(this, tr("Merke dir Orte wie das Auto, die Hütte oder einen Treffpunkt und lass dich dorthin führen – per Karte oder Kompass, auch ohne Internet. Auf der Karte: lange auf eine Stelle drücken."), color = Ui.MUTED))
         val me = lastKnown()
-        col.addView(Ui.button(this, "Aktuellen Standort merken", primary = true) {
+        col.addView(Ui.button(this, tr("Aktuellen Standort merken"), primary = true) {
             val l = lastKnown()
             if (l == null) {
-                AlertDialog.Builder(this).setMessage("Noch kein Standort bekannt. Öffne die Karte und warte, bis dein Standort angezeigt wird.").setPositiveButton("OK", null).show()
-            } else askName("Standort merken", "") { n -> Waypoints.add(this, n.takeIf { it != "Route" } ?: "Standort", l.latitude, l.longitude); showPoints() }
+                AlertDialog.Builder(this).setMessage(tr("Noch kein Standort bekannt. Öffne die Karte und warte, bis dein Standort angezeigt wird.")).setPositiveButton("OK", null).show()
+            } else askName(tr("Standort merken"), "") { n -> Waypoints.add(this, n.takeIf { it != tr("Route") } ?: tr("Standort"), l.latitude, l.longitude); showPoints() }
         })
-        col.addView(Ui.button(this, "Kompass öffnen") { de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this) })
+        col.addView(Ui.button(this, tr("Kompass öffnen")) { de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this) })
         val list = Waypoints.all(this)
-        col.addView(Ui.label(this, if (list.isEmpty()) "Noch keine Punkte" else "Gemerkte Punkte"))
+        col.addView(Ui.label(this, if (list.isEmpty()) tr("Noch keine Punkte") else tr("Gemerkte Punkte")))
         val sorted = if (me != null) list.sortedBy { Geo.distance(me.latitude, me.longitude, it.lat, it.lon) } else list.reversed()
         for (w in sorted) {
             val card = Ui.card(this)
             card.addView(Ui.text(this, w.name, 17f, bold = true))
             card.addView(Ui.text(this, (me?.let { Waypoints.describe(it.latitude, it.longitude, w) + " · " } ?: "") + "UTM " + Utm.format(w.lat, w.lon), 13f, Ui.MUTED))
             card.addView(row(
-                Ui.button(this, "Hinführen", primary = true) {
+                Ui.button(this, tr("Hinführen"), primary = true) {
                     if (hasMaps()) showMap(Mode.GOTO, target = w) else de.chrisdesigns.wurzelwerk.compass.CompassActivity.open(this, w.name, w.lat, w.lon)
                 },
-                Ui.button(this, "Mehr …") { showWaypoint(w) },
+                Ui.button(this, tr("Mehr …")) { showWaypoint(w) },
             ))
             col.addView(card)
         }
@@ -650,7 +651,7 @@ class MapActivity : ComponentActivity() {
             mapView?.setCenter(p.position)
             if ((mapView?.model?.mapViewPosition?.zoomLevel?.toInt() ?: 0) < 14) mapView?.setZoomLevel(15)
         } else {
-            AlertDialog.Builder(this).setMessage("Noch kein Standort. Geh nach draußen oder ans Fenster und warte einen Moment.").setPositiveButton("OK", null).show()
+            AlertDialog.Builder(this).setMessage(tr("Noch kein Standort. Geh nach draußen oder ans Fenster und warte einen Moment.")).setPositiveButton("OK", null).show()
         }
     }
 
@@ -662,25 +663,25 @@ class MapActivity : ComponentActivity() {
         destroyMap()
         screen = Screen.ROUTES
         val col = Ui.column(this)
-        col.addView(Ui.title(this, "Routen"))
-        col.addView(Ui.text(this, "Plane Wanderungen direkt auf der Offline-Karte oder importiere GPX-Dateien, z. B. aus Komoot oder Outdooractive. Die Gehzeit wird nach DIN 33466 geschätzt (4 km/h, Höhenmeter nur bei GPX mit Höhendaten).", color = Ui.MUTED))
-        col.addView(Ui.button(this, "Neue Route planen", primary = true) {
+        col.addView(Ui.title(this, tr("Routen")))
+        col.addView(Ui.text(this, tr("Plane Wanderungen direkt auf der Offline-Karte oder importiere GPX-Dateien, z. B. aus Komoot oder Outdooractive. Die Gehzeit wird nach DIN 33466 geschätzt (4 km/h, Höhenmeter nur bei GPX mit Höhendaten)."), color = Ui.MUTED))
+        col.addView(Ui.button(this, tr("Neue Route planen"), primary = true) {
             if (hasMaps()) showMap(Mode.PLAN) else needMaps()
         })
-        col.addView(Ui.button(this, "GPX-Datei importieren") { importGpx.launch(arrayOf("*/*")) })
+        col.addView(Ui.button(this, tr("GPX-Datei importieren")) { importGpx.launch(arrayOf("*/*")) })
 
         val track = TourStore.trackPoints(this)
         if (track.size > 1) {
-            col.addView(Ui.label(this, "Letzte aufgezeichnete Tour"))
+            col.addView(Ui.label(this, tr("Letzte aufgezeichnete Tour")))
             val tour = TourStore.load(this)
-            val name = tour?.name?.ifBlank { null } ?: "Tour ${TourStore.fmtTime(track.first().time ?: 0)}"
+            val name = tour?.name?.ifBlank { null } ?: tr("Tour ${TourStore.fmtTime(track.first().time ?: 0)}")
             val card = Ui.card(this)
             card.addView(Ui.text(this, name, 17f, bold = true))
-            card.addView(Ui.text(this, Geo.fmtDistance(Geo.length(track)) + " aufgezeichnet", 13f, Ui.MUTED))
+            card.addView(Ui.text(this, Geo.fmtDistance(Geo.length(track)) + tr(" aufgezeichnet"), 13f, Ui.MUTED))
             card.addView(row(
-                Ui.button(this, "GPX teilen") { Files.share(this, Files.slug(name) + ".gpx", "application/gpx+xml", Gpx.write(name, track), name) },
-                Ui.button(this, "Als Route") {
-                    askName("Als Route speichern", name) { n ->
+                Ui.button(this, tr("GPX teilen")) { Files.share(this, Files.slug(name) + ".gpx", "application/gpx+xml", Gpx.write(name, track), name) },
+                Ui.button(this, tr("Als Route")) {
+                    askName(tr("Als Route speichern"), name) { n ->
                         RouteStore.create(this, n, track.map { RoutePoint(it.lat, it.lon) }); showRoutes()
                     }
                 },
@@ -689,17 +690,17 @@ class MapActivity : ComponentActivity() {
         }
 
         val routes = RouteStore.all(this)
-        col.addView(Ui.label(this, if (routes.isEmpty()) "Noch keine Routen" else "Gespeicherte Routen"))
+        col.addView(Ui.label(this, if (routes.isEmpty()) tr("Noch keine Routen") else tr("Gespeicherte Routen")))
         for (r in routes) {
             val card = Ui.card(this)
             card.addView(Ui.text(this, r.name, 17f, bold = true))
             card.addView(Ui.text(this, r.summary(), 13f, Ui.MUTED))
-            card.addView(Ui.button(this, "Auf der Karte / Navigation", primary = true) {
+            card.addView(Ui.button(this, tr("Auf der Karte / Navigation"), primary = true) {
                 if (hasMaps()) showMap(Mode.NAV, r) else needMaps()
             })
             card.addView(row(
-                Ui.button(this, "GPX teilen") { Files.share(this, Files.slug(r.name) + ".gpx", "application/gpx+xml", Gpx.write(r.name, r.points), r.name) },
-                Ui.button(this, "Mehr …") { routeMenu(r) },
+                Ui.button(this, tr("GPX teilen")) { Files.share(this, Files.slug(r.name) + ".gpx", "application/gpx+xml", Gpx.write(r.name, r.points), r.name) },
+                Ui.button(this, tr("Mehr …")) { routeMenu(r) },
             ))
             col.addView(card)
         }
@@ -719,21 +720,21 @@ class MapActivity : ComponentActivity() {
 
     private fun routeMenu(r: Route) {
         AlertDialog.Builder(this).setTitle(r.name)
-            .setItems(arrayOf("Umbenennen", "Umkehren (Start ↔ Ziel)", "Löschen")) { _, which ->
+            .setItems(arrayOf(tr("Umbenennen"), tr("Umkehren (Start ↔ Ziel)"), tr("Löschen"))) { _, which ->
                 when (which) {
-                    0 -> askName("Umbenennen", r.name) { n -> RouteStore.save(this, r.copy(name = n)); showRoutes() }
+                    0 -> askName(tr("Umbenennen"), r.name) { n -> RouteStore.save(this, r.copy(name = n)); showRoutes() }
                     1 -> { RouteStore.save(this, r.copy(points = r.points.reversed())); showRoutes() }
-                    2 -> AlertDialog.Builder(this).setMessage("„${r.name}“ löschen?")
-                        .setPositiveButton("Löschen") { _, _ -> RouteStore.delete(this, r.id); showRoutes() }
-                        .setNegativeButton("Abbrechen", null).show()
+                    2 -> AlertDialog.Builder(this).setMessage(tr("„${r.name}“ löschen?"))
+                        .setPositiveButton(tr("Löschen")) { _, _ -> RouteStore.delete(this, r.id); showRoutes() }
+                        .setNegativeButton(tr("Abbrechen"), null).show()
                 }
             }.show()
     }
 
     private fun needMaps() {
-        AlertDialog.Builder(this).setMessage("Lade zuerst die Offline-Karte deiner Region herunter.")
-            .setPositiveButton("Zu den Karten") { _, _ -> showRegions() }
-            .setNegativeButton("Abbrechen", null).show()
+        AlertDialog.Builder(this).setMessage(tr("Lade zuerst die Offline-Karte deiner Region herunter."))
+            .setPositiveButton(tr("Zu den Karten")) { _, _ -> showRegions() }
+            .setNegativeButton(tr("Abbrechen"), null).show()
     }
 
     private fun importFrom(uri: Uri) {
@@ -748,11 +749,11 @@ class MapActivity : ComponentActivity() {
             } catch (e: Exception) { null }
             runOnUiThread {
                 if (result == null || result.points.size < 2) {
-                    AlertDialog.Builder(this).setMessage("In dieser Datei wurde keine Route gefunden. Bitte wähle eine GPX-Datei.")
+                    AlertDialog.Builder(this).setMessage(tr("In dieser Datei wurde keine Route gefunden. Bitte wähle eine GPX-Datei."))
                         .setPositiveButton("OK", null).show()
                 } else {
-                    val name = result.name.ifBlank { fileName?.substringBeforeLast('.') ?: "Route" }
-                    askName("Route importieren", name) { n ->
+                    val name = result.name.ifBlank { fileName?.substringBeforeLast('.') ?: tr("Route") }
+                    askName(tr("Route importieren"), name) { n ->
                         val r = RouteStore.create(this, n, result.points)
                         Toast.makeText(this, "${r.summary()}", Toast.LENGTH_LONG).show()
                         showRoutes()
@@ -769,14 +770,14 @@ class MapActivity : ComponentActivity() {
         destroyMap()
         screen = Screen.REGIONS
         val col = Ui.column(this)
-        col.addView(Ui.title(this, "Offline-Daten"))
-        col.addView(Ui.text(this, "Lade die Karten für deine Region einmal herunter – danach funktioniert die Karte ohne Internet. Die Dateien sind groß, am besten im WLAN laden.", color = Ui.MUTED))
+        col.addView(Ui.title(this, tr("Offline-Daten")))
+        col.addView(Ui.text(this, tr("Lade die Karten für deine Region einmal herunter – danach funktioniert die Karte ohne Internet. Die Dateien sind groß, am besten im WLAN laden."), color = Ui.MUTED))
         col.addView(rescueCard())
-        col.addView(Ui.label(this, "Kartendateien"))
+        col.addView(Ui.label(this, tr("Kartendateien")))
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         regionList = list
         col.addView(list)
-        col.addView(Ui.text(this, "Kartendaten: © OpenStreetMap-Mitwirkende (ODbL), Kartendateien: mapsforge.org", 12f, Ui.MUTED))
+        col.addView(Ui.text(this, tr("Kartendaten: © OpenStreetMap-Mitwirkende (ODbL), Kartendateien: mapsforge.org"), 12f, Ui.MUTED))
         Ui.setContent(this, ScrollView(this).apply { setBackgroundColor(Ui.BG); addView(col) })
         renderRegions()
         startRefresh()
@@ -786,33 +787,33 @@ class MapActivity : ComponentActivity() {
         val list = regionList ?: return
         list.removeAllViews()
         if (hasMaps()) {
-            list.addView(Ui.button(this, "Karte anzeigen", primary = true) { showMap(Mode.VIEW) })
+            list.addView(Ui.button(this, tr("Karte anzeigen"), primary = true) { showMap(Mode.VIEW) })
         }
         var loading = false
         for (r in MapRegions.ALL) {
             val st = MapRegions.state(this, r)
             val card = Ui.card(this)
-            card.addView(Ui.text(this, r.name, 17f, bold = true))
+            card.addView(Ui.text(this, tr(r.name), 17f, bold = true))
             when (st) {
                 is MapRegions.State.Installed -> {
-                    card.addView(Ui.text(this, "Heruntergeladen · ${MapRegions.file(this, r).length() / 1_000_000} MB", 13f, Ui.PRIMARY))
-                    card.addView(Ui.button(this, "Löschen") {
-                        AlertDialog.Builder(this).setMessage("Karte ${r.name} löschen?")
-                            .setPositiveButton("Löschen") { _, _ -> MapRegions.delete(this, r); renderRegions() }
-                            .setNegativeButton("Abbrechen", null).show()
+                    card.addView(Ui.text(this, tr("Heruntergeladen · ${MapRegions.file(this, r).length() / 1_000_000} MB"), 13f, Ui.PRIMARY))
+                    card.addView(Ui.button(this, tr("Löschen")) {
+                        AlertDialog.Builder(this).setMessage(tr("Karte ${r.name} löschen?"))
+                            .setPositiveButton(tr("Löschen")) { _, _ -> MapRegions.delete(this, r); renderRegions() }
+                            .setNegativeButton(tr("Abbrechen"), null).show()
                     })
                 }
                 is MapRegions.State.Loading -> {
                     loading = true
-                    card.addView(Ui.text(this, "Wird geladen … ${st.percent} %", 13f, Ui.MUTED))
-                    card.addView(Ui.button(this, "Abbrechen") { MapRegions.cancel(this, r); renderRegions() })
+                    card.addView(Ui.text(this, tr("Wird geladen … ${st.percent} %"), 13f, Ui.MUTED))
+                    card.addView(Ui.button(this, tr("Abbrechen")) { MapRegions.cancel(this, r); renderRegions() })
                 }
                 is MapRegions.State.Failed -> {
-                    card.addView(Ui.text(this, "Download fehlgeschlagen (Code ${st.reason}). Bitte erneut versuchen.", 13f, Ui.DANGER))
-                    card.addView(Ui.button(this, "Erneut laden (${r.sizeMb} MB)") { askDownload(r) })
+                    card.addView(Ui.text(this, tr("Download fehlgeschlagen (Code ${st.reason}). Bitte erneut versuchen."), 13f, Ui.DANGER))
+                    card.addView(Ui.button(this, tr("Erneut laden (${r.sizeMb} MB)")) { askDownload(r) })
                 }
                 is MapRegions.State.None -> {
-                    card.addView(Ui.button(this, "Herunterladen (${r.sizeMb} MB)") { askDownload(r) })
+                    card.addView(Ui.button(this, tr("Herunterladen (${r.sizeMb} MB)")) { askDownload(r) })
                 }
             }
             list.addView(card)
@@ -825,58 +826,58 @@ class MapActivity : ComponentActivity() {
 
     private fun rescueCard(): View {
         val card = Ui.card(this)
-        card.addView(Ui.text(this, "Rettungspunkte im Wald", 17f, bold = true))
+        card.addView(Ui.text(this, tr("Rettungspunkte im Wald"), 17f, bold = true))
         rescueText = Ui.text(this, "", 13f, Ui.MUTED).also { card.addView(it) }
         fun refreshText() {
             rescueText?.text = when {
                 rescueBusy -> rescueText?.text
-                Rescue.installed(this) -> "Version ${Rescue.version(this)} · ${Rescue.count(this)} Punkte · ${Rescue.ATTRIBUTION}"
-                else -> "Nummerierte Treffpunkte an Waldwegen, die der Rettungsdienst kennt. Etwa 6 MB, Daten des KWF (Lizenz CC BY-ND 4.0)."
+                Rescue.installed(this) -> tr("Version ${Rescue.version(this)} · ${Rescue.count(this)} Punkte · ${Rescue.ATTRIBUTION}")
+                else -> tr("Nummerierte Treffpunkte an Waldwegen, die der Rettungsdienst kennt. Etwa 6 MB, Daten des KWF (Lizenz CC BY-ND 4.0).")
             }
         }
         refreshText()
         if (Rescue.installed(this)) {
             card.addView(row(
-                Ui.button(this, "Aktualisieren") { startRescueDownload() },
-                Ui.button(this, "Löschen") {
-                    AlertDialog.Builder(this).setMessage("Rettungspunkte löschen?")
-                        .setPositiveButton("Löschen") { _, _ -> Rescue.delete(this); showRegions() }
-                        .setNegativeButton("Abbrechen", null).show()
+                Ui.button(this, tr("Aktualisieren")) { startRescueDownload() },
+                Ui.button(this, tr("Löschen")) {
+                    AlertDialog.Builder(this).setMessage(tr("Rettungspunkte löschen?"))
+                        .setPositiveButton(tr("Löschen")) { _, _ -> Rescue.delete(this); showRegions() }
+                        .setNegativeButton(tr("Abbrechen"), null).show()
                 },
             ))
         } else {
-            card.addView(Ui.button(this, "Rettungspunkte laden", primary = true) { askRescueTerms() })
+            card.addView(Ui.button(this, tr("Rettungspunkte laden"), primary = true) { askRescueTerms() })
         }
         return card
     }
 
     private fun askRescueTerms() {
         AlertDialog.Builder(this)
-            .setTitle("Nutzungsbedingungen")
-            .setMessage("Die Rettungspunkte stellt das KWF (Kuratorium für Waldarbeit und Forsttechnik) kostenlos bereit. " +
-                "Sie werden unverändert angezeigt (Lizenz CC BY-ND 4.0). Für Richtigkeit und Vollständigkeit übernimmt das KWF keine Gewähr – " +
-                "im Zweifel gilt das Schild vor Ort.\n\nMit dem Laden akzeptierst du die Bedingungen auf rettungspunkte-forst.de.")
-            .setPositiveButton("Verstanden, laden") { _, _ -> startRescueDownload() }
-            .setNeutralButton("Bedingungen lesen") { _, _ ->
+            .setTitle(tr("Nutzungsbedingungen"))
+            .setMessage(tr("Die Rettungspunkte stellt das KWF (Kuratorium für Waldarbeit und Forsttechnik) kostenlos bereit. ") +
+                tr("Sie werden unverändert angezeigt (Lizenz CC BY-ND 4.0). Für Richtigkeit und Vollständigkeit übernimmt das KWF keine Gewähr – ") +
+                tr("im Zweifel gilt das Schild vor Ort.\n\nMit dem Laden akzeptierst du die Bedingungen auf rettungspunkte-forst.de."))
+            .setPositiveButton(tr("Verstanden, laden")) { _, _ -> startRescueDownload() }
+            .setNeutralButton(tr("Bedingungen lesen")) { _, _ ->
                 try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kwf2020.kwf-online.de/rettungspunkte-download/"))) } catch (e: Exception) { }
             }
-            .setNegativeButton("Abbrechen", null)
+            .setNegativeButton(tr("Abbrechen"), null)
             .show()
     }
 
     private fun startRescueDownload() {
         if (rescueBusy) return
         rescueBusy = true
-        rescueText?.text = "Starte Download …"
+        rescueText?.text = tr("Starte Download …")
         Thread {
             val err = try {
                 Rescue.download(applicationContext) { msg -> runOnUiThread { rescueText?.text = msg } }
                 null
-            } catch (e: Exception) { e.message ?: "unbekannter Fehler" }
+            } catch (e: Exception) { e.message ?: tr("unbekannter Fehler") }
             runOnUiThread {
                 rescueBusy = false
                 if (err != null) {
-                    AlertDialog.Builder(this).setMessage("Die Rettungspunkte konnten nicht geladen werden ($err). Prüfe die Internetverbindung und versuch es erneut.")
+                    AlertDialog.Builder(this).setMessage(tr("Die Rettungspunkte konnten nicht geladen werden ($err). Prüfe die Internetverbindung und versuch es erneut."))
                         .setPositiveButton("OK", null).show()
                 } else {
                     Toast.makeText(this, "${Rescue.count(this)} Rettungspunkte gespeichert", Toast.LENGTH_LONG).show()
@@ -888,11 +889,11 @@ class MapActivity : ComponentActivity() {
 
     private fun askDownload(r: Region) {
         AlertDialog.Builder(this)
-            .setTitle("Karte ${r.name}")
-            .setMessage("Die Datei ist etwa ${r.sizeMb} MB groß. Nur über WLAN laden?")
-            .setPositiveButton("Nur WLAN") { _, _ -> MapRegions.startDownload(this, r, true); renderRegions(); startRefresh() }
-            .setNeutralButton("Auch mobil") { _, _ -> MapRegions.startDownload(this, r, false); renderRegions(); startRefresh() }
-            .setNegativeButton("Abbrechen", null)
+            .setTitle(tr("Karte ${r.name}"))
+            .setMessage(tr("Die Datei ist etwa ${r.sizeMb} MB groß. Nur über WLAN laden?"))
+            .setPositiveButton(tr("Nur WLAN")) { _, _ -> MapRegions.startDownload(this, r, true); renderRegions(); startRefresh() }
+            .setNeutralButton(tr("Auch mobil")) { _, _ -> MapRegions.startDownload(this, r, false); renderRegions(); startRefresh() }
+            .setNegativeButton(tr("Abbrechen"), null)
             .show()
     }
 

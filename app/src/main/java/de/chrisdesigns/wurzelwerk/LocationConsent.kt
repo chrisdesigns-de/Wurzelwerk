@@ -18,17 +18,17 @@ object LocationConsent {
     fun ensure(a: Activity, onAccept: () -> Unit, onDecline: () -> Unit = {}) {
         if (granted(a)) { onAccept(); return }
         AlertDialog.Builder(a)
-            .setTitle("Standort verwenden?")
+            .setTitle(tr("Standort verwenden?"))
             .setMessage(
-                "Wurzelwerk nutzt deinen Standort für:\n\n" +
-                    "• SOS: Koordinaten und den nächsten Rettungspunkt anzeigen\n" +
-                    "• Karte und Navigation: deine Position auf der Offline-Karte\n" +
-                    "• Tour-Tracker: deinen Weg aufzeichnen, auch wenn die App im Hintergrund ist – nur solange eine Tour läuft und eine Benachrichtigung das anzeigt\n" +
-                    "• Wetter: nur wenn du „Meinen Standort verwenden“ tippst, geht der Ort an den Wetterdienst\n\n" +
-                    "Dein Standort wird nicht gespeichert oder weitergegeben – außer du teilst ihn selbst, z. B. per Nachricht an deinen Notfallkontakt."
+                tr("Wurzelwerk nutzt deinen Standort für:\n\n") +
+                    tr("• SOS: Koordinaten und den nächsten Rettungspunkt anzeigen\n") +
+                    tr("• Karte und Navigation: deine Position auf der Offline-Karte\n") +
+                    tr("• Tour-Tracker: deinen Weg aufzeichnen, auch wenn die App im Hintergrund ist – nur solange eine Tour läuft und eine Benachrichtigung das anzeigt\n") +
+                    tr("• Wetter: nur wenn du „Meinen Standort verwenden“ tippst, geht der Ort an den Wetterdienst\n\n") +
+                    tr("Dein Standort wird nicht gespeichert oder weitergegeben – außer du teilst ihn selbst, z. B. per Nachricht an deinen Notfallkontakt.")
             )
-            .setPositiveButton("Weiter") { _, _ -> onAccept() }
-            .setNegativeButton("Nicht jetzt") { _, _ -> onDecline() }
+            .setPositiveButton(tr("Weiter")) { _, _ -> onAccept() }
+            .setNegativeButton(tr("Nicht jetzt")) { _, _ -> onDecline() }
             .setOnCancelListener { onDecline() }
             .show()
     }

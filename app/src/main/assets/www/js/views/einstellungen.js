@@ -1,6 +1,7 @@
 import { store } from '../store.js';
 import { icon, esc, header, confirmDialog, toast, shareText, recommendText } from '../ui.js';
 import { APP } from '../config.js';
+import { LANG, LANGS, setLanguage } from '../i18n.js';
 import { checkForUpdate, hardReload } from '../update.js';
 import { isNative, native, saveFile } from '../native.js';
 import { notifySupport, enableNotifications, buildICS, dueNow } from '../reminders.js';
@@ -71,6 +72,13 @@ export default {
     const supportLinks = APP.support.filter(l => l.url);
     return `
       ${header('Einstellungen', { back: '#/start' })}
+
+      <h2 class="section-title">Sprache · Language</h2>
+      <section class="card">
+        <div class="chips" role="radiogroup" aria-label="Sprache · Language" data-no-tr>
+          ${LANGS.map(l => `<button type="button" class="chip ${l.id === LANG ? 'on' : ''}" role="radio" aria-checked="${l.id === LANG}" data-act="setLang" data-lang="${l.id}">${esc(l.label)}</button>`).join('')}
+        </div>
+      </section>
 
       <h2 class="section-title">Haushalt</h2>
       <section class="card">
@@ -197,6 +205,7 @@ export default {
     async hardReload() {
       if (await confirmDialog('Cache leeren?', 'Die App lädt alle Dateien neu vom Server. Deine Daten bleiben erhalten.', 'Neu laden')) hardReload();
     },
+    setLang({ lang }) { setLanguage(lang); },
     recommend() { shareText(APP.name, recommendText(APP)); },
     supportHidden(_, el) { store.update(s => { s.settings.supportHidden = el.checked; }); },
     onboarding() {

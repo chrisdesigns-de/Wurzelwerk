@@ -3,6 +3,7 @@
 import { icon, esc, header, toast } from '../ui.js';
 import { APP } from '../config.js';
 import { isNative, native } from '../native.js';
+import { tr } from '../i18n.js';
 
 const REPO = 'https://github.com/chrisdesigns-de/Wurzelwerk';
 const TYPES = [
@@ -101,7 +102,7 @@ export default {
     email() {
       const { d, t, body } = compose();
       if (d.text.length < 3) { toast('Bitte schreib kurz, worum es geht'); return; }
-      const subject = `Wurzelwerk: ${t.label}`;
+      const subject = `Wurzelwerk: ${tr(t.label)}`;
       openExternal(`mailto:${APP.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
     },
     github() {
