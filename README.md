@@ -234,7 +234,7 @@ Native Funktionen stehen dort nicht zur Verfügung; für alles Übrige ist das d
 
 ### Neue Version veröffentlichen
 
-1. In `app/build.gradle.kts` `versionName` und `versionCode` erhöhen (Schema: `1.2.3` → `10203`).
+1. In `app/build.gradle.kts` `versionName` und `versionCode` erhöhen (Schema: `1.2.3` → `10203`) und dieselbe Nummer in `app/src/main/assets/www/js/config.js` (`version`) eintragen. Weichen beide ab, bricht der Build ab.
 2. Versionshinweise in `fastlane/metadata/android/de-DE/changelogs/<versionCode>.txt` (und `en-US`) anlegen.
 3. Committen und pushen.
 4. Der Workflow baut die signierte APK, prüft mit einem zweiten, unabhängigen Build, dass sie **reproduzierbar** ist, legt den Tag `vX.Y.Z` an und veröffentlicht das Release.

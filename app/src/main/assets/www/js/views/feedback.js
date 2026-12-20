@@ -21,7 +21,7 @@ let draft = { typ: 'idee', text: '', info: true };
 function techInfo() {
   const android = (navigator.userAgent.match(/Android ([\d.]+)/) || [])[1];
   return [
-    isNative ? `Wurzelwerk ${native.appVersion()}` : `Wurzelwerk ${APP.version} (Browser)`,
+    `Wurzelwerk ${isNative ? native.appVersion() : APP.version + ' (Browser)'}`,
     android ? 'Android ' + android : null,
   ].filter(Boolean).join(' · ');
 }

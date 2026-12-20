@@ -1,0 +1,1 @@
+• Settings now show a single version number
