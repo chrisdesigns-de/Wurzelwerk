@@ -20,6 +20,7 @@ export const DATENSCHUTZ = [
       'Eine Datensicherung erstellst du nur selbst als Datei; wohin du sie speicherst oder sendest, entscheidest du.',
       'Beim Deinstallieren der App werden alle Daten gelöscht.',
       'Stürzt die App ab, legt sie einen Fehlerbericht nur auf deinem Gerät ab. Er enthält App- und Android-Version, Gerätemodell und die technische Fehlerstelle, keine Eingaben und keinen Standort. Beim nächsten Start fragt die App, ob du ihn per E-Mail sendest, kopierst oder verwirfst. Ohne deine Entscheidung wird nichts übertragen.',
+      'Über „Feedback und Wünsche“ öffnet die App dein E-Mail-Programm oder GitHub mit einem vorausgefüllten Text. Die App selbst überträgt dabei nichts; gesendet wird nur, was du selbst abschickst. Auf Wunsch enthält der Text die App- und Android-Version. Auf GitHub veröffentlichte Beiträge sind öffentlich sichtbar.',
     ],
   },
   {

@@ -1,0 +1,23 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+title: "[Fehler] "
+labels: ["Fehler"]
+body:
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Und was hättest du erwartet?
+    validations:
+      required: true
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Wie kann man es nachstellen?
+      placeholder: "1. Einstellungen öffnen\n2. …"
+  - type: input
+    id: version
+    attributes:
+      label: App- und Android-Version
+      description: Steht in der App unter Einstellungen → Version.
+      placeholder: "Wurzelwerk 0.7.3 · Android 14"

@@ -100,8 +100,12 @@ export default {
 
       <h2 class="section-title">Unterstützen</h2>
       <section class="card soft">
-        <p class="small">Am meisten hilft es, wenn du Wurzelwerk weitersagst.</p>
-        <button class="btn block" style="margin:12px 0" data-act="recommend">${icon('share', 18)} App weiterempfehlen</button>
+        <p class="small">Am meisten hilft es, wenn du Wurzelwerk weitersagst und mir schreibst, was dir fehlt.</p>
+        <button class="btn block" style="margin:12px 0 8px" data-act="recommend">${icon('share', 18)} App weiterempfehlen</button>
+        <div class="btn-row" style="margin-bottom:12px">
+          <a class="btn" href="#/feedback/idee">${icon('star', 18)} Feature wünschen</a>
+          <a class="btn" href="#/feedback/lob">${icon('heart', 18)} Feedback geben</a>
+        </div>
         <p class="small">${esc(APP.name)} ist kostenlos, ohne Werbung und ohne Tracking. Wenn dir die App hilft, kannst du die Entwicklung freiwillig unterstützen.</p>
         ${supportLinks.length ? `<div class="btn-row" style="margin-top:12px">${supportLinks.map(l => `<a class="btn primary" href="${esc(l.url)}" target="_blank" rel="noopener">${icon('heart', 18)} ${esc(l.label)}</a>`).join('')}</div>`
           : `<p class="small muted" style="margin-top:8px">Die Möglichkeit zur Unterstützung wird gerade eingerichtet.</p>`}

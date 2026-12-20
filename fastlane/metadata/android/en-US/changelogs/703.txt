@@ -1,0 +1,1 @@
+• New: Feedback and wishes in Settings – request features, report bugs or send praise via email or publicly on GitHub

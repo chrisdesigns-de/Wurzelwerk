@@ -1,0 +1,20 @@
+name: Feature wünschen
+description: Eine Idee oder ein Wunsch für Wurzelwerk
+title: "[Idee] "
+labels: ["Idee"]
+body:
+  - type: markdown
+    attributes:
+      value: Danke für deine Idee! Bevor du schreibst, schau kurz, ob es den Wunsch schon gibt. Dann reicht ein 👍 dort.
+  - type: textarea
+    id: wunsch
+    attributes:
+      label: Was wünschst du dir?
+      description: Beschreib gern die Situation, in der es dir helfen würde.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativen
+    attributes:
+      label: Wie löst du das bisher?
+      description: Optional, zum Beispiel mit einer anderen App oder auf Papier.

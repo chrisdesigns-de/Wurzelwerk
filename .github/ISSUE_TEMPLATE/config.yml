@@ -1,0 +1,9 @@
+# Freie Issues bleiben erlaubt, damit die vorausgefüllten Links aus der App funktionieren
+blank_issues_enabled: true
+contact_links:
+  - name: Lieber privat per E-Mail
+    url: mailto:wurzelwerk@chrisdesigns.de
+    about: Nur der Entwickler liest deine Nachricht.
+  - name: Website
+    url: https://wurzelwerk-app.de
+    about: Infos und Download
