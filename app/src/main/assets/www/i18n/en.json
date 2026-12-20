@@ -1903,10 +1903,6 @@
 "Delete map $1?"
 ],
 [
-"Karte (.+)",
-"Map $1"
-],
-[
 "Lade … (\\S+) %",
 "Downloading … $1 %"
 ],
@@ -2015,16 +2011,8 @@
 "$1 rescue points saved"
 ],
 [
-"(.+) · ca\\. (.+)",
-"$1 · approx. $2"
-],
-[
 "(\\d+) Wegpunkte · Gehzeit ohne Höhenmeter geschätzt",
 "$1 waypoints · walking time estimated without elevation"
-],
-[
-"(.+) · (\\S+) \\((\\d+)°\\)",
-"$1 · $2 ($3°)"
 ],
 [
 "Rechtweisend Nord \\(Missweisung (.+)°\\)",
@@ -2033,10 +2021,6 @@
 [
 "(\\S+) von (\\S+) Schritten erledigt",
 "$1 of $2 steps done"
-],
-[
-"\\((.+)\\) und",
-"($1) and"
 ],
 [
 "Für (.+) sind noch keine Frequenzen hinterlegt\\. Such die Frequenz für deinen Ort jetzt heraus – zum Beispiel auf",
@@ -2049,14 +2033,6 @@
 [
 "„(.+)“ wird nicht mehr angezeigt\\.",
 "\"$1\" will no longer be shown."
-],
-[
-"(.+) \\(Stk\\)",
-"$1 (pcs)"
-],
-[
-"(.+) \\((kg|l|g|ml)\\)",
-"$1 ($2)"
 ],
 [
 "(.+) – UKW",
@@ -2081,14 +2057,6 @@
 [
 "Notvorrat: (.+) läuft ab",
 "Emergency supplies: $1 expires"
-],
-[
-"(.+) läuft bald ab",
-"$1 expires soon"
-],
-[
-"(.+) läuft ab",
-"$1 expires"
 ],
 [
 "Haltbar bis (.+) – verbrauchen und nachkaufen",
@@ -2211,14 +2179,6 @@
 "$1 questions"
 ],
 [
-"(\\S+) Liter",
-"$1 litres"
-],
-[
-"(\\S+) kg",
-"$1 kg"
-],
-[
 "(\\d+) Personen? für (\\d+) Tage\\. Das BBK empfiehlt einen Vorrat für mindestens 10 Tage\\.",
 "$1 person(s) for $2 days. The BBK recommends supplies for at least 10 days."
 ],
@@ -2263,20 +2223,8 @@
 "Step $1 of $2"
 ],
 [
-"Stand (.+)",
-"As of $1"
-],
-[
 "Stand: (.+)",
 "As of: $1"
-],
-[
-"bis (\\S+)",
-"until $1"
-],
-[
-"ca\\. (.+)",
-"approx. $1"
 ],
 [
 "Haltbar bis (.+)",
@@ -2363,10 +2311,6 @@
 "December $1"
 ],
 [
-"(.*\\d) Uhr",
-"$1"
-],
-[
 "(\\d+) Tagen?",
 "$1 days"
 ],
@@ -2377,6 +2321,62 @@
 [
 "Wurzelwerk (.+) \\(Browser\\)",
 "Wurzelwerk $1 (browser)"
+],
+[
+"Karte (.+)",
+"Map $1"
+],
+[
+"(.+) · ca\\. (.+)",
+"$1 · approx. $2"
+],
+[
+"(.+) · (\\S+) \\((\\d+)°\\)",
+"$1 · $2 ($3°)"
+],
+[
+"\\((.+)\\) und",
+"($1) and"
+],
+[
+"(.+) \\(Stk\\)",
+"$1 (pcs)"
+],
+[
+"(.+) \\((kg|l|g|ml)\\)",
+"$1 ($2)"
+],
+[
+"(.+) läuft bald ab",
+"$1 expires soon"
+],
+[
+"(.+) läuft ab",
+"$1 expires"
+],
+[
+"(\\S+) Liter",
+"$1 litres"
+],
+[
+"(\\S+) kg",
+"$1 kg"
+],
+[
+"Stand (.+)",
+"As of $1"
+],
+[
+"bis (\\S+)",
+"until $1"
+],
+[
+"ca\\. (.+)",
+"approx. $1"
+],
+[
+"(.*\\d) Uhr",
+"$1"
 ]
 ]
 }
