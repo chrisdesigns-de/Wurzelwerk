@@ -21,9 +21,11 @@ let draft = { typ: 'idee', text: '', info: true };
 
 function techInfo() {
   const android = (navigator.userAgent.match(/Android ([\d.]+)/) || [])[1];
+  const ios = (navigator.userAgent.match(/OS ([\d_]+) like Mac/) || [])[1];
   return [
     `Wurzelwerk ${isNative ? native.appVersion() : APP.version + ' (Browser)'}`,
     android ? 'Android ' + android : null,
+    ios ? 'iOS ' + ios.replace(/_/g, '.') : null,
   ].filter(Boolean).join(' · ');
 }
 

@@ -2,9 +2,12 @@
 import { store } from '../store.js';
 import { icon, esc, banner, toast } from '../ui.js';
 import { isNative } from '../native.js';
+import { needsInstall, installSteps } from '../web.js';
+import { scannerSupported } from '../scanner.js';
 import { LANG, LANGS, setLanguage } from '../i18n.js';
 
 let step = 0;
+let skipInstall = false; // „Trotzdem im Browser ansehen“
 
 function features(list) {
   return `<ul class="welcome-list">${list.map(([ic, title, text]) => `
@@ -22,6 +25,12 @@ function stepper(key, label, val, min, max) {
   </div>`;
 }
 
+function langChips() {
+  return `<div class="chips" style="justify-content:center;margin-bottom:16px" role="radiogroup" aria-label="Sprache · Language" data-no-tr>
+    ${LANGS.map(l => `<button type="button" class="chip ${l.id === LANG ? 'on' : ''}" role="radio" aria-checked="${l.id === LANG}" data-act="wLang" data-lang="${l.id}">${esc(l.label)}</button>`).join('')}
+  </div>`;
+}
+
 function steps(s) {
   const h = s.household;
   const persons = h.adults + h.kids;
@@ -29,9 +38,7 @@ function steps(s) {
     {
       img: 'start',
       title: 'Willkommen bei Wurzelwerk',
-      body: `<div class="chips" style="justify-content:center;margin-bottom:16px" role="radiogroup" aria-label="Sprache · Language" data-no-tr>
-          ${LANGS.map(l => `<button type="button" class="chip ${l.id === LANG ? 'on' : ''}" role="radio" aria-checked="${l.id === LANG}" data-act="wLang" data-lang="${l.id}">${esc(l.label)}</button>`).join('')}
-        </div>
+      body: `${langChips()}
         <p>Schön, dass du da bist! Wurzelwerk hilft dir, dich und deine Familie entspannt auf Notfälle vorzubereiten – vom Stromausfall bis zum Wochenendausflug.</p>
         <p class="small muted">Ein kurzer Rundgang, dann richten wir gemeinsam deinen Haushalt ein.</p>`,
     },
@@ -40,7 +47,7 @@ function steps(s) {
       title: 'Vorrat & Notfallküche',
       body: features([
         ['box', 'Notvorrat', 'Berechnet, was ihr für eure Personenzahl braucht, und erinnert an ablaufende Lebensmittel.'],
-        ['cart', 'Einkaufsliste', 'Was fehlt, landet mit einem Tipp auf der Liste – auch per Barcode-Scanner.'],
+        ['cart', 'Einkaufsliste', 'Was fehlt, landet mit einem Tipp auf der Liste' + (scannerSupported() ? ' – auch per Barcode-Scanner.' : '.')],
         ['flame', 'Notfallküche', 'Rezepte, die nur mit Vorräten und ohne Strom gelingen.'],
       ]),
     },
@@ -68,7 +75,7 @@ function steps(s) {
         ['book', 'Ratgeber', 'Kompakte Tipps zu Stromausfall, Hochwasser, Hitze und mehr – mit Quellen.'],
         ['sos', 'SOS', 'Notrufnummern, Standort mit UTM-Koordinaten teilen, Taschenlampe und Signale.'],
         ['moon', 'Blackout-Modus', 'Schwarzer Bildschirm, wenig Akku, nur das Wichtigste.'],
-        ['bell', 'Amtliche Warnungen', 'Meldungen aus NINA für deine Kreise – in der Android-App auch als Benachrichtigung.'],
+        ['bell', 'Amtliche Warnungen', isNative ? 'Meldungen aus NINA für deine Kreise – auch als Benachrichtigung.' : 'Meldungen aus NINA für deine Kreise, solange die App geöffnet ist. Installiere für Warnungen im Hintergrund zusätzlich die Warn-App NINA.'],
         ['cloudsun', 'Wetter', 'Vorhersage und Unwetterwarnungen vom Deutschen Wetterdienst.'],
       ]),
     },
@@ -111,7 +118,22 @@ function steps(s) {
   return list;
 }
 
+function installPage() {
+  return `
+    <div class="welcome">
+      <div class="welcome-top"><span class="small muted">Wurzelwerk</span></div>
+      ${banner('start')}
+      <h1 class="welcome-title">Wurzelwerk auf dem iPhone installieren</h1>
+      <div class="welcome-body">${langChips()}
+        <p>Kostenlos und ohne App Store – in vier Schritten:</p>
+        ${installSteps()}
+      </div>
+      <div class="btn-row welcome-nav"><button class="btn grow" data-act="wBrowser">Trotzdem im Browser ansehen</button></div>
+    </div>`;
+}
+
 export function welcome(s) {
+  if (needsInstall && !skipInstall) return installPage();
   const list = steps(s);
   if (step >= list.length) step = list.length - 1;
   const st = list[step];
@@ -146,6 +168,7 @@ function go(d) {
 }
 
 export const welcomeActions = {
+  wBrowser() { skipInstall = true; go(0); },
   wNext() { go(1); },
   wLang({ lang }) { setLanguage(lang); },
   wPrev() { go(-1); },

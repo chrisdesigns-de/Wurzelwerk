@@ -4,6 +4,8 @@ import { APP } from '../config.js';
 import { LANG, LANGS, setLanguage } from '../i18n.js';
 import { checkForUpdate, hardReload } from '../update.js';
 import { isNative, native, saveFile } from '../native.js';
+import { isIOS, needsInstall, installSteps } from '../web.js';
+import { openPasteDialog } from '../share.js';
 import { encryptBackup, decryptBackup, readEncrypted, MIN_PASSWORD } from '../krypto.js';
 import { notifySupport, enableNotifications, buildICS, dueNow } from '../reminders.js';
 
@@ -54,7 +56,7 @@ async function whileBusy(form, fn) {
 
 function saveBackup(content, encrypted) {
   saveFile(`wurzelwerk-sicherung-${new Date().toISOString().slice(0, 10)}${encrypted ? '-verschluesselt' : ''}.json`, 'application/json', content);
-  toast(isNative ? 'Wähle aus, wo die Sicherung gespeichert werden soll' : 'Sicherung wird heruntergeladen');
+  toast(isNative || isIOS ? 'Wähle aus, wo die Sicherung gespeichert werden soll' : 'Sicherung wird heruntergeladen');
 }
 
 function exportDialog() {
@@ -119,7 +121,10 @@ function toggle(key, title, meta, on, disabled = false) {
 function notifySection() {
   const st = store.state.settings;
   const sup = notifySupport();
-  if (sup === 'none') return `<section class="card"><p class="small">Dieser Browser unterstützt keine Benachrichtigungen. Auf dem iPhone funktionieren sie nur, wenn Wurzelwerk über „Zum Home-Bildschirm“ installiert ist. Nutze sonst die Kalender-Datei.</p>
+  if (isIOS) return `<section class="card"><h2>Erinnerungen</h2>
+    <p class="small" style="margin-top:6px">Auf dem iPhone erinnert dich dein Kalender: Übernimm die Termine für ablaufende Vorräte, Prüfungen und Reisen als Datei. Ändert sich etwas, exportiere sie neu.</p>
+    <button class="btn block" style="margin-top:12px" data-act="ics">${icon('calendar', 18)} Termine in den Kalender übernehmen</button></section>`;
+  if (sup === 'none') return `<section class="card"><p class="small">Dieser Browser unterstützt keine Benachrichtigungen. Nutze stattdessen die Kalender-Datei.</p>
     <button class="btn block" style="margin-top:12px" data-act="ics">${icon('calendar', 18)} Termine in den Kalender übernehmen</button></section>`;
   const blocked = sup === 'denied' || (isNative && sup !== 'granted' && st.notify);
   const on = st.notify && sup === 'granted';
@@ -175,6 +180,11 @@ export default {
         </div>
       </section>
 
+      ${needsInstall ? `<h2 class="section-title">Auf dem iPhone installieren</h2>
+      <section class="card">${installSteps()}
+        <p class="small muted">Was du hier in Safari eingetragen hast, wird dabei nicht übernommen. Sichere es vorher als Datei und stelle es in der installierten App wieder her.</p>
+      </section>` : ''}
+
       <h2 class="section-title">Haushalt</h2>
       <section class="card">
         ${stepper('adults', 'Erwachsene', h.adults, 1, 12)}
@@ -199,6 +209,8 @@ export default {
           <label class="btn" style="cursor:pointer">${icon('upload', 18)} Wiederherstellen
             <input type="file" accept="application/json,.json" data-change="import" style="position:absolute;opacity:0;width:1px;height:1px"></label>
         </div>
+        ${isIOS ? '<p class="small" style="margin-top:12px"><strong>Wichtig:</strong> Entfernst du Wurzelwerk vom Home-Bildschirm, löscht das iPhone alle Eingaben. Sichere sie vorher.</p>' : ''}
+        <button class="btn ghost block" style="margin-top:12px" data-act="paste">${icon('download', 18)} Geteilte Liste übernehmen</button>
       </section>
 
       <h2 class="section-title">Unterstützen</h2>
@@ -282,7 +294,7 @@ export default {
     productLookup(_, el) { store.update(s => { s.settings.productLookup = el.checked; }); },
     ics() {
       saveFile('wurzelwerk-termine.ics', 'text/calendar', buildICS(store.state));
-      toast('Kalender-Datei wird heruntergeladen – öffne sie, um die Termine zu übernehmen');
+      toast(isIOS ? 'Wähle „In Dateien sichern“ und öffne die Datei dort' : 'Kalender-Datei wird heruntergeladen – öffne sie, um die Termine zu übernehmen');
     },
     async checkUpdate(_, el) {
       el.disabled = true;
@@ -299,6 +311,7 @@ export default {
     async hardReload() {
       if (await confirmDialog('Cache leeren?', 'Die App lädt alle Dateien neu vom Server. Deine Daten bleiben erhalten.', 'Neu laden')) hardReload();
     },
+    paste() { openPasteDialog(); },
     setLang({ lang }) { setLanguage(lang); },
     recommend() { shareText(APP.name, recommendText(APP)); },
     supportHidden(_, el) { store.update(s => { s.settings.supportHidden = el.checked; }); },

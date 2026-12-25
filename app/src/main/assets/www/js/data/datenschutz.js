@@ -1,5 +1,5 @@
 // Datenschutzerklärung – in der App offline lesbar, gleicher Inhalt wie docs/DATENSCHUTZ.md
-export const DATENSCHUTZ_STAND = '15.12.2026';
+export const DATENSCHUTZ_STAND = '25.12.2026';
 
 export const DATENSCHUTZ = [
   {
@@ -50,6 +50,16 @@ export const DATENSCHUTZ = [
     ],
   },
   {
+    h: 'Web-App',
+    p: [
+      'Die Web-App für iPhone und Browser liegt auf app.wurzelwerk-app.de. Nach dem ersten Öffnen ist sie auf deinem Gerät gespeichert und startet auch ohne Internet. Deine Eingaben bleiben im Speicher des Browsers bzw. der installierten Web-App und werden nicht an diesen Server übertragen.',
+      'Beim Laden der Web-App und bei der Suche nach Updates erhält der Webspace-Anbieter technisch bedingt deine IP-Adresse, den Zeitpunkt und die abgerufene Datei und kann diese Zugriffsdaten protokollieren.',
+      'Warnungen und Pegel fragt die Web-App direkt bei den Behörden ab. Lassen deren Server das im Browser nicht zu, holt ein kleines Programm auf app.wurzelwerk-app.de die Antwort. Es erhält die Kennnummer des Kreises bzw. die Pegel-Anfrage, gibt deine IP-Adresse nicht weiter und speichert nichts.',
+      'Teilst du eine Liste per Link oder QR-Code, stehen die Daten im Link hinter dem Zeichen „#“. Dieser Teil wird beim Öffnen nicht an den Server übertragen.',
+      'Entfernst du die Web-App vom Home-Bildschirm oder löschst die Websitedaten im Browser, sind alle Eingaben gelöscht.',
+    ],
+  },
+  {
     h: 'Google Play',
     p: [
       'Wenn du Wurzelwerk über Google Play installierst, verarbeitet Google Daten im Rahmen des Play Stores nach eigenen Datenschutzbestimmungen. Google stellt Entwicklern zusammengefasste Statistiken (z. B. Installationszahlen, Abstürze) bereit, aus denen keine einzelnen Personen erkennbar sind.',
@@ -58,13 +68,13 @@ export const DATENSCHUTZ = [
   {
     h: 'Rechtsgrundlagen und Speicherdauer',
     p: [
-      'Die Übertragungen dienen ausschließlich der Bereitstellung der von dir genutzten Funktionen (Art. 6 Abs. 1 lit. b DSGVO). Der Entwickler speichert keine Daten über dich.',
+      'Die Übertragungen dienen ausschließlich der Bereitstellung der von dir genutzten Funktionen (Art. 6 Abs. 1 lit. b DSGVO). Der Entwickler wertet keine Daten über dich aus und legt keine Profile an.',
     ],
   },
   {
     h: 'Deine Rechte',
     p: [
-      'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Da der Entwickler keine Daten über dich speichert, liegen ihm in der Regel keine Daten vor. Fragen beantwortet wurzelwerk@chrisdesigns.de.',
+      'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Deine Eingaben liegen nur auf deinem Gerät, deshalb liegen dem Entwickler in der Regel keine Daten vor. Fragen beantwortet wurzelwerk@chrisdesigns.de.',
       'Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim Hessischen Beauftragten für Datenschutz und Informationsfreiheit.',
     ],
   },

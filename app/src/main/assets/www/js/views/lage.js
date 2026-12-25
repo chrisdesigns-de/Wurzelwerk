@@ -2,6 +2,7 @@
 import { store } from '../store.js';
 import { icon, esc, header, hubTile } from '../ui.js';
 import { currentWarnings } from '../nina.js';
+import { ninaNote } from '../web.js';
 import { warnRow, refreshWarnings } from './warnungen.js';
 import { pegelRow, refreshPegel } from './pegel.js';
 import { cached as wxCached, activeAlerts, CONDITION } from '../weather.js';
@@ -18,6 +19,7 @@ export default {
     const al = o ? activeAlerts(wx) : [];
     return `
       ${header('Lage', { back: '#/start', sub: 'Was gerade draußen passiert' })}
+      ${ninaNote()}
 
       <div class="card-head" style="margin:6px 4px 8px"><h2 class="section-title" style="margin:0">Amtliche Warnungen</h2><a class="btn small" href="#/warnungen">${regions.length ? 'Alle' : 'Einrichten'}</a></div>
       ${!regions.length ? `<p class="small muted" style="padding:0 4px">Wähle deinen Kreis, dann erscheinen hier die Warnungen aus NINA.</p>`

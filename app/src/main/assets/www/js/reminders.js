@@ -3,6 +3,7 @@ import { today } from './store.js';
 import { addDays, fmtDate, daysUntil } from './ui.js';
 import { pruefStatus } from './calc.js';
 import { native, waitForNative } from './native.js';
+import { isIOS } from './web.js';
 import { tr } from './i18n.js';
 
 // ---------- kleiner IndexedDB-Speicher, den auch der Service Worker lesen kann ----------
@@ -65,6 +66,7 @@ export function dueNow(s) {
 // ---------- Benachrichtigungen ----------
 export function notifySupport() {
   if (native) return native.notificationStatus();
+  if (isIOS) return 'none'; // iPhone: ohne Push-Server keine verlässlichen Erinnerungen
   if (!('Notification' in window) || !('serviceWorker' in navigator)) return 'none';
   return Notification.permission; // 'default' | 'granted' | 'denied'
 }

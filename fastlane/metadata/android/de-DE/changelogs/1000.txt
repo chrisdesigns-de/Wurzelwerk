@@ -1,0 +1,3 @@
+• Geteilte Listen (Link und QR-Code) öffnen sich jetzt in der neuen Web-App – auch auf dem iPhone
+• Neu: Geteilte Listen per Link übernehmen (Einstellungen → Datensicherung)
+• Datenschutzerklärung um die Web-App ergänzt

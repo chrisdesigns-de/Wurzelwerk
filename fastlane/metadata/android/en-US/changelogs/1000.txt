@@ -1,0 +1,3 @@
+• Shared lists (link and QR code) now open in the new web app – also on iPhone
+• New: import shared lists by link (Settings → Backup)
+• Privacy policy now covers the web app

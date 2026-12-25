@@ -2,6 +2,7 @@
 import { store } from '../store.js';
 import { icon, esc, header, openDialog, toast, empty } from '../ui.js';
 import { isNative } from '../native.js';
+import { ninaNote } from '../web.js';
 import { pegelRow, refreshPegel } from './pegel.js';
 import { LOCALE, LANG } from '../i18n.js';
 import {
@@ -51,15 +52,13 @@ function pegelCard(s) {
   return `<section class="card">
     <div class="card-head"><h2>Hochwasser-Pegel</h2><a class="btn small" href="#/pegel">${list.length ? 'Verwalten' : icon('plus', 16) + ' Hinzufügen'}</a></div>
     ${list.length ? `<div class="list" style="margin-top:10px">${list.map(pegelRow).join('')}</div>`
-      : `<p class="small muted" style="margin-top:6px">Wasserstände von Flüssen in deiner Nähe, mit Meldung bei Hochwasser.</p>`}
+      : `<p class="small muted" style="margin-top:6px">${isNative ? 'Wasserstände von Flüssen in deiner Nähe, mit Meldung bei Hochwasser.' : 'Wasserstände von Flüssen in deiner Nähe.'}</p>`}
   </section>`;
 }
 
 function notifyCard(s) {
   const lvl = s.settings.warnLevel || 'Moderate';
-  if (!isNative) {
-    return `<p class="small muted">${icon('info', 16)} Benachrichtigungen im Hintergrund gibt es in der Android-App. Im Browser siehst du die Warnungen, wenn du Wurzelwerk öffnest.</p>`;
-  }
+  if (!isNative) return '';
   const opt = (v, l) => `<button class="chip ${lvl === v ? 'on' : ''}" data-act="warnLevel" data-v="${v}">${l}</button>`;
   return `<section class="card">
     <h2>Benachrichtigen bei</h2>
@@ -76,6 +75,7 @@ function list(s) {
   return `
     ${header('Warnungen', { back: '#/lage', sub: 'NINA · Bund', actions: regions.length ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren" ${loading ? 'disabled' : ''}>${icon('refresh')}</button>` : '' })}
     ${LANG === 'en' ? GERMAN_NOTE : ''}
+    ${ninaNote()}
     ${regionsCard(s)}
     ${pegelCard(s)}
     <a class="card row" style="border:0;text-decoration:none" href="#/radio/warnungen"><span class="lead">${icon('speaker', 18)}</span><span class="grow"><span class="title">Notfallradio</span><span class="meta">Durchsagen bei Stromausfall – Sender und Frequenzen</span></span>${icon('chevron', 18)}</a>

@@ -61,9 +61,42 @@ export async function fetchText(url, ms = 12000) {
   }
 }
 
+// Im Browser zuerst direkt bei der Behörde anfragen. Erlaubt deren Server das nicht (CORS), holt
+// api/abruf.php auf dem eigenen Webspace die Antwort. Die Adresse steht im POST-Text statt in der
+// URL, damit gewählte Kreise und Pegel nicht im Server-Protokoll landen.
+const RELAY = './api/abruf.php';
+const RELAY_DAYS = 7;
+
+async function viaRelay(url) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const res = await fetch(RELAY, { method: 'POST', body: new URLSearchParams({ url }), signal: ctrl.signal, cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.text();
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+export async function getText(url) {
+  if (isNative) return nativeGet(url);
+  const key = 'ww-relay:' + new URL(url).host;
+  let since = 0;
+  try { since = +localStorage.getItem(key) || 0; } catch { /* egal */ }
+  if (Date.now() - since < RELAY_DAYS * 864e5) return viaRelay(url);
+  try {
+    return await fetchText(url);
+  } catch (e) {
+    if (!(e instanceof TypeError)) throw e; // TypeError = vom Browser blockiert oder kein Netz
+    const text = await viaRelay(url);
+    try { localStorage.setItem(key, Date.now()); } catch { /* voll */ }
+    return text;
+  }
+}
+
 async function getJSON(path) {
-  if (isNative) return JSON.parse(await nativeGet(API + path));
-  return JSON.parse(await fetchText(API + path));
+  return JSON.parse(await getText(API + path));
 }
 
 // ---------- Zwischenspeicher ----------

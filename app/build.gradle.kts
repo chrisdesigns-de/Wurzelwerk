@@ -15,8 +15,8 @@ android {
         targetSdk = 36
         // Für eine neue Version beide Werte erhöhen (Schema: 1.2.3 → 10203).
         // Die CI veröffentlicht automatisch ein Release, sobald es für versionName noch keinen Tag gibt.
-        versionCode = 900
-        versionName = "0.9.0"
+        versionCode = 1000
+        versionName = "0.10.0"
         // Die Weboberfläche trägt dieselbe Versionsnummer (js/config.js); der Build bricht ab, wenn sie abweicht.
         val webVersion = Regex("version:\\s*'([^']+)'")
             .find(file("src/main/assets/www/js/config.js").readText())?.groupValues?.get(1)

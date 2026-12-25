@@ -50,7 +50,7 @@ export default {
       ${loading ? '<p class="small muted">Wasserstände werden geladen …</p>' : ''}
       ${error ? `<section class="card warn"><p class="small">${esc(error)}</p></section>` : ''}
       ${list.length ? list.map(card).join('') + `<button class="btn block" data-act="add">${icon('plus', 18)} Weiteren Pegel hinzufügen</button>`
-        : empty('wave', 'Noch kein Pegel', 'Merke dir Pegel an Flüssen in deiner Nähe. Die App zeigt den Wasserstand und meldet Hochwasser.', `<button class="btn primary" data-act="add">${icon('plus', 18)} Pegel hinzufügen</button>`)}
+        : empty('wave', 'Noch kein Pegel', isNative ? 'Merke dir Pegel an Flüssen in deiner Nähe. Die App zeigt den Wasserstand und meldet Hochwasser.' : 'Merke dir Pegel an Flüssen in deiner Nähe. Die App zeigt dir den Wasserstand.', `<button class="btn primary" data-act="add">${icon('plus', 18)} Pegel hinzufügen</button>`)}
       ${isNative && list.length ? `<p class="small muted" style="margin-top:10px">${notifyOn ? 'Die App prüft die Pegel etwa alle 30 Minuten und meldet sich, wenn ein Pegel deine Warnmarke oder das mittlere Hochwasser (MHW) erreicht.' : 'Benachrichtigungen für Pegel sind ausgeschaltet.'} <a href="#/einstellungen">Einstellungen</a></p>` : ''}
       <section class="card soft">
         <p class="small"><strong>Nur Bundeswasserstraßen:</strong> PEGELONLINE enthält Pegel an Flüssen wie Rhein, Main, Lahn, Elbe oder Donau. Für kleinere Flüsse und Bäche gibt es die Hochwasserportale der Länder: <a href="https://www.hochwasserzentralen.de" target="_blank" rel="noopener">hochwasserzentralen.de</a>.</p>

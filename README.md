@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fchrisdesigns-de%2FWurzelwerk"><img alt="Kostenlos installieren" src="https://img.shields.io/badge/Kostenlos_installieren-Obtainium-8CBF7F?style=for-the-badge"></a>
+  <a href="https://app.wurzelwerk-app.de"><img alt="Web-App für iPhone öffnen" src="https://img.shields.io/badge/iPhone-Web--App-8CBF7F?style=for-the-badge"></a>
   <a href="https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest"><img alt="APK herunterladen" src="https://img.shields.io/github/v/release/chrisdesigns-de/Wurzelwerk?label=APK&style=for-the-badge&color=3a3f3b"></a>
 </p>
 
@@ -20,6 +21,7 @@
   <img alt="Kein Tracking" src="https://img.shields.io/badge/Tracking-keins-8CBF7F">
   <img alt="Offline nutzbar" src="https://img.shields.io/badge/offline-nutzbar-8CBF7F">
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8.0%2B-3a3f3b">
+  <img alt="iPhone als Web-App" src="https://img.shields.io/badge/iPhone-Web--App-3a3f3b">
 </p>
 
 <p align="center">
@@ -81,6 +83,28 @@ Wer vorsorgen will, braucht sonst eine Warn-App, eine Wetter-App, eine Pegel-App
 
 **Außerdem:** Widget für den Startbildschirm mit Vorsorge-Status und SOS-Knopf · Benachrichtigungen einzeln wählbar · Datensicherung als Datei, auf Wunsch mit Passwort verschlüsselt · gut lesbar auch mit großer Schrift.
 
+## Android und iPhone im Vergleich
+
+Für **Android** gibt es Wurzelwerk als vollständige App. Auf dem **iPhone** läuft Wurzelwerk als Web-App unter **[app.wurzelwerk-app.de](https://app.wurzelwerk-app.de)**: ohne App Store, nach der Installation auch offline, und alle Eingaben bleiben auf dem Gerät. Einige Funktionen fehlen dort noch oder sind technisch nicht möglich:
+
+| Funktion | Android-App | iPhone (Web-App) |
+|---|---|---|
+| Notvorrat, Rucksack, Notfallplan, Reisen | ✅ | ✅ |
+| Ratgeber, Notfallküche, Kinderbereich | ✅ | ✅ |
+| SOS: Notruf, Standort (auch UTM/MGRS), Ton- und Lichtsignal | ✅ | ✅ |
+| Blackout-Modus und Notfallradio | ✅ | ✅ |
+| Offline nutzbar, Sicherung mit Passwort, Deutsch und Englisch | ✅ | ✅ |
+| Amtliche Warnungen, Wetter und Hochwasser-Pegel ansehen | ✅ | ✅ solange die App geöffnet ist |
+| Erinnerungen (Haltbarkeit, Prüfungen, Reisen) | ✅ als Benachrichtigung | ⚠️ über den Kalender |
+| Taschenlampe | ✅ | ⚠️ je nach Gerät, sonst Bildschirmlicht |
+| Warnungen als Benachrichtigung im Hintergrund | ✅ | ❌ bitte zusätzlich NINA installieren |
+| Barcode-Scanner | ✅ | ❌ noch nicht, Eingabe von Hand |
+| Kompass und Rettungspunkte | ✅ | ❌ noch nicht |
+| Offline-Karte und Routen | ✅ | ❌ noch nicht |
+| Tour-Tracker und Widget | ✅ | ❌ in Web-Apps nicht möglich |
+
+> **Wichtig für iPhone-Nutzer:** Die Web-App kann nicht im Hintergrund warnen. Installiere zusätzlich die kostenlose Warn-App [NINA](https://apps.apple.com/de/app/id949360949).
+
 ## Screenshots
 
 <table>
@@ -115,9 +139,13 @@ Wer vorsorgen will, braucht sonst eine Warn-App, eine Wetter-App, eine Pegel-App
 
 ## Installation
 
-Wurzelwerk gibt es kostenlos für Android ab Version 8. Google Play folgt bald – bis dahin geht es so:
+Wurzelwerk gibt es kostenlos für Android ab Version 8 und als Web-App für das iPhone.
 
-### Mit Obtainium (empfohlen, mit automatischen Updates)
+### Android
+
+Google Play folgt bald – bis dahin geht es so:
+
+#### Mit Obtainium (empfohlen, mit automatischen Updates)
 
 [Obtainium](https://github.com/ImranR98/Obtainium) ist eine freie App, die Apps direkt von der Seite des Entwicklers installiert und bei neuen Versionen Bescheid gibt.
 
@@ -127,11 +155,20 @@ Wurzelwerk gibt es kostenlos für Android ab Version 8. Google Play folgt bald �
 3. **Installieren** – einmal erlauben, dass Obtainium Apps installieren darf. Fragt Obtainium nach einer Datei, die `.apk` wählen.
 4. **Aktualisieren** – Obtainium meldet neue Versionen per Benachrichtigung. Ein Tipp auf **Aktualisieren** genügt; deine Daten bleiben erhalten.
 
-### Ohne Obtainium
+#### Ohne Obtainium
 
 1. Die neueste APK unter [Releases](https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest) auf dem Handy herunterladen (`wurzelwerk-<version>.apk`).
 2. Datei öffnen. Beim ersten Mal fragt Android, ob der Browser Apps installieren darf – einmal erlauben.
 3. Updates installierst du genauso; deine Daten bleiben erhalten.
+
+### iPhone und iPad
+
+1. **[app.wurzelwerk-app.de](https://app.wurzelwerk-app.de)** in **Safari** öffnen (nicht im Browser von Instagram oder WhatsApp).
+2. Auf **Teilen** tippen, das Quadrat mit dem Pfeil. Siehst du es nicht, tippe zuerst auf die drei Punkte.
+3. **Zum Home-Bildschirm** wählen und hinzufügen.
+4. Wurzelwerk über das neue Symbol einmal mit Internet starten. Danach funktioniert es auch ohne Netz.
+
+Updates lädt die Web-App beim Öffnen selbst. Entfernst du das Symbol, löscht das iPhone deine Eingaben – sichere sie vorher unter *Einstellungen → Datensicherung*.
 
 ## Häufige Fragen
 
@@ -141,7 +178,7 @@ Wurzelwerk gibt es kostenlos für Android ab Version 8. Google Play folgt bald �
 
 **Brauche ich Internet?** Nur zum Einrichten und für aktuelle Daten wie Wetter, Warnungen und Pegel. Alles andere funktioniert danach ohne Netz.
 
-**Gibt es Wurzelwerk für das iPhone?** Derzeit nicht.
+**Gibt es Wurzelwerk für das iPhone?** Ja, als Web-App mit weniger Funktionen, siehe [Vergleich](#android-und-iphone-im-vergleich). Im App Store ist Wurzelwerk nicht.
 
 ## Datenschutz
 
@@ -213,6 +250,7 @@ app/src/main/
     ├── warn/            NINA-Warnungen im Hintergrund
     ├── rescue/          Rettungspunkte
     └── widget/          Home-Screen-Widget
+web/                     Zusatzdateien und Build-Skript für die Web-App
 ```
 
 Die Oberfläche ist eine Single-Page-App aus ES-Modulen. Native Funktionen (Benachrichtigungen, Karte, Tour-Tracker, Warnungen, Widget) ruft sie über `window.WurzelwerkNative` auf; fehlt die Schnittstelle, blendet sie diese Funktionen aus.
@@ -226,6 +264,10 @@ python3 -m http.server 8000
 ```
 
 Native Funktionen stehen dort nicht zur Verfügung; für alles Übrige ist das der schnellste Weg zum Ausprobieren.
+
+### Web-App veröffentlichen
+
+`./web/bauen.sh` erstellt aus derselben Oberfläche ein ZIP für den Webspace (Apache, PHP ab 8.0 mit curl, HTTPS). Der Inhalt gehört ins Hauptverzeichnis der Subdomain, einschließlich der versteckten Datei `.htaccess`. `web/api/abruf.php` leitet Abrufe an warnung.bund.de und pegelonline.wsv.de weiter, falls deren Server direkte Browser-Anfragen nicht erlauben; andere Adressen lehnt es ab. Bei jeder Version den Cache-Namen in `sw.js` erhöhen, sonst erhalten installierte Web-Apps das Update nicht zuverlässig.
 
 ### Bauen
 

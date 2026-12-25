@@ -2,6 +2,7 @@
 // Der Link enthält alles, es gibt keinen Server.
 import { openDialog, esc, icon, toast } from './ui.js';
 import { qrSVG } from './qr.js';
+import { APP } from './config.js';
 
 function toB64url(bytes) {
   let s = '';
@@ -39,8 +40,25 @@ export async function decodePayload(str) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
+// In der Android-App gibt es keine öffentliche Adresse; Empfänger öffnen den Link in der Web-App.
+// Die Daten stehen hinter dem „#“ und werden deshalb nie an den Server übertragen.
 export function baseUrl() {
-  return location.href.split('#')[0];
+  return window.WurzelwerkNative ? APP.webUrl : location.href.split('#')[0];
+}
+
+/** Geteilten Link einfügen (z. B. aus WhatsApp) */
+export function openPasteDialog() {
+  openDialog({
+    title: 'Geteilte Liste übernehmen', submit: 'Öffnen',
+    body: `<label class="field"><span class="label">Link aus Wurzelwerk</span><textarea class="input" name="link" rows="4" autocapitalize="off" spellcheck="false" required></textarea></label>
+      <p class="small" role="alert" style="color:var(--danger)" data-err hidden>Das ist kein Link aus Wurzelwerk.</p>`,
+    onSubmit(fd, form) {
+      const m = String(fd.get('link')).match(/#\/import\/([A-Za-z0-9_-]+)/);
+      if (!m) { form.querySelector('[data-err]').hidden = false; return false; }
+      location.hash = '#/import/' + m[1];
+      return true;
+    },
+  });
 }
 
 // Kompakte Form: ohne interne IDs der Einträge, damit QR-Codes klein bleiben

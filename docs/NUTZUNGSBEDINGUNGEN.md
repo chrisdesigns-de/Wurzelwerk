@@ -1,12 +1,12 @@
 # Nutzungsbedingungen für Wurzelwerk
 
-Stand: 15.12.2026
+Stand: 25.12.2026
 
 ## 1. Anbieter
 
 Wurzelwerk ist eine App von **chrisdesigns**, Christoph Fischer, Im Oberdorf 20, 35325 Mücke, Deutschland. E-Mail: wurzelwerk@chrisdesigns.de.
 
-Diese Bedingungen gelten für die Nutzung der Android-App Wurzelwerk, egal ob du sie über Google Play, GitHub oder eine andere Quelle installiert hast.
+Diese Bedingungen gelten für die Nutzung der Android-App Wurzelwerk, egal ob du sie über Google Play, GitHub oder eine andere Quelle installiert hast, und für die Web-App unter app.wurzelwerk-app.de. Die Web-App hat weniger Funktionen; insbesondere warnt sie nicht im Hintergrund.
 
 ## 2. Was Wurzelwerk ist
 

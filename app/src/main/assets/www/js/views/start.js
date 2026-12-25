@@ -6,6 +6,7 @@ import { overall, vorratStatus, rucksackStatus, planStatus, pruefStatus, nextTri
 import { cached, isStale, loadWeather, activeAlerts } from '../weather.js';
 import { alertCard } from './wetter.js';
 import { isNative } from '../native.js';
+import { needsInstall } from '../web.js';
 import { currentWarnings } from '../nina.js';
 import { refreshWarnings } from './warnungen.js';
 import { refreshPegel } from './pegel.js';
@@ -75,6 +76,7 @@ export default {
       ${header('Gut vorbereitet', { sub: 'Dein Vorsorge-Überblick', actions: `<a class="icon-btn" href="#/einstellungen" aria-label="Einstellungen">${icon('gear')}</a>` })}
 
       ${s.settings.blackout && s.settings.blackout.active ? `<a class="card dark row" style="text-decoration:none" href="#/blackout"><span class="lead accent">${icon('bolt')}</span><span class="grow"><span class="title">Blackout-Modus aktiv</span><span class="meta on-dark-muted">Zur Checkliste für den Stromausfall</span></span>${icon('chevron', 18)}</a>` : banner('start')}
+      ${needsInstall ? `<a class="card warn row" style="text-decoration:none" href="#/einstellungen"><span class="lead">${icon('download', 18)}</span><span class="grow"><span class="title">Wurzelwerk installieren</span><span class="meta">Leg die App auf den Home-Bildschirm, damit deine Daten sicher erhalten bleiben. So geht es: Einstellungen.</span></span>${icon('chevron', 18)}</a>` : ''}
       ${lageBand(s)}
 
       <section class="card status">
@@ -117,7 +119,7 @@ export default {
       </section>` : ''}
 
       <section class="card">
-        <p class="small muted">${icon('info', 16)} Die Warnungen in Wurzelwerk stammen von NINA (warnung.bund.de). Verlass dich im Ernstfall zusätzlich auf Cell Broadcast, Radio und Sirenen.</p>
+        <p class="small muted">${icon('info', 16)} Die Warnungen in Wurzelwerk stammen von NINA (warnung.bund.de). Verlass dich im Ernstfall zusätzlich auf Cell Broadcast, Radio und Sirenen.</p>${isNative ? '' : `<p class="small" style="margin-top:8px">Die Web-App kann nicht im Hintergrund warnen. <a href="#/warnungen">Mehr dazu</a></p>`}
       </section>
     `;
   },

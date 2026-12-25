@@ -2,6 +2,7 @@ import { store, uid } from '../store.js';
 import { icon, esc, header, empty, toast, confirmDialog } from '../ui.js';
 import { decodePayload, expand } from '../share.js';
 import { sanitizeValue } from '../sanitize.js';
+import { needsInstall } from '../web.js';
 
 const cache = new Map();
 const refresh = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -30,6 +31,9 @@ export default {
       : p.t === 'reise' ? store.state.reisen.some(r => r.id === p.d.id) : false;
     return `
       ${header('Daten übernehmen', { back: '#/start', sub: 'Geteilt aus Wurzelwerk' })}
+      ${needsInstall ? `<section class="card warn"><h2>Du bist gerade im Browser</h2>
+        <p class="small" style="margin-top:6px">Nutzt du Wurzelwerk über das Symbol auf dem Home-Bildschirm? Dann kopiere den Link und füge ihn dort ein: Einstellungen → Geteilte Liste übernehmen.</p>
+        <button class="btn small" style="margin-top:10px" data-act="copyLink">Link kopieren</button></section>` : ''}
       <section class="card">
         <p class="eyebrow">${esc(LABEL[p.t] || 'Daten')}</p>
         <h2 style="margin-top:6px">${esc(info.title)}</h2>
@@ -69,6 +73,7 @@ export default {
   },
 
   actions: {
+    copyLink() { navigator.clipboard.writeText(location.href).then(() => toast('Link kopiert'), () => toast('Kopieren nicht möglich')); },
     async accept() {
       const param = location.hash.replace(/^#\/import\//, '');
       const p = cache.get(param)?.data;

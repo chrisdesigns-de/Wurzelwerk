@@ -1,7 +1,6 @@
 // Hochwasser-Pegel an Bundeswasserstraßen (PEGELONLINE der Wasserstraßen- und Schifffahrtsverwaltung des Bundes).
 // Daten: Datenlizenz Deutschland – Zero – 2.0. Rohwerte ohne Gewähr.
-import { isNative } from './native.js';
-import { nativeGet, fetchText } from './nina.js';
+import { getText } from './nina.js';
 import { LOCALE } from './i18n.js';
 
 export const API = 'https://www.pegelonline.wsv.de/webservices/rest-api/v2';
@@ -9,7 +8,7 @@ const MAX_AGE = 15 * 60 * 1000;
 const UUID = /^[0-9a-f-]{36}$/;
 
 async function getJSON(url) {
-  return JSON.parse(isNative ? await nativeGet(url) : await fetchText(url));
+  return JSON.parse(await getText(url));
 }
 
 function station(s) {
