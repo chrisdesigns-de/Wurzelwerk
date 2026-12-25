@@ -23,16 +23,17 @@ import vorsorge from './views/vorsorge.js';
 import lage from './views/lage.js';
 import draussen from './views/draussen.js';
 import feedback from './views/feedback.js';
+import kompass from './views/kompass.js';
 import { syncNative } from './nativesync.js';
 
-const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter, warnungen, datenschutz, pegel, radio, vorsorge, lage, draussen, feedback };
+const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter, warnungen, datenschutz, pegel, radio, vorsorge, lage, draussen, feedback, kompass };
 
 // Fünf Bereiche nach Situation, SOS immer in der Mitte
 const NAV = [
   ['start', 'Start', 'home', ['start', 'lage', 'warnungen', 'pegel', 'wetter', 'radio', 'einstellungen', 'datenschutz', 'feedback']],
   ['vorsorge', 'Vorsorge', 'box', ['vorsorge', 'vorrat', 'rucksack', 'reisen', 'familie', 'kinder']],
   ['sos', 'Notfall', 'sos', ['sos', 'blackout']],
-  ['draussen', 'Draußen', 'mountain', ['draussen']],
+  ['draussen', 'Draußen', 'mountain', ['draussen', 'kompass']],
   ['wissen', 'Wissen', 'book', ['wissen', 'kueche']],
 ];
 

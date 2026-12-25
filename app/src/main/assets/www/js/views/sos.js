@@ -1,27 +1,29 @@
 import { store } from '../store.js';
-import { icon, esc, header, shareText, toast, hubTile } from '../ui.js';
+import { icon, esc, header, shareText, toast, hubTile, openDialog } from '../ui.js';
 import { fmtUTM, fmtMGRS } from '../utm.js';
 import { native } from '../native.js';
+import { isIOS } from '../web.js';
+import * as rescue from '../rescue.js';
+import { setTarget, dirText, distText } from './kompass.js';
 import { LOCALE } from '../i18n.js';
 
-const DIRS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
-const dirText = b => DIRS[Math.round(((b % 360) + 360) % 360 / 45) % 8];
-const distText = m => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
-
 function rescuePoints() {
-  if (!native || !native.nearestRescue || !pos) return null;
+  if (!pos) return null;
+  if (!native) return rescue.nearest(pos.lat, pos.lon);
+  if (!native.nearestRescue) return null;
   try { return JSON.parse(native.nearestRescue(pos.lat, pos.lon) || 'null'); } catch { return null; }
 }
 
 function rescueCard() {
-  if (!native || !native.rescueStatus) return '';
+  if (native && !native.rescueStatus) return '';
   let st = {};
-  try { st = JSON.parse(native.rescueStatus()); } catch { /* alt */ }
+  if (native) { try { st = JSON.parse(native.rescueStatus()); } catch { /* alt */ } }
+  else if (rescue.status()) st = { ...rescue.status(), installed: true };
   if (!st.installed) {
     return `<section class="card">
       <h2>Rettungspunkte im Wald</h2>
       <p class="small muted" style="margin-top:6px">Rettungspunkte sind nummerierte Schilder an Waldwegen, die der Rettungsdienst kennt. Lade sie einmal herunter (ca. 6 MB), dann zeigt die App hier offline den nächsten Punkt.</p>
-      <button class="btn block" style="margin-top:10px" data-act="rescueDownload">${icon('download', 18)} Rettungspunkte laden</button>
+      <button class="btn block" style="margin-top:10px" data-act="rescueDownload" ${rescueBusy ? 'disabled' : ''}>${icon('download', 18)} ${rescueBusy || 'Rettungspunkte laden'}</button>
     </section>`;
   }
   if (!pos) {
@@ -39,12 +41,22 @@ function rescueCard() {
     </div>
     <p class="small" style="margin-top:10px">Am Notruf sagen: <strong>„Ich bin am Rettungspunkt ${esc(n.name)}“</strong> – oder wie weit du davon entfernt bist.</p>
     ${more.length ? `<p class="small muted" style="margin-top:8px">Weitere: ${more.map(m => `${esc(m.name)} (${distText(m.dist)} ${dirText(m.bearing)})`).join(' · ')}</p>` : ''}
-    <div class="btn-row" style="margin-top:10px"><button class="btn small" data-act="rescueMap">${icon('pin', 16)} Auf der Karte</button></div>
-    <p class="small muted" style="margin-top:8px">© KWF-Rettungspunkte, Datenurheber, www.rettungspunkte-forst.de · Stand ${esc(st.version || '')}</p>
+    <div class="btn-row" style="margin-top:10px">${native ? `<button class="btn small" data-act="rescueMap">${icon('pin', 16)} Auf der Karte</button>`
+      : `<button class="btn small" data-act="rescueGuide">${icon('compass', 16)} Hinführen</button><a class="btn small" href="${esc(mapLink(n))}" target="_blank" rel="noopener">${icon('pin', 16)} Karten-App</a>`}</div>
+    ${rescueNewer ? `<button class="btn small" style="margin-top:8px" data-act="rescueDownload" ${rescueBusy ? 'disabled' : ''}>${icon('refresh', 16)} ${rescueBusy || 'Neue Ausgabe laden'}</button>` : ''}
+    ${kwfCredit(st.version)}
   </section>`;
 }
 
+// Quellenvermerk mit den Links, die das KWF vorgibt
+const kwfCredit = v => `<p class="small muted" style="margin-top:8px" data-no-tr>© <a href="${rescue.KWF_PAGE}" target="_blank" rel="noopener">KWF-Rettungspunkte ${esc(v || '')}</a>, <a href="${rescue.KWF_META}" target="_blank" rel="noopener">Datenurheber</a>, <a href="https://www.rettungspunkte-forst.de" target="_blank" rel="noopener">www.rettungspunkte-forst.de</a></p>`;
+
+const mapLink = p => (isIOS ? `https://maps.apple.com/?ll=${p.lat},${p.lon}&q=${encodeURIComponent('Rettungspunkt ' + p.name)}`
+  : `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=16/${p.lat}/${p.lon}`);
+
 // Zustand nur im Speicher
+let rescueBusy = '';   // Fortschrittstext beim Laden (Web-App)
+let rescueNewer = null;
 let pos = null;       // { lat, lon, acc, time }
 let posError = '';
 let locating = false;
@@ -160,7 +172,33 @@ function torchOff() {
   if (torch) { torch.stop(); torch = null; }
 }
 
+async function loadRescue() {
+  if (rescueBusy) return;
+  const show = t => { rescueBusy = t; refresh(); };
+  show('Wird geladen …');
+  try {
+    await rescue.download(show);
+    rescueNewer = null;
+    toast('Rettungspunkte gespeichert');
+  } catch (e) {
+    toast(/^(Die|In) /.test(e.message || '') ? e.message : 'Die Rettungspunkte konnten nicht geladen werden.');
+  }
+  show('');
+}
+
+let rescueReady = false;
 export default {
+  mounted() {
+    if (native || rescueReady) return;
+    rescueReady = true;
+    rescue.load().then(async m => {
+      if (!m) return;
+      if (location.hash === '#/sos') refresh();
+      rescueNewer = await rescue.newerVersion();
+      if (rescueNewer && location.hash === '#/sos') refresh();
+    });
+  },
+
   render() {
     const p = store.state.plan;
     const kontakte = p.kontakte.filter(k => k.tel);
@@ -255,7 +293,19 @@ export default {
       );
     },
     sharePos() { shareText('Mein Standort', posText()); },
-    rescueDownload() { native.openRescue(); },
+    rescueDownload() {
+      if (native) { native.openRescue(); return; }
+      openDialog({
+        title: 'Rettungspunkte laden?', submit: 'Laden',
+        body: `<p class="small">Geladen werden die forstlichen Rettungspunkte des KWF (ca. 6 MB, am besten im WLAN). Danach funktionieren sie ohne Netz.</p>
+          <p class="small" style="margin-top:8px">Die Punkte werden unverändert angezeigt (Lizenz CC BY-ND 4.0). KWF und Datenurheber haften nicht für Richtigkeit, Vollständigkeit oder Erreichbarkeit.</p>${kwfCredit('')}`,
+        onSubmit() { loadRescue(); return true; },
+      });
+    },
+    rescueGuide() {
+      const n = (rescuePoints() || [])[0];
+      if (n) { setTarget({ name: n.name, lat: n.lat, lon: n.lon }); location.hash = '#/kompass'; }
+    },
     rescueMap() { native.openRescue(); },
     compass() { native.openCompass(); },
     points() { native.openPoints(); },

@@ -1,10 +1,41 @@
-// Barcode-Scanner über die Kamera (BarcodeDetector, z. B. Chrome auf Android).
+// Barcode-Scanner über die Kamera: mit dem BarcodeDetector des Browsers (Chrome, Android),
+// sonst mit dem eigenen Leser in ean.js (iPhone).
 import { esc, icon } from './ui.js';
+import { decodeImage } from './ean.js';
 
 const WANTED = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'];
 
 export function scannerSupported() {
-  return 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+}
+
+async function makeReader() {
+  if ('BarcodeDetector' in window) {
+    try {
+      const formats = (await BarcodeDetector.getSupportedFormats()).filter(f => WANTED.includes(f));
+      if (formats.includes('ean_13')) {
+        const detector = new BarcodeDetector({ formats });
+        return async video => ((await detector.detect(video))[0] || {}).rawValue;
+      }
+    } catch { /* eigener Leser */ }
+  }
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d', { willReadFrequently: true });
+  let before = '';
+  return async video => {
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw) return null;
+    // Nur der sichtbare Ausschnitt rund um den Rahmen (object-fit: cover)
+    const k = Math.max(video.clientWidth / vw, video.clientHeight / vh);
+    const w = Math.min(vw, video.clientWidth / k * 0.92), h = Math.min(vh, video.clientHeight / k * 0.34);
+    const s = Math.min(1, 1280 / w);
+    cv.width = Math.round(w * s); cv.height = Math.round(h * s);
+    ctx.drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, cv.width, cv.height);
+    const code = decodeImage(ctx.getImageData(0, 0, cv.width, cv.height));
+    // Erst in zwei Bildern hintereinander gleich gelesen gilt der Code
+    const ok = code && code === before;
+    before = code || before;
+    return ok ? code : null;
+  };
 }
 
 export function scanBarcode() {
@@ -15,7 +46,7 @@ export function scanBarcode() {
     box.innerHTML = `
       <video playsinline muted></video>
       <div class="scanner-frame" aria-hidden="true"></div>
-      <p class="scanner-hint">Barcode in den Rahmen halten</p>
+      <p class="scanner-hint">Barcode in den Rahmen halten, etwa 15 bis 20 cm Abstand</p>
       <button type="button" class="btn light scanner-close">${icon('x', 18)} Abbrechen</button>`;
     // Im offenen Dialog anhängen, damit der Scanner über dem Dialog liegt
     (document.querySelector('dialog[open]') || document.body).appendChild(box);
@@ -32,18 +63,18 @@ export function scanBarcode() {
     box.querySelector('.scanner-close').addEventListener('click', () => finish(null));
 
     try {
-      const formats = (await BarcodeDetector.getSupportedFormats()).filter(f => WANTED.includes(f));
-      const detector = new BarcodeDetector({ formats: formats.length ? formats : WANTED });
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      if (done) { stream.getTracks().forEach(t => t.stop()); return; }
+      const read = await makeReader();
       video.srcObject = stream;
       await video.play();
       const tick = async () => {
         if (done) return;
         try {
-          const found = await detector.detect(video);
-          if (found.length) { if (navigator.vibrate) navigator.vibrate(80); finish(found[0].rawValue); return; }
+          const code = await read(video);
+          if (code) { if (navigator.vibrate) navigator.vibrate(80); finish(code); return; }
         } catch { /* nächster Versuch */ }
-        timer = setTimeout(tick, 250);
+        timer = setTimeout(tick, 150);
       };
       tick();
     } catch (e) {
@@ -75,5 +106,5 @@ export async function lookupProduct(code) {
 }
 
 export function scannerNote() {
-  return scannerSupported() ? '' : `<p class="small muted">${esc('Der Kamera-Scanner wird von diesem Browser nicht unterstützt (z. B. auf dem iPhone). Du kannst den Barcode von Hand eingeben.')}</p>`;
+  return scannerSupported() ? '' : `<p class="small muted">${esc('Der Kamera-Scanner wird von diesem Browser nicht unterstützt. Du kannst den Barcode von Hand eingeben.')}</p>`;
 }

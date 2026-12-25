@@ -5,6 +5,7 @@ import { LANG, LANGS, setLanguage } from '../i18n.js';
 import { checkForUpdate, hardReload } from '../update.js';
 import { isNative, native, saveFile } from '../native.js';
 import { isIOS, needsInstall, installSteps } from '../web.js';
+import { remove as removeRescue } from '../rescue.js';
 import { openPasteDialog } from '../share.js';
 import { encryptBackup, decryptBackup, readEncrypted, MIN_PASSWORD } from '../krypto.js';
 import { notifySupport, enableNotifications, buildICS, dueNow } from '../reminders.js';
@@ -322,6 +323,7 @@ export default {
     async reset() {
       if (await confirmDialog('Alle Daten löschen?', 'Vorrat, Rucksäcke, Reisen und Notfallplan werden unwiderruflich gelöscht. Sichere die Daten vorher, wenn du sie behalten willst.')) {
         store.reset();
+        if (!isNative) removeRescue().catch(() => {});
         location.hash = '#/start';
         toast('Alle Daten gelöscht');
       }

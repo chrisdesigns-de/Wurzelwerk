@@ -53,7 +53,9 @@ Die Web-App für iPhone und Browser liegt auf app.wurzelwerk-app.de. Nach dem er
 
 Beim Laden der Web-App und bei der Suche nach Updates erhält der Webspace-Anbieter technisch bedingt deine IP-Adresse, den Zeitpunkt und die abgerufene Datei und kann diese Zugriffsdaten protokollieren.
 
-Warnungen und Pegel fragt die Web-App direkt bei den Behörden ab. Lassen deren Server das im Browser nicht zu, holt ein kleines Programm auf app.wurzelwerk-app.de die Antwort. Es erhält die Kennnummer des Kreises bzw. die Pegel-Anfrage, gibt deine IP-Adresse nicht weiter und speichert nichts.
+Warnungen und Pegel fragt die Web-App direkt bei den Behörden ab. Lassen deren Server das im Browser nicht zu, holt ein kleines Programm auf app.wurzelwerk-app.de die Antwort. Es erhält die Kennnummer des Kreises bzw. die Pegel-Anfrage, gibt deine IP-Adresse nicht weiter und speichert nichts. Auch die Datei mit den Rettungspunkten wird auf diesem Weg geladen; dabei wird dein Standort nicht übertragen.
+
+Der Kompass nutzt den Bewegungssensor, der Barcode-Scanner die Kamera. Beides wird nur auf dem Gerät ausgewertet. Tippst du bei einem Rettungspunkt auf „Karten-App“, erhält der Kartendienst die Koordinaten dieses Punktes.
 
 Teilst du eine Liste per Link oder QR-Code, stehen die Daten im Link hinter dem Zeichen „#“. Dieser Teil wird beim Öffnen nicht an den Server übertragen.
 

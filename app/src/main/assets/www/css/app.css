@@ -257,6 +257,11 @@ body.blackout .banner { display: none; }
 .scanner-hint { position: absolute; top: calc(24px + env(safe-area-inset-top)); left: 16px; right: 16px; text-align: center; color: #fff; font-weight: 600; }
 .scanner-close { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); }
 
+/* Kompass */
+.kompass { width: min(300px, 80vw); height: auto; display: block; margin: 0 auto; }
+.kompass-grad { font-size: 34px; font-weight: 750; margin-top: 10px; }
+.kompass-weg { font-size: 18px; font-weight: 650; min-height: 1.4em; }
+
 /* SOS */
 .sos-btn { background: #B3261E; color: #fff; font-weight: 800; letter-spacing: .04em; }
 .sos-call {

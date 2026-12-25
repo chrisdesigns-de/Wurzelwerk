@@ -73,7 +73,7 @@ function list(s) {
   const ages = regions.map(r => cachedDashboard(r)).filter(Boolean).map(c => c.at);
   const at = ages.length ? Math.min(...ages) : 0;
   return `
-    ${header('Warnungen', { back: '#/lage', sub: 'NINA · Bund', actions: regions.length ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren" ${loading ? 'disabled' : ''}>${icon('refresh')}</button>` : '' })}
+    ${header('Warnungen', { back: '#/lage', sub: 'Quelle: warnung.bund.de', actions: regions.length ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren" ${loading ? 'disabled' : ''}>${icon('refresh')}</button>` : '' })}
     ${LANG === 'en' ? GERMAN_NOTE : ''}
     ${ninaNote()}
     ${regionsCard(s)}
@@ -100,6 +100,8 @@ function detail(id) {
   }
   const rg = ratgeberForText(d.event + ' ' + d.headline);
   const cancel = /cancel/i.test(d.msgType);
+  const src = (currentWarnings(store.state).find(w => w.id === id) || {}).provider;
+  const via = PROVIDER[src] || src || '';
   return `
     ${header('Warnung', { back: '#/warnungen', sub: cancel ? 'Entwarnung' : sv.label })}
     ${LANG === 'en' ? GERMAN_NOTE : ''}
@@ -113,6 +115,7 @@ function detail(id) {
     ${rg ? `<a class="btn block" href="#/wissen/${rg}">${icon('book', 18)} Was tun? Zum Ratgeber</a>` : ''}
     <section class="card">
       ${d.sender ? `<p class="small"><strong>Absender:</strong> ${esc(d.sender)}</p>` : ''}
+      ${via ? `<p class="small" style="margin-top:4px"><strong>Herausgegeben über:</strong> ${esc(via)}</p>` : ''}
       ${d.areas ? `<p class="small" style="margin-top:4px"><strong>Gebiet:</strong> ${esc(d.areas)}</p>` : ''}
       <p class="small muted" style="margin-top:8px">Quelle: warnung.bund.de (BBK). Prüfe die Echtheit einer Meldung im Zweifel auf <a href="https://warnung.bund.de" target="_blank" rel="noopener">warnung.bund.de</a>.</p>
     </section>`;

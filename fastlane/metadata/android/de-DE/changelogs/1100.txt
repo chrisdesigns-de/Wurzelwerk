@@ -1,0 +1,3 @@
+• Warnungen: Quelle und herausgebende Stelle werden deutlicher genannt
+• Rettungspunkte: vollständiger Quellenvermerk mit Links
+• Web-App fürs iPhone: jetzt mit Kompass, Barcode-Scanner und Rettungspunkten

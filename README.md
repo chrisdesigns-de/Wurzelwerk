@@ -98,8 +98,9 @@ Für **Android** gibt es Wurzelwerk als vollständige App. Auf dem **iPhone** l�
 | Erinnerungen (Haltbarkeit, Prüfungen, Reisen) | ✅ als Benachrichtigung | ⚠️ über den Kalender |
 | Taschenlampe | ✅ | ⚠️ je nach Gerät, sonst Bildschirmlicht |
 | Warnungen als Benachrichtigung im Hintergrund | ✅ | ❌ bitte zusätzlich NINA installieren |
-| Barcode-Scanner | ✅ | ❌ noch nicht, Eingabe von Hand |
-| Kompass und Rettungspunkte | ✅ | ❌ noch nicht |
+| Barcode-Scanner | ✅ | ✅ |
+| Kompass mit Peilung | ✅ | ✅ |
+| Rettungspunkte im Wald, auch offline | ✅ mit Karte | ✅ als Liste mit Richtung |
 | Offline-Karte und Routen | ✅ | ❌ noch nicht |
 | Tour-Tracker und Widget | ✅ | ❌ in Web-Apps nicht möglich |
 
@@ -267,7 +268,7 @@ Native Funktionen stehen dort nicht zur Verfügung; für alles Übrige ist das d
 
 ### Web-App veröffentlichen
 
-`./web/bauen.sh` erstellt aus derselben Oberfläche ein ZIP für den Webspace (Apache, PHP ab 8.0 mit curl, HTTPS). Der Inhalt gehört ins Hauptverzeichnis der Subdomain, einschließlich der versteckten Datei `.htaccess`. `web/api/abruf.php` leitet Abrufe an warnung.bund.de und pegelonline.wsv.de weiter, falls deren Server direkte Browser-Anfragen nicht erlauben; andere Adressen lehnt es ab. Bei jeder Version den Cache-Namen in `sw.js` erhöhen, sonst erhalten installierte Web-Apps das Update nicht zuverlässig.
+`./web/bauen.sh` erstellt aus derselben Oberfläche ein ZIP für den Webspace (Apache, PHP ab 8.0 mit curl, HTTPS). Der Inhalt gehört ins Hauptverzeichnis der Subdomain, einschließlich der versteckten Datei `.htaccess`. `web/api/abruf.php` leitet Abrufe an warnung.bund.de und pegelonline.wsv.de weiter, falls deren Server direkte Browser-Anfragen nicht erlauben; andere Adressen lehnt es ab. `web/api/rettungspunkte.php` gibt die GPX-Datei des KWF unverändert weiter. Bei jeder Version den Cache-Namen in `sw.js` erhöhen, sonst erhalten installierte Web-Apps das Update nicht zuverlässig.
 
 ### Bauen
 

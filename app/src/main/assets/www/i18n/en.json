@@ -1370,7 +1370,7 @@
 "Einträge": "entries",
 "Aufgaben": "Tasks",
 "Wird geöffnet …": "Opening …",
-"Übernehmen": "Import",
+"Übernehmen": "Apply",
 "Abbrechen": "Cancel",
 "Reise mit Packliste": "Trip with packing list",
 "Familien-Notfallplan": "Family emergency plan",
@@ -1701,7 +1701,7 @@
 "Gemerkte Punkte": "Saved places",
 "Gespeicherte Routen": "Saved routes",
 "Grad, z. B. 135": "Degrees, e.g. 135",
-"Hinführen": "Guide me there",
+"Hinführen": "Guide me",
 "Hinführen (Karte)": "Guide me there (map)",
 "Hinweise und Entwarnungen": "Notices and all-clears",
 "Ich bin zurück": "I'm back",
@@ -1847,7 +1847,7 @@
 "Die Datei ist beschädigt oder stammt aus einer neueren Version.": "The file is damaged or was created by a newer version.",
 "Die Web-App für iPhone und Browser liegt auf app.wurzelwerk-app.de. Nach dem ersten Öffnen ist sie auf deinem Gerät gespeichert und startet auch ohne Internet. Deine Eingaben bleiben im Speicher des Browsers bzw. der installierten Web-App und werden nicht an diesen Server übertragen.": "The web app for iPhone and browsers is hosted at app.wurzelwerk-app.de. After you open it for the first time, it is stored on your device and also starts without internet. Your entries stay in the storage of the browser or the installed web app and are not sent to this server.",
 "Beim Laden der Web-App und bei der Suche nach Updates erhält der Webspace-Anbieter technisch bedingt deine IP-Adresse, den Zeitpunkt und die abgerufene Datei und kann diese Zugriffsdaten protokollieren.": "When the web app loads and checks for updates, the web hosting provider technically receives your IP address, the time and the file requested, and may log this access data.",
-"Warnungen und Pegel fragt die Web-App direkt bei den Behörden ab. Lassen deren Server das im Browser nicht zu, holt ein kleines Programm auf app.wurzelwerk-app.de die Antwort. Es erhält die Kennnummer des Kreises bzw. die Pegel-Anfrage, gibt deine IP-Adresse nicht weiter und speichert nichts.": "The web app requests warnings and water levels directly from the authorities. If their servers don't allow this in the browser, a small program on app.wurzelwerk-app.de fetches the answer. It receives the district ID or the water level request, does not pass on your IP address and stores nothing.",
+"Warnungen und Pegel fragt die Web-App direkt bei den Behörden ab. Lassen deren Server das im Browser nicht zu, holt ein kleines Programm auf app.wurzelwerk-app.de die Antwort. Es erhält die Kennnummer des Kreises bzw. die Pegel-Anfrage, gibt deine IP-Adresse nicht weiter und speichert nichts. Auch die Datei mit den Rettungspunkten wird auf diesem Weg geladen; dabei wird dein Standort nicht übertragen.": "The web app requests warnings and water levels directly from the authorities. If their servers don't allow this in the browser, a small program on app.wurzelwerk-app.de fetches the answer. It receives the district ID or the water level request, does not pass on your IP address and stores nothing. The file with the rescue points is also loaded this way; your location is not sent.",
 "Teilst du eine Liste per Link oder QR-Code, stehen die Daten im Link hinter dem Zeichen „#“. Dieser Teil wird beim Öffnen nicht an den Server übertragen.": "If you share a list by link or QR code, the data is in the link after the “#” character. This part is not sent to the server when the link is opened.",
 "Entfernst du die Web-App vom Home-Bildschirm oder löschst die Websitedaten im Browser, sind alle Eingaben gelöscht.": "If you remove the web app from the Home Screen or delete the website data in the browser, all entries are deleted.",
 "Die Übertragungen dienen ausschließlich der Bereitstellung der von dir genutzten Funktionen (Art. 6 Abs. 1 lit. b DSGVO). Der Entwickler wertet keine Daten über dich aus und legt keine Profile an.": "The transfers serve solely to provide the features you use (Art. 6(1)(b) GDPR). The developer does not analyse data about you and does not create profiles.",
@@ -1904,9 +1904,54 @@
 "Was du hier in Safari eingetragen hast, wird dabei nicht übernommen. Sichere es vorher als Datei und stelle es in der installierten App wieder her.": "What you have entered here in Safari is not carried over. Back it up as a file first and restore it in the installed app.",
 "Wichtig:": "Important:",
 "Entfernst du Wurzelwerk vom Home-Bildschirm, löscht das iPhone alle Eingaben. Sichere sie vorher.": "If you remove Wurzelwerk from the Home Screen, the iPhone deletes all entries. Back them up first.",
-"Wähle „In Dateien sichern“ und öffne die Datei dort": "Choose “Save to Files” and open the file there"
+"Wähle „In Dateien sichern“ und öffne die Datei dort": "Choose “Save to Files” and open the file there",
+"Der Kompass nutzt den Bewegungssensor, der Barcode-Scanner die Kamera. Beides wird nur auf dem Gerät ausgewertet. Tippst du bei einem Rettungspunkt auf „Karten-App“, erhält der Kartendienst die Koordinaten dieses Punktes.": "The compass uses the motion sensor, the barcode scanner uses the camera. Both are processed only on the device. If you tap “Maps app” for a rescue point, the map service receives the coordinates of that point.",
+"Barcode in den Rahmen halten, etwa 15 bis 20 cm Abstand": "Hold the barcode inside the frame, about 15 to 20 cm away",
+"Der Kamera-Scanner wird von diesem Browser nicht unterstützt. Du kannst den Barcode von Hand eingeben.": "The camera scanner isn't supported by this browser. You can enter the barcode by hand.",
+"Zum Rettungspunkt": "To the rescue point",
+"Funktioniert ohne Netz": "Works offline",
+"Kompass starten": "Start compass",
+"Geradeaus": "Straight ahead",
+"Standort wird ermittelt …": "Finding your location …",
+"Ungenau: Bewege das Handy in einer liegenden Acht.": "Inaccurate: move the phone in a figure of eight.",
+"Der Zugriff auf den Bewegungssensor wurde nicht erlaubt. Schließe Wurzelwerk ganz, öffne es neu und tippe auf „Erlauben“.": "Access to the motion sensor was not allowed. Close Wurzelwerk completely, open it again and tap “Allow”.",
+"Dieses Gerät liefert keine Kompassdaten.": "This device does not provide compass data.",
+"Der gelbe Pfeil zeigt zum Rettungspunkt, die grüne Marke oben ist deine Blickrichtung. Dreh dich, bis beide übereinstimmen. Gezeigt wird die Luftlinie: Achte selbst auf Wege, Bäche und Hänge.": "The yellow arrow points to the rescue point, the green mark at the top is the direction you are facing. Turn until both line up. This is the straight-line direction: watch out for paths, streams and slopes yourself.",
+"Halte das Handy waagerecht, richte die Oberkante auf dein Ziel und tippe auf „Peilung festhalten“. Danach zeigt der gelbe Pfeil die gemerkte Richtung, auch wenn du dich drehst.": "Hold the phone level, point its top edge at your target and tap “Lock bearing”. The yellow arrow then shows the saved direction even when you turn.",
+"Metall, Autos und Magnethüllen stören den Kompass. Angezeigt wird magnetisch Nord; auf der Karte weicht das in Deutschland um wenige Grad ab.": "Metal, cars and magnetic cases disturb the compass. It shows magnetic north, which differs from map north by a few degrees in Germany.",
+"Grad (0 bis 359)": "Degrees (0 to 359)",
+"Rettungspunkte laden?": "Download rescue points?",
+"Laden": "Download",
+"Geladen werden die forstlichen Rettungspunkte des KWF (ca. 6 MB, am besten im WLAN). Danach funktionieren sie ohne Netz.": "This downloads the KWF forest rescue points (about 6 MB, preferably over Wi-Fi). After that they work offline.",
+"Die Punkte werden unverändert angezeigt (Lizenz CC BY-ND 4.0). KWF und Datenurheber haften nicht für Richtigkeit, Vollständigkeit oder Erreichbarkeit.": "The points are shown unchanged (licence CC BY-ND 4.0). KWF and the data owners accept no liability for accuracy, completeness or accessibility.",
+"Wird geladen …": "Loading …",
+"Daten werden aufbereitet …": "Preparing data …",
+"Rettungspunkte gespeichert": "Rescue points saved",
+"Die Rettungspunkte konnten nicht geladen werden.": "The rescue points could not be downloaded.",
+"In der Datei wurden keine Rettungspunkte gefunden.": "No rescue points were found in the file.",
+"Die Datei ist beschädigt.": "The file is damaged.",
+"Karten-App": "Maps app",
+"Neue Ausgabe laden": "Download new edition",
+"Quelle: warnung.bund.de": "Source: warnung.bund.de",
+"Herausgegeben über:": "Published via:"
 },
 "rules": [
+[
+"(\\d+)° nach rechts",
+"$1° to the right"
+],
+[
+"(\\d+)° nach links",
+"$1° to the left"
+],
+[
+"(\\d+° nach (?:rechts|links)|Geradeaus) · (.+)",
+"$1 · $2"
+],
+[
+"Peilung (\\d+)° löschen",
+"Clear bearing $1°"
+],
 [
 "\\(\\+(\\d+)\\)",
 "(+$1)"

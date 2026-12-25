@@ -14,6 +14,8 @@ function webView() {
     ${banner('draussen')}
     <div class="hub-grid">
       ${hubTile({ href: '#/sos', icon: 'pin', tone: 'red', title: 'Mein Standort', meta: 'Koordinaten für den Notruf' })}
+      ${hubTile({ href: '#/kompass', icon: 'compass', tone: 'blue', title: 'Kompass', meta: 'Mit Peilung' })}
+      ${hubTile({ href: '#/sos', icon: 'cross', tone: 'orange', title: 'Rettungspunkte', meta: 'Treffpunkte im Wald' })}
       ${hubTile({ href: '#/wetter', icon: 'cloudsun', tone: 'amber', title: 'Wetter', meta: 'Für die Tour' })}
       ${hubTile({ href: '#/reisen', icon: 'backpack', tone: 'teal', title: 'Packlisten', meta: 'Für Tour, Camping und Hütte' })}
       ${hubTile({ href: '#/wissen', icon: 'book', tone: 'green', title: 'Wissen', meta: 'Orientierung, Feuer, Knoten' })}
@@ -21,8 +23,6 @@ function webView() {
     <h2 class="section-title">${isIOS ? 'Auf dem iPhone noch nicht verfügbar' : 'Nur in der Android-App'}</h2>
     <div class="list">
       ${no('map', 'Offline-Karte und Routen', 'Nutze solange eine Karten-App mit Offline-Karten.')}
-      ${no('cross', 'Rettungspunkte', 'Achte im Wald auf die nummerierten Schilder.')}
-      ${no('compass', 'Kompass mit Peilung', isIOS ? 'Dein iPhone hat eine eigene Kompass-App.' : 'Mit Navigation zu gemerkten Punkten.')}
       ${no('mountain', 'Tour-Tracker', 'Sag jemandem Bescheid, wohin du gehst und wann du zurück bist.')}
     </div>`;
 }

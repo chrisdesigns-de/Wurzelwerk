@@ -1,0 +1,3 @@
+• Warnings: source and issuing body are shown more clearly
+• Rescue points: full attribution with links
+• Web app for iPhone: now with compass, barcode scanner and rescue points
