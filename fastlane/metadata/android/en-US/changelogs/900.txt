@@ -1,0 +1,1 @@
+• New: optionally encrypt your backup with a password (Settings → Backup)

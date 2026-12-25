@@ -79,7 +79,7 @@ Wer vorsorgen will, braucht sonst eine Warn-App, eine Wetter-App, eine Pegel-App
 - **Quiz mit 7 Themen und 56 Fragen** – Notruf, Stromausfall, Feuer, Unwetter, Natur, Erste Hilfe und Zuhause.
 - **Missionen und Rucksack-Spiel** – Vorsorge spielerisch lernen und Sterne sammeln.
 
-**Außerdem:** Widget für den Startbildschirm mit Vorsorge-Status und SOS-Knopf · Benachrichtigungen einzeln wählbar · Datensicherung als Datei · gut lesbar auch mit großer Schrift.
+**Außerdem:** Widget für den Startbildschirm mit Vorsorge-Status und SOS-Knopf · Benachrichtigungen einzeln wählbar · Datensicherung als Datei, auf Wunsch mit Passwort verschlüsselt · gut lesbar auch mit großer Schrift.
 
 ## Screenshots
 

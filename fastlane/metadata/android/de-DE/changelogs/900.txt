@@ -1,0 +1,1 @@
+• Neu: Datensicherung auf Wunsch mit Passwort verschlüsseln (Einstellungen → Datensicherung)

@@ -1827,7 +1827,24 @@
 "Schweiz": "Switzerland",
 "Luxemburg": "Luxembourg",
 "Dänemark": "Denmark",
-"Niederlande": "Netherlands"
+"Niederlande": "Netherlands",
+"Alle Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig als Datei, z. B. vor einem Handywechsel. Auf Wunsch schützt du die Datei mit einem Passwort.": "All data is stored only on this device. Back it up regularly as a file, e.g. before switching phones. You can protect the file with a password if you like.",
+"Eine Datensicherung erstellst du nur selbst als Datei; wohin du sie speicherst oder sendest, entscheidest du. Auf Wunsch wird sie auf dem Gerät mit deinem Passwort verschlüsselt; das Passwort wird nicht gespeichert.": "You create a backup yourself as a file; you decide where to save or send it. If you like, it is encrypted on the device with your password; the password is not stored.",
+"Daten sichern": "Back up data",
+"Die Datei enthält alle deine Eingaben, auch Kontakte und Gesundheitsangaben aus dem Notfallplan.": "The file contains everything you have entered, including contacts and health information from the emergency plan.",
+"Mit Passwort verschlüsseln": "Encrypt with a password",
+"Ohne das Passwort kann niemand die Datei lesen.": "Nobody can read the file without the password.",
+"Passwort": "Password",
+"Passwort wiederholen": "Repeat password",
+"Passwort anzeigen": "Show password",
+"Mindestens 8 Zeichen, am besten mehrere Wörter.": "At least 8 characters, ideally several words.",
+"Merke dir das Passwort gut. Ohne Passwort lässt sich die Sicherung nicht wiederherstellen, auch nicht durch den Entwickler.": "Remember this password. Without it the backup cannot be restored, not even by the developer.",
+"Das Passwort braucht mindestens 8 Zeichen.": "The password needs at least 8 characters.",
+"Die Passwörter stimmen nicht überein.": "The passwords do not match.",
+"Diese Sicherung ist mit einem Passwort geschützt. Deine aktuellen Daten werden durch die Sicherung ersetzt.": "This backup is protected with a password. Your current data will be replaced by the backup.",
+"Bitte gib das Passwort ein.": "Please enter the password.",
+"Das Passwort stimmt nicht oder die Datei ist beschädigt.": "The password is wrong or the file is damaged.",
+"Die Datei ist beschädigt oder stammt aus einer neueren Version.": "The file is damaged or was created by a newer version."
 },
 "rules": [
 [

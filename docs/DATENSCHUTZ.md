@@ -16,7 +16,7 @@ Christoph Fischer, chrisdesigns.de, Im Oberdorf 20, 35325 Mücke. E-Mail: wurzel
 
 Deine Eingaben speichert die App nur im App-Speicher deines Geräts. Der Entwickler hat darauf keinen Zugriff. Ein automatisches Cloud-Backup ist abgeschaltet.
 
-Eine Datensicherung erstellst du nur selbst als Datei; wohin du sie speicherst oder sendest, entscheidest du.
+Eine Datensicherung erstellst du nur selbst als Datei; wohin du sie speicherst oder sendest, entscheidest du. Auf Wunsch wird sie auf dem Gerät mit deinem Passwort verschlüsselt; das Passwort wird nicht gespeichert.
 
 Beim Deinstallieren der App werden alle Daten gelöscht.
 

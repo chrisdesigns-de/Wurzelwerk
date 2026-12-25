@@ -1,9 +1,10 @@
 import { store } from '../store.js';
-import { icon, esc, header, confirmDialog, toast, shareText, recommendText } from '../ui.js';
+import { icon, esc, header, confirmDialog, openDialog, field, toast, shareText, recommendText } from '../ui.js';
 import { APP } from '../config.js';
 import { LANG, LANGS, setLanguage } from '../i18n.js';
 import { checkForUpdate, hardReload } from '../update.js';
 import { isNative, native, saveFile } from '../native.js';
+import { encryptBackup, decryptBackup, readEncrypted, MIN_PASSWORD } from '../krypto.js';
 import { notifySupport, enableNotifications, buildICS, dueNow } from '../reminders.js';
 
 function stepper(key, label, val, min, max) {
@@ -15,6 +16,100 @@ function stepper(key, label, val, min, max) {
       <button type="button" class="plus" aria-label="${label} erhöhen" data-act="hh" data-key="${key}" data-d="1" data-min="${min}" data-max="${max}">${icon('plus', 18)}</button>
     </div>
   </div>`;
+}
+
+function pwField(name, label, autocomplete, hint = '') {
+  return field(label, `<input class="input" type="password" name="${name}" autocomplete="${autocomplete}" autocapitalize="off" spellcheck="false">`, hint);
+}
+
+const PW_SHOW = `<label class="row" style="padding:0;border:0;min-height:44px"><input type="checkbox" class="check" data-pw-show><span class="grow"><span class="title">Passwort anzeigen</span></span></label>
+  <p class="small" role="alert" data-pw-error style="color:var(--danger);margin-bottom:8px" hidden></p>`;
+
+function bindPassword(dlg) {
+  dlg.querySelector('[data-pw-show]').addEventListener('change', e => {
+    dlg.querySelectorAll('input[name^="pw"]').forEach(i => { i.type = e.target.checked ? 'text' : 'password'; });
+  });
+}
+
+// Fehler im Dialog zeigen: Ein Toast läge hinter dem geöffneten Dialog
+function pwError(form, text) {
+  const el = form.querySelector('[data-pw-error]');
+  el.textContent = text;
+  el.hidden = !text;
+}
+
+// Knopf sperren, solange gerechnet wird (dauert je nach Gerät einen Moment)
+async function whileBusy(form, fn) {
+  const btn = form.querySelector('button[type=submit]');
+  if (btn.disabled) return;
+  btn.disabled = true;
+  pwError(form, '');
+  try {
+    await fn();
+  } catch (e) {
+    pwError(form, e.message || 'Die Datei konnte nicht gelesen werden');
+  }
+  btn.disabled = false;
+}
+
+function saveBackup(content, encrypted) {
+  saveFile(`wurzelwerk-sicherung-${new Date().toISOString().slice(0, 10)}${encrypted ? '-verschluesselt' : ''}.json`, 'application/json', content);
+  toast(isNative ? 'Wähle aus, wo die Sicherung gespeichert werden soll' : 'Sicherung wird heruntergeladen');
+}
+
+function exportDialog() {
+  openDialog({
+    title: 'Daten sichern', submit: 'Sichern',
+    body: `<p class="small">Die Datei enthält alle deine Eingaben, auch Kontakte und Gesundheitsangaben aus dem Notfallplan.</p>
+      <label class="row" style="padding:0;border:0;min-height:44px;margin-top:12px"><input type="checkbox" class="check" name="enc"><span class="grow"><span class="title">Mit Passwort verschlüsseln</span><span class="meta">Ohne das Passwort kann niemand die Datei lesen.</span></span></label>
+      <div data-pw-box style="margin-top:12px" hidden>
+        ${pwField('pw', 'Passwort', 'new-password', 'Mindestens 8 Zeichen, am besten mehrere Wörter.')}
+        ${pwField('pw2', 'Passwort wiederholen', 'new-password')}
+        ${PW_SHOW}
+        <p class="small muted">Merke dir das Passwort gut. Ohne Passwort lässt sich die Sicherung nicht wiederherstellen, auch nicht durch den Entwickler.</p>
+      </div>`,
+    onOpen(dlg) {
+      bindPassword(dlg);
+      dlg.querySelector('[name=enc]').addEventListener('change', e => {
+        dlg.querySelector('[data-pw-box]').hidden = !e.target.checked;
+        if (e.target.checked) dlg.querySelector('[name=pw]').focus();
+      });
+    },
+    onSubmit(fd, form) {
+      if (!fd.get('enc')) { saveBackup(store.exportJSON(), false); return true; }
+      const pw = fd.get('pw');
+      if (pw.length < MIN_PASSWORD) { pwError(form, 'Das Passwort braucht mindestens 8 Zeichen.'); return false; }
+      if (pw !== fd.get('pw2')) { pwError(form, 'Die Passwörter stimmen nicht überein.'); return false; }
+      whileBusy(form, async () => {
+        const content = await encryptBackup(store.exportJSON(), pw);
+        if (!form.isConnected || !form.closest('dialog').open) return; // inzwischen abgebrochen
+        form.closest('dialog').close();
+        saveBackup(content, true);
+      });
+      return false;
+    },
+  });
+}
+
+function restoreDialog(enc) {
+  openDialog({
+    title: 'Sicherung wiederherstellen?', submit: 'Wiederherstellen', danger: true,
+    body: `<p>Diese Sicherung ist mit einem Passwort geschützt. Deine aktuellen Daten werden durch die Sicherung ersetzt.</p>
+      <div style="margin-top:12px">${pwField('pw', 'Passwort', 'current-password')}${PW_SHOW}</div>`,
+    onOpen: bindPassword,
+    onSubmit(fd, form) {
+      const pw = fd.get('pw');
+      if (!pw) { pwError(form, 'Bitte gib das Passwort ein.'); return false; }
+      whileBusy(form, async () => {
+        const text = await decryptBackup(enc, pw);
+        if (!form.isConnected || !form.closest('dialog').open) return;
+        store.importJSON(text);
+        form.closest('dialog').close();
+        toast('Daten wiederhergestellt');
+      });
+      return false;
+    },
+  });
 }
 
 function toggle(key, title, meta, on, disabled = false) {
@@ -98,7 +193,7 @@ export default {
 
       <h2 class="section-title">Datensicherung</h2>
       <section class="card">
-        <p class="small">Alle Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig als Datei, z. B. vor einem Handywechsel.</p>
+        <p class="small">Alle Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig als Datei, z. B. vor einem Handywechsel. Auf Wunsch schützt du die Datei mit einem Passwort.</p>
         <div class="btn-row" style="margin-top:12px">
           <button class="btn primary" data-act="export">${icon('download', 18)} Sichern</button>
           <label class="btn" style="cursor:pointer">${icon('upload', 18)} Wiederherstellen
@@ -152,15 +247,14 @@ export default {
     hh({ key, d, min, max }) {
       store.update(s => { s.household[key] = Math.max(+min, Math.min(+max, (s.household[key] || 0) + +d)); });
     },
-    export() {
-      saveFile(`wurzelwerk-sicherung-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', store.exportJSON());
-      toast(isNative ? 'Wähle aus, wo die Sicherung gespeichert werden soll' : 'Sicherung wird heruntergeladen');
-    },
+    export() { exportDialog(); },
     async import(_, el) {
       const file = el.files && el.files[0];
       if (!file) return;
       const text = await file.text();
       el.value = '';
+      const enc = readEncrypted(text);
+      if (enc) { restoreDialog(enc); return; }
       if (!(await confirmDialog('Sicherung wiederherstellen?', 'Deine aktuellen Daten werden durch die Sicherung ersetzt.', 'Wiederherstellen'))) return;
       try {
         store.importJSON(text);
