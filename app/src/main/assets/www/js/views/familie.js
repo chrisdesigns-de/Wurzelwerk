@@ -138,9 +138,9 @@ export default {
         ${field('Allergien, Medikamente, Vorerkrankungen', `<textarea class="input" rows="3" id="f-ges" data-change="gesundheit" placeholder="Nur auf diesem Gerät gespeichert">${esc(p.gesundheit)}</textarea>`, 'Hilft Rettungskräften und Betreuern. Bleibt auf deinem Gerät.')}
       </section>
 
-      <a class="card row no-print" style="border:0;text-decoration:none;margin-top:20px" href="#/kinder">
+      <a class="card row no-print" style="text-decoration:none;margin-top:20px" href="#/kinder">
         <span class="lead">${icon('star')}</span>
-        <span class="grow"><span class="title">Kinder-Modus</span><span class="meta">Missionen und Quiz für Kinder ab ca. 6 Jahren</span></span>
+        <span class="grow"><span class="title">Kinderbereich</span><span class="meta">Missionen und Quiz für Kinder ab ca. 6 Jahren</span></span>
         ${icon('chevron', 18)}
       </a>
     `;

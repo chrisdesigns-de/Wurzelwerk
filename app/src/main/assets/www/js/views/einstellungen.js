@@ -172,7 +172,7 @@ export default {
     const h = store.state.household;
     const supportLinks = APP.support.filter(l => l.url);
     return `
-      ${header('Einstellungen', { back: '#/start' })}
+      ${header('Einstellungen', { back: '#/start', sub: 'App, Haushalt und Daten' })}
 
       <h2 class="section-title">Sprache · Language</h2>
       <section class="card">

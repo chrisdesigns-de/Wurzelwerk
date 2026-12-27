@@ -1,5 +1,5 @@
 import { store } from '../store.js';
-import { icon, esc } from '../ui.js';
+import { icon, esc, header } from '../ui.js';
 import { MISSIONEN, QUIZZES, RUCKSACK_SPIEL } from '../data/templates.js';
 
 // Zustand für laufende Spiele (nur im Speicher)
@@ -38,21 +38,14 @@ function addStars(n) {
 }
 
 function top(title, back = '#/kinder') {
-  return `<header class="top">
-    <a class="icon-btn" href="${back}" aria-label="Zurück">${icon('back')}</a>
-    <div class="top-title"><h1>${esc(title)}</h1></div>
-    <div class="stars">${star()} ${store.state.kinder.sterne}</div>
-  </header>`;
+  return header(title, { back, sub: 'Kinderbereich', actions: `<div class="stars">${star()} ${store.state.kinder.sterne}</div>` });
 }
 
 function home() {
   const k = store.state.kinder;
   const doneCount = MISSIONEN.filter(m => k.missionen[m.id]).length;
   return `
-    <header class="top">
-      <a class="icon-btn" href="#/familie" aria-label="Kinder-Modus verlassen">${icon('x')}</a>
-      <div class="top-title"><p class="sub">Kinder-Modus</p><h1>Vorsorge-Held</h1></div>
-    </header>
+    ${header('Vorsorge-Held', { back: '#/vorsorge', sub: 'Kinderbereich' })}
     <section class="kids-hero">
       <div class="stars">${star(30)} ${k.sterne} Sterne</div>
       <p style="font-size:17px">Du hast ${doneCount} von ${MISSIONEN.length} Missionen geschafft!</p>

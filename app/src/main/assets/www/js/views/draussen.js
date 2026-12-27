@@ -10,14 +10,14 @@ const call = (fn, ...a) => { if (native && native[fn]) native[fn](...a); else to
 function webView() {
   const no = (ic, title, meta) => `<div class="row"><span class="lead">${icon(ic, 18)}</span><span class="grow"><span class="title">${title}</span><span class="meta">${meta}</span></span></div>`;
   return `
-    ${header('Draußen', { sub: 'Unterwegs im Wald und auf Tour – auch ohne Netz' })}
+    ${header('Draußen', { back: '#/start', sub: 'Unterwegs, auch ohne Netz' })}
     ${banner('draussen')}
     <div class="hub-grid">
       ${hubTile({ href: '#/sos', icon: 'pin', tone: 'red', title: 'Mein Standort', meta: 'Koordinaten für den Notruf' })}
       ${hubTile({ href: '#/kompass', icon: 'compass', tone: 'blue', title: 'Kompass', meta: 'Mit Peilung' })}
       ${hubTile({ href: '#/sos', icon: 'cross', tone: 'orange', title: 'Rettungspunkte', meta: 'Treffpunkte im Wald' })}
       ${hubTile({ href: '#/wetter', icon: 'cloudsun', tone: 'amber', title: 'Wetter', meta: 'Für die Tour' })}
-      ${hubTile({ href: '#/reisen', icon: 'backpack', tone: 'teal', title: 'Packlisten', meta: 'Für Tour, Camping und Hütte' })}
+      ${hubTile({ href: '#/reisen', icon: 'plane', tone: 'teal', title: 'Reisen', meta: 'Packlisten für unterwegs' })}
       ${hubTile({ href: '#/wissen', icon: 'book', tone: 'green', title: 'Wissen', meta: 'Orientierung, Feuer, Knoten' })}
     </div>
     <h2 class="section-title">${isIOS ? 'Auf dem iPhone noch nicht verfügbar' : 'Nur in der Android-App'}</h2>
@@ -31,7 +31,7 @@ export default {
   render() {
     if (!native) return webView();
     return `
-      ${header('Draußen', { sub: 'Unterwegs im Wald und auf Tour – auch ohne Netz' })}
+      ${header('Draußen', { back: '#/start', sub: 'Unterwegs, auch ohne Netz' })}
       ${banner('draussen')}
       <div class="hub-grid">
         ${hubTile({ act: 'map', icon: 'map', tone: 'green', title: 'Offline-Karte', meta: 'Karten laden, Standort, Rettungspunkte', wide: true })}

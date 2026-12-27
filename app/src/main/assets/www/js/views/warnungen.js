@@ -78,7 +78,7 @@ function list(s) {
     ${ninaNote()}
     ${regionsCard(s)}
     ${pegelCard(s)}
-    <a class="card row" style="border:0;text-decoration:none" href="#/radio/warnungen"><span class="lead">${icon('speaker', 18)}</span><span class="grow"><span class="title">Notfallradio</span><span class="meta">Durchsagen bei Stromausfall – Sender und Frequenzen</span></span>${icon('chevron', 18)}</a>
+    <a class="card row" style="text-decoration:none" href="#/radio/warnungen"><span class="lead">${icon('radio', 18)}</span><span class="grow"><span class="title">Notfallradio</span><span class="meta">Durchsagen bei Stromausfall – Sender und Frequenzen</span></span>${icon('chevron', 18)}</a>
     ${regions.length ? `
       ${loading ? `<p class="small muted">Warnungen werden geladen …</p>` : ''}
       ${error ? `<section class="card warn"><p class="small">${esc(error)}</p></section>` : ''}
@@ -95,7 +95,7 @@ function detail(id) {
   const d = cachedWarning(id);
   const sv = sev(d ? d.severity : 'Unknown');
   if (!d) {
-    return `${header('Warnung', { back: '#/warnungen' })}
+    return `${header('Warnung', { back: '#/warnungen', sub: 'Quelle: warnung.bund.de' })}
       ${detailError ? `<section class="card warn"><p class="small">${esc(detailError)}</p></section>` : `<p class="small muted">Meldung wird geladen …</p>`}`;
   }
   const rg = ratgeberForText(d.event + ' ' + d.headline);

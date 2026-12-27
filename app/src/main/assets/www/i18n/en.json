@@ -1916,8 +1916,8 @@
 "Ungenau: Bewege das Handy in einer liegenden Acht.": "Inaccurate: move the phone in a figure of eight.",
 "Der Zugriff auf den Bewegungssensor wurde nicht erlaubt. Schließe Wurzelwerk ganz, öffne es neu und tippe auf „Erlauben“.": "Access to the motion sensor was not allowed. Close Wurzelwerk completely, open it again and tap “Allow”.",
 "Dieses Gerät liefert keine Kompassdaten.": "This device does not provide compass data.",
-"Der gelbe Pfeil zeigt zum Rettungspunkt, die grüne Marke oben ist deine Blickrichtung. Dreh dich, bis beide übereinstimmen. Gezeigt wird die Luftlinie: Achte selbst auf Wege, Bäche und Hänge.": "The yellow arrow points to the rescue point, the green mark at the top is the direction you are facing. Turn until both line up. This is the straight-line direction: watch out for paths, streams and slopes yourself.",
-"Halte das Handy waagerecht, richte die Oberkante auf dein Ziel und tippe auf „Peilung festhalten“. Danach zeigt der gelbe Pfeil die gemerkte Richtung, auch wenn du dich drehst.": "Hold the phone level, point its top edge at your target and tap “Lock bearing”. The yellow arrow then shows the saved direction even when you turn.",
+"Der orange Pfeil zeigt zum Rettungspunkt, die grüne Marke oben ist deine Blickrichtung. Dreh dich, bis beide übereinstimmen. Gezeigt wird die Luftlinie: Achte selbst auf Wege, Bäche und Hänge.": "The orange arrow points to the rescue point, the green mark at the top is the direction you are facing. Turn until both line up. This is the straight-line direction: watch out for paths, streams and slopes yourself.",
+"Halte das Handy waagerecht, richte die Oberkante auf dein Ziel und tippe auf „Peilung festhalten“. Danach zeigt der orange Pfeil die gemerkte Richtung, auch wenn du dich drehst.": "Hold the phone level, point its top edge at your target and tap “Lock bearing”. The orange arrow then shows the saved direction even when you turn.",
 "Metall, Autos und Magnethüllen stören den Kompass. Angezeigt wird magnetisch Nord; auf der Karte weicht das in Deutschland um wenige Grad ab.": "Metal, cars and magnetic cases disturb the compass. It shows magnetic north, which differs from map north by a few degrees in Germany.",
 "Grad (0 bis 359)": "Degrees (0 to 359)",
 "Rettungspunkte laden?": "Download rescue points?",
@@ -1933,7 +1933,19 @@
 "Karten-App": "Maps app",
 "Neue Ausgabe laden": "Download new edition",
 "Quelle: warnung.bund.de": "Source: warnung.bund.de",
-"Herausgegeben über:": "Published via:"
+"Herausgegeben über:": "Published via:",
+"Was du in Ruhe vorbereitest": "What you prepare calmly in advance",
+"Unterwegs, auch ohne Netz": "On the move, even offline",
+"Stromausfall · aktiv": "Power cut · active",
+"App, Haushalt und Daten": "App, household and data",
+"Warnungen einrichten": "Set up warnings",
+"Kreis wählen für amtliche Warnungen aus NINA": "Choose your district for official NINA alerts",
+"Pegel einrichten": "Set up river gauges",
+"Wasserstand von Flüssen in deiner Nähe": "Water levels of rivers near you",
+"Karten und Rettungspunkte": "Maps and rescue points",
+"Auf der Offline-Karte": "On the offline map",
+"Für Wanderungen": "For hikes",
+"Rückkehrzeit überwachen": "Keeps an eye on your return time"
 },
 "rules": [
 [

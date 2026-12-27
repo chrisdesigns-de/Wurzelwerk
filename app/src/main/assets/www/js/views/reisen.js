@@ -139,7 +139,7 @@ function countdown(trip) {
 
 function detail(id) {
   const t = store.state.reisen.find(x => x.id === id);
-  if (!t) return empty('compass', 'Reise nicht gefunden', 'Vielleicht wurde sie gelöscht.', '<a class="btn primary" href="#/reisen">Zur Übersicht</a>');
+  if (!t) return header('Reise', { back: '#/reisen' }) + empty('compass', 'Reise nicht gefunden', 'Vielleicht wurde sie gelöscht.', '<a class="btn primary" href="#/reisen">Zur Übersicht</a>');
   const done = t.items.filter(i => i.done).length;
   const groups = {};
   t.items.forEach(i => (groups[i.cat] = groups[i.cat] || []).push(i));

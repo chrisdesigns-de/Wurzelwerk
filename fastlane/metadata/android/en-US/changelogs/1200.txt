@@ -1,0 +1,3 @@
+• Back arrow on every page, including map, compass and tour tracker
+• Arrow and back gesture return to where you came from
+• Consistent headers, icons, colours and labels

@@ -87,7 +87,7 @@ class CompassActivity : ComponentActivity(), SensorEventListener {
         bearing = savedInstanceState?.getFloat("bearing", -1f)?.takeIf { it >= 0 }
 
         val col = Ui.column(this)
-        col.addView(Ui.title(this, if (hasTarget) tr("Ziel:") + " " + (targetName ?: tr("Punkt")) else tr("Kompass")))
+        col.addView(Ui.header(this, if (hasTarget) tr("Ziel:") + " " + (targetName ?: tr("Punkt")) else tr("Kompass"), tr("Funktioniert ohne Netz")))
         view = CompassView(this)
         col.addView(view, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         headingText = Ui.text(this, "–", 34f, bold = true).apply { gravity = Gravity.CENTER }

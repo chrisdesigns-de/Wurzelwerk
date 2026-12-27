@@ -143,7 +143,10 @@ class MainActivity : ComponentActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else finish()
+                // Die Weboberfläche entscheidet: Fenster schließen, eine Seite zurück oder App beenden
+                webView.evaluateJavascript("typeof wwBack === 'function' ? wwBack() : false") { r ->
+                    if (r != "true" && !isFinishing) finish()
+                }
             }
         })
 

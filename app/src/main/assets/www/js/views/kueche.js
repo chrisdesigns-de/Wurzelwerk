@@ -26,12 +26,12 @@ function karte(r, b) {
     <span class="lead">${icon(art.icon)}</span>
     <span class="grow"><span class="title">${esc(r.title)}</span>
       <span class="meta">${art.label} · ${r.minuten} Min. · ${r.portionen} Port.${b.bald.length ? ' · verbraucht bald Ablaufendes' : ''}</span></span>
-    ${status}</a>`;
+    ${status}${icon('chevron', 18)}</a>`;
 }
 
 function detail(id) {
   const r = REZEPTE.find(x => x.id === id);
-  if (!r) return empty('cup', 'Rezept nicht gefunden', '', '<a class="btn primary" href="#/kueche">Zur Übersicht</a>');
+  if (!r) return header('Notfallküche', { back: '#/kueche' }) + empty('cup', 'Rezept nicht gefunden', '', '<a class="btn primary" href="#/kueche">Zur Übersicht</a>');
   const b = bewerte(r, store.state.vorrat);
   const art = KOCHARTEN[r.art];
   return `

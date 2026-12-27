@@ -60,7 +60,7 @@ export default {
     const total = PHASEN.reduce((a, p) => a + p.items.length, 0);
     const done = Object.values(b.done || {}).filter(Boolean).length;
     return `
-      ${header('Stromausfall', { sub: 'Blackout-Modus aktiv' })}
+      ${header('Blackout-Modus', { back: '#/sos', sub: 'Stromausfall · aktiv' })}
       <section class="card dark">
         <p class="eyebrow">Seit</p>
         <p style="font-size:30px;font-weight:800" id="bo-since">${since(b.start)}</p>
@@ -70,7 +70,7 @@ export default {
       <div class="grid-2">
         <a class="btn big-btn" href="#/sos">${icon('light', 18)} Licht & SOS</a>
         <a class="btn big-btn" href="#/kueche">${icon('cup', 18)} Notfallküche</a>
-        <a class="btn big-btn" href="#/radio/blackout">${icon('speaker', 18)} Notfallradio</a>
+        <a class="btn big-btn" href="#/radio/blackout">${icon('radio', 18)} Notfallradio</a>
         <a class="btn big-btn" href="#/warnungen">${icon('alert', 18)} Warnungen</a>
       </div>
 

@@ -4,7 +4,7 @@ import { SURVIVAL } from '../data/survival.js';
 
 function survival(id) {
   const t = SURVIVAL.find(x => x.id === id);
-  if (!t) return empty('book', 'Thema nicht gefunden', '', '<a class="btn primary" href="#/wissen">Zur Übersicht</a>');
+  if (!t) return header('Wissen', { back: '#/wissen' }) + empty('book', 'Thema nicht gefunden', '', '<a class="btn primary" href="#/wissen">Zur Übersicht</a>');
   return `
     ${header(t.title, { back: '#/wissen', sub: 'Survival-Wissen' })}
     <section class="card illu-card">${t.img}</section>
@@ -22,7 +22,7 @@ function survival(id) {
 function topic(id) {
   if (id.startsWith('s-')) return survival(id.slice(2));
   const t = RATGEBER.find(x => x.id === id);
-  if (!t) return empty('book', 'Thema nicht gefunden', '', '<a class="btn primary" href="#/wissen">Zur Übersicht</a>');
+  if (!t) return header('Wissen', { back: '#/wissen' }) + empty('book', 'Thema nicht gefunden', '', '<a class="btn primary" href="#/wissen">Zur Übersicht</a>');
   return `
     ${header(t.title, { back: '#/wissen', sub: 'Ratgeber' })}
     <section class="card dark"><p style="font-size:16px">${esc(t.intro)}</p></section>
@@ -50,7 +50,7 @@ export default {
   render(param) {
     if (param) return topic(param);
     return `
-      ${header('Wissen', { sub: 'Auch ohne Internet verfügbar' })}
+      ${header('Wissen', { back: '#/start', sub: 'Auch ohne Internet verfügbar' })}
       ${banner('wissen')}
       <div class="hub-grid">
         ${hubTile({ href: '#/kueche', icon: 'cup', tone: 'amber', title: 'Notfallküche', meta: 'Rezepte aus dem Vorrat, ohne Strom', wide: true })}

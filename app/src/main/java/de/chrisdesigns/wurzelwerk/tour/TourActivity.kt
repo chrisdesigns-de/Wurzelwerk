@@ -72,7 +72,7 @@ class TourActivity : ComponentActivity() {
 
     // ---------- Neue Tour ----------
     private fun renderNew(col: LinearLayout) {
-        col.addView(Ui.title(this, tr("Tour-Tracker")))
+        col.addView(Ui.header(this, tr("Tour-Tracker"), tr("Rückkehrzeit überwachen")))
         col.addView(Ui.text(this, tr("Melde deine Tour an. Bist du zur geplanten Zeit nicht zurück, erinnert dich die App und schlägt vor, deinem Notfallkontakt eine vorbereitete Nachricht mit deinem letzten Standort zu senden."), color = Ui.MUTED))
 
         col.addView(Ui.label(this, tr("Tour")))
@@ -116,7 +116,7 @@ class TourActivity : ComponentActivity() {
         updateReturnLabel()
         val quick = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for (h in listOf(1, 2, 3, 5)) {
-            quick.addView(Ui.button(this, "${h} Std") {
+            quick.addView(Ui.button(this, tr("${h} Std")) {
                 returnAt = System.currentTimeMillis() + h * 3600_000L; updateReturnLabel()
             }.apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = Ui.dp(this@TourActivity, 6) }
@@ -225,7 +225,7 @@ class TourActivity : ComponentActivity() {
     private fun renderActive(col: LinearLayout, t: Tour) {
         // falls inzwischen die Wecker-Berechtigung erteilt wurde: neu einplanen
         if (t.returnAt > System.currentTimeMillis()) TourAlarms.schedule(this, t.returnAt)
-        col.addView(Ui.title(this, if (t.name.isNotBlank()) t.name else tr("Tour läuft")))
+        col.addView(Ui.header(this, if (t.name.isNotBlank()) t.name else tr("Tour läuft"), tr("Tour-Tracker")))
         val card = Ui.card(this)
         card.addView(Ui.text(this, tr("Zurück bis ${TourStore.fmtTime(t.returnAt)} Uhr"), 20f, bold = true))
         if (System.currentTimeMillis() > t.returnAt) card.addView(Ui.text(this, tr("Rückkehrzeit überschritten!"), 15f, Ui.DANGER, bold = true))

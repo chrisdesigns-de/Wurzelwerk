@@ -203,7 +203,7 @@ export default {
     const p = store.state.plan;
     const kontakte = p.kontakte.filter(k => k.tel);
     return `
-      ${header('Notfall', { sub: 'SOS' })}
+      ${header('Notfall', { back: '#/start', sub: 'SOS' })}
 
       <a class="sos-call" href="tel:112">${icon('phone', 28)}<span><strong>112 anrufen</strong><small>Feuerwehr und Rettungsdienst</small></span></a>
       <a class="btn block" href="tel:110" style="margin-top:10px">${icon('phone', 18)} Polizei 110</a>
@@ -266,7 +266,7 @@ export default {
       ${kontakte.length ? `<h2 class="section-title">Notfallkontakte</h2>
         <div class="list">${kontakte.map(k => `<a class="row" href="tel:${esc(k.tel.replace(/[^\d+]/g, ''))}">
           <span class="lead">${icon('phone', 18)}</span><span class="grow"><span class="title">${esc(k.name)}</span><span class="meta">${esc([k.rolle, k.tel].filter(Boolean).join(' · '))}</span></span></a>`).join('')}</div>` :
-        `<a class="card row" style="border:0;text-decoration:none" href="#/familie"><span class="lead">${icon('family', 18)}</span><span class="grow"><span class="title">Notfallkontakte eintragen</span><span class="meta">Dann erscheinen sie hier</span></span>${icon('chevron', 18)}</a>`}
+        `<a class="card row" style="text-decoration:none" href="#/familie"><span class="lead">${icon('family', 18)}</span><span class="grow"><span class="title">Notfallkontakte eintragen</span><span class="meta">Dann erscheinen sie hier</span></span>${icon('chevron', 18)}</a>`}
 
       ${p.gesundheit.trim() ? `<section class="card warn"><p class="eyebrow" style="color:inherit">Gesundheit</p><p style="margin-top:6px;white-space:pre-line">${esc(p.gesundheit)}</p></section>` : ''}
     `;

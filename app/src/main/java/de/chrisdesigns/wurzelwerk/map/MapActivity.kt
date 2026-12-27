@@ -82,6 +82,10 @@ class MapActivity : ComponentActivity() {
     private var planLine: Polyline? = null
     private val planMarkers = mutableListOf<FixedPixelCircle>()
 
+    // Womit die Karte geöffnet wurde (bestimmt, wohin „Zurück“ führt)
+    private var entryScreen: Screen? = null
+    private var entryNav = false
+
     // Navigation
     private var navRoute: Route? = null
     private var follow = true
@@ -127,6 +131,8 @@ class MapActivity : ComponentActivity() {
             intent.getBooleanExtra(EXTRA_POINTS, false) -> showPoints()
             else -> showMap(Mode.VIEW)
         }
+        entryScreen = screen
+        entryNav = screen == Screen.MAP && mode == Mode.NAV
     }
 
     private fun hasMaps() = MapRegions.installed(this).isNotEmpty()
@@ -137,6 +143,11 @@ class MapActivity : ComponentActivity() {
                 AlertDialog.Builder(this).setMessage(tr("Planung verwerfen?"))
                     .setPositiveButton(tr("Verwerfen")) { _, _ -> planPoints.clear(); showRoutes() }
                     .setNegativeButton(tr("Weiter planen"), null).show()
+            // Zurück auf der Seite, mit der die Karte geöffnet wurde: zur App zurückkehren
+            screen != Screen.MAP && screen == entryScreen -> finish()
+            screen == Screen.MAP && mode == Mode.NAV && entryNav -> finish()
+            screen == Screen.MAP && mode == Mode.GOTO && entryScreen == Screen.POINTS -> showPoints()
+            screen == Screen.MAP && (mode == Mode.NAV || mode == Mode.PLAN) && entryScreen == Screen.ROUTES -> showRoutes()
             screen == Screen.MAP && mode != Mode.VIEW -> showMap(Mode.VIEW)
             screen != Screen.MAP && hasMaps() -> showMap(Mode.VIEW)
             else -> finish()
@@ -168,6 +179,7 @@ class MapActivity : ComponentActivity() {
         destroyMap()
         screen = Screen.MAP
         mode = m
+        if (m == Mode.VIEW) { entryScreen = null; entryNav = false }
         navRoute = if (m == Mode.NAV) route else null
         gotoTarget = if (m == Mode.GOTO) target else null
         arrived = false
@@ -291,10 +303,13 @@ class MapActivity : ComponentActivity() {
         info = Ui.text(this, "", 16f, bold = true).also { p.addView(it) }
         info2 = Ui.text(this, "", 13f, Ui.MUTED).also { p.addView(it) }
         panel = p
-        return FrameLayout(this).apply {
+        // Zurück-Pfeil links, daneben die Hinweise (in der Übersicht nur der Pfeil)
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             val m = Ui.dp(this@MapActivity, 10)
             setPadding(m, m, m, 0)
-            addView(p)
+            addView(Ui.backButton(this@MapActivity))
+            addView(p, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
     }
 
@@ -351,7 +366,7 @@ class MapActivity : ComponentActivity() {
         val p = panel ?: return
         when (mode) {
             Mode.VIEW -> {
-                (p.parent as? View)?.visibility = View.GONE
+                p.visibility = View.GONE
             }
             Mode.PLAN -> {
                 val len = Geo.length(planPoints)
@@ -611,7 +626,7 @@ class MapActivity : ComponentActivity() {
         destroyMap()
         screen = Screen.POINTS
         val col = Ui.column(this)
-        col.addView(Ui.title(this, tr("Punkte")))
+        col.addView(Ui.header(this, tr("Punkte"), tr("Auf der Offline-Karte")))
         col.addView(Ui.text(this, tr("Merke dir Orte wie das Auto, die Hütte oder einen Treffpunkt und lass dich dorthin führen – per Karte oder Kompass, auch ohne Internet. Auf der Karte: lange auf eine Stelle drücken."), color = Ui.MUTED))
         val me = lastKnown()
         col.addView(Ui.button(this, tr("Aktuellen Standort merken"), primary = true) {
@@ -663,7 +678,7 @@ class MapActivity : ComponentActivity() {
         destroyMap()
         screen = Screen.ROUTES
         val col = Ui.column(this)
-        col.addView(Ui.title(this, tr("Routen")))
+        col.addView(Ui.header(this, tr("Routen"), tr("Für Wanderungen")))
         col.addView(Ui.text(this, tr("Plane Wanderungen direkt auf der Offline-Karte oder importiere GPX-Dateien, z. B. aus Komoot oder Outdooractive. Die Gehzeit wird nach DIN 33466 geschätzt (4 km/h, Höhenmeter nur bei GPX mit Höhendaten)."), color = Ui.MUTED))
         col.addView(Ui.button(this, tr("Neue Route planen"), primary = true) {
             if (hasMaps()) showMap(Mode.PLAN) else needMaps()
@@ -770,7 +785,7 @@ class MapActivity : ComponentActivity() {
         destroyMap()
         screen = Screen.REGIONS
         val col = Ui.column(this)
-        col.addView(Ui.title(this, tr("Offline-Daten")))
+        col.addView(Ui.header(this, tr("Offline-Daten"), tr("Karten und Rettungspunkte")))
         col.addView(Ui.text(this, tr("Lade die Karten für deine Region einmal herunter – danach funktioniert die Karte ohne Internet. Die Dateien sind groß, am besten im WLAN laden."), color = Ui.MUTED))
         col.addView(rescueCard())
         col.addView(Ui.label(this, tr("Kartendateien")))

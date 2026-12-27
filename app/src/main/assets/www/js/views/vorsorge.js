@@ -8,7 +8,7 @@ export default {
     const s = store.state;
     const v = vorratStatus(s), r = rucksackStatus(s), p = planStatus(s), c = pruefStatus(s), trip = nextTrip(s);
     return `
-      ${header('Vorsorge', { sub: 'Was du vorher erledigst – in Ruhe, Schritt für Schritt' })}
+      ${header('Vorsorge', { back: '#/start', sub: 'Was du in Ruhe vorbereitest' })}
       ${banner('vorsorge')}
       <div class="hub-grid">
         ${hubTile({ href: '#/vorrat', icon: 'box', tone: 'green', title: 'Notvorrat', meta: `Wasser für ${fmtNum(v.waterDays)} von ${v.days} Tagen${v.expiring.length ? ' · ' + v.expiring.length + ' läuft bald ab' : ''}` })}

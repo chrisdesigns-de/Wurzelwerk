@@ -24,6 +24,7 @@ import lage from './views/lage.js';
 import draussen from './views/draussen.js';
 import feedback from './views/feedback.js';
 import kompass from './views/kompass.js';
+import { initNav, track, tabTapped, backTarget, goBack, activeTab } from './nav.js';
 import { syncNative } from './nativesync.js';
 
 const VIEWS = { start, vorrat, rucksack, reisen, familie, kinder, einstellungen, wissen, sos, import: importView, kueche, blackout, wetter, warnungen, datenschutz, pegel, radio, vorsorge, lage, draussen, feedback, kompass };
@@ -48,8 +49,9 @@ function parseRoute() {
 }
 
 function renderNav() {
+  const tab = activeTab(NAV.map(n => n[0]).filter(id => id !== 'start'));
   navEl.innerHTML = NAV.map(([id, label, ic, group]) => {
-    const active = group.includes(current.name);
+    const active = tab ? id === tab : group.includes(current.name);
     if (id === 'sos') return `<a href="#/sos" class="nav-sos ${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''} aria-label="Notfall – SOS"><span class="sos-dot"><b>SOS</b></span><span>${label}</span></a>`;
     return `<a href="#/${id}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''} aria-label="${label}">${icon(ic, 22)}<span>${label}</span></a>`;
   }).join('');
@@ -76,6 +78,8 @@ function render({ keepScroll = false } = {}) {
   const y = window.scrollY;
   const focusId = document.activeElement && document.activeElement.id;
   viewEl.innerHTML = view.render(current.param);
+  const back = viewEl.querySelector('.top [data-back]');
+  if (back) back.setAttribute('href', backTarget(back.getAttribute('href')));
   document.body.classList.toggle('kids', current.name === 'kinder');
   document.body.classList.toggle('onboarding', current.name === 'start' && !store.state.settings.onboarded);
   document.body.classList.toggle('blackout', !!(store.state.settings.blackout && store.state.settings.blackout.active));
@@ -89,7 +93,30 @@ function render({ keepScroll = false } = {}) {
   if (view.mounted) view.mounted(viewEl, current.param);
 }
 
+navEl.addEventListener('click', e => { const a = e.target.closest('a'); if (a && a.getAttribute('href') !== location.hash) tabTapped(); });
+
+viewEl.addEventListener('click', e => {
+  const el = e.target.closest('[data-back]');
+  if (!el) return;
+  e.preventDefault();
+  goBack(el.getAttribute('href'));
+});
+
+// Zurück-Geste der Android-App: erst offene Fenster schließen, dann wie der Pfeil.
+// Liefert false, wenn die App geschlossen werden soll (auf der Startseite).
+window.wwBack = () => {
+  const layer = document.querySelector('.scanner-close') || document.querySelector('.sos-overlay');
+  if (layer) { layer.click(); return true; }
+  const dlg = document.querySelector('dialog[open]');
+  if (dlg) { dlg.close(); return true; }
+  const back = viewEl.querySelector('.top [data-back]');
+  if (!back) return false;
+  goBack(back.getAttribute('href'));
+  return true;
+};
+
 window.addEventListener('hashchange', () => {
+  track();
   const next = parseRoute();
   if (next.name !== current.name && VIEWS[current.name].leave) VIEWS[current.name].leave();
   current = next;
@@ -126,6 +153,7 @@ viewEl.addEventListener('submit', e => {
 
 // Sprache vor dem ersten Anzeigen laden
 await initLang();
+initNav();
 current = parseRoute();
 render();
 syncReminders(store.state);

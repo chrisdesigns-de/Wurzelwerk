@@ -77,7 +77,7 @@ function pruefDialog() {
 
 function detail(id) {
   const r = store.state.rucksaecke.find(x => x.id === id);
-  if (!r) return empty('backpack', 'Rucksack nicht gefunden', 'Vielleicht wurde er gelöscht.', '<a class="btn primary" href="#/rucksack">Zur Übersicht</a>');
+  if (!r) return header('Notfallrucksack', { back: '#/rucksack' }) + empty('backpack', 'Rucksack nicht gefunden', 'Vielleicht wurde er gelöscht.', '<a class="btn primary" href="#/rucksack">Zur Übersicht</a>');
   const done = r.items.filter(i => i.done);
   const pct = r.items.length ? (done.length / r.items.length) * 100 : 0;
   const weight = r.items.reduce((a, i) => a + (i.g || 0), 0);
@@ -139,7 +139,7 @@ export default {
         ${c.list.map(p => `<div class="row">
           <span class="lead">${icon('clock')}</span>
           <span class="grow"><span class="title">${esc(p.name)}</span>
-            <span class="meta">${p.last ? 'Zuletzt ' + fmtDate(p.last) + ' · ' : ''}${p.overdue ? (p.last ? 'fällig' : 'noch nie erledigt') : 'nächstes Mal ' + fmtDate(p.due)}</span></span>
+            <span class="meta">${p.last ? 'Zuletzt ' + fmtDate(p.last) + ' · ' : ''}${p.overdue ? (p.last ? 'fällig' : 'Noch nie erledigt') : 'nächstes Mal ' + fmtDate(p.due)}</span></span>
           ${p.overdue ? `<button class="btn small" data-act="pruefDone" data-id="${p.id}">Erledigt</button>` : `<span class="badge">alle ${p.days} T.</span>`}
           <button class="icon-btn small" data-act="pruefDel" data-id="${p.id}" aria-label="${esc(p.name)} entfernen">${icon('trash', 18)}</button>
         </div>`).join('')}

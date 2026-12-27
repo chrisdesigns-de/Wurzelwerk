@@ -1,6 +1,6 @@
 // Service Worker: hält alle Dateien der App offline bereit.
 // Bei jeder Änderung an den Dateien die Versionsnummer erhöhen.
-const CACHE = 'wurzelwerk-v28';
+const CACHE = 'wurzelwerk-v29';
 
 const FILES = [
   './',
@@ -42,6 +42,7 @@ const FILES = [
   './js/i18n.js',
   './js/krypto.js',
   './js/web.js',
+  './js/nav.js',
   './js/ean.js',
   './js/rescue.js',
   './js/views/kompass.js',

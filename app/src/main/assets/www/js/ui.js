@@ -125,7 +125,7 @@ export function addDays(iso, days) {
 
 export function header(title, { back = null, sub = '', actions = '' } = {}) {
   return `<header class="top">
-    ${back ? `<a class="icon-btn" href="${back}" aria-label="Zurück">${icon('back')}</a>` : ''}
+    ${back ? `<a class="icon-btn" href="${back}" data-back aria-label="Zurück">${icon('back')}</a>` : ''}
     <div class="top-title">
       ${sub ? `<p class="sub">${esc(sub)}</p>` : ''}
       <h1>${esc(title)}</h1>

@@ -72,7 +72,7 @@ function rose() {
   return `<svg viewBox="0 0 300 300" class="kompass" role="img" aria-label="Kompass">
     <circle cx="150" cy="150" r="134" fill="var(--card-2)" stroke="var(--border)" stroke-width="2"/>
     <g id="kRose">${ticks}${DIRS.map((t, i) => label(t, i * 45)).join('')}</g>
-    <g id="kZiel" style="display:none"><path d="M150 74 L166 112 L150 103 L134 112 Z" fill="#E8B567"/><line x1="150" y1="103" x2="150" y2="150" stroke="#E8B567" stroke-width="5" stroke-linecap="round"/></g>
+    <g id="kZiel" style="display:none"><path d="M150 74 L166 112 L150 103 L134 112 Z" fill="#E07A2E"/><line x1="150" y1="103" x2="150" y2="150" stroke="#E07A2E" stroke-width="5" stroke-linecap="round"/></g>
     <circle cx="150" cy="150" r="7" fill="var(--text)"/>
     <path d="M150 2 L160 20 L140 20 Z" fill="var(--primary)"/>
   </svg>`;
@@ -122,8 +122,8 @@ export default {
         <button class="btn ghost block" style="margin-top:8px" data-act="enter">Richtung eingeben</button>` : ''}
       </section>
       <section class="card">
-        <p class="small">${target ? 'Der gelbe Pfeil zeigt zum Rettungspunkt, die grüne Marke oben ist deine Blickrichtung. Dreh dich, bis beide übereinstimmen. Gezeigt wird die Luftlinie: Achte selbst auf Wege, Bäche und Hänge.'
-          : 'Halte das Handy waagerecht, richte die Oberkante auf dein Ziel und tippe auf „Peilung festhalten“. Danach zeigt der gelbe Pfeil die gemerkte Richtung, auch wenn du dich drehst.'}</p>
+        <p class="small">${target ? 'Der orange Pfeil zeigt zum Rettungspunkt, die grüne Marke oben ist deine Blickrichtung. Dreh dich, bis beide übereinstimmen. Gezeigt wird die Luftlinie: Achte selbst auf Wege, Bäche und Hänge.'
+          : 'Halte das Handy waagerecht, richte die Oberkante auf dein Ziel und tippe auf „Peilung festhalten“. Danach zeigt der orange Pfeil die gemerkte Richtung, auch wenn du dich drehst.'}</p>
         <p class="small muted" style="margin-top:8px">Metall, Autos und Magnethüllen stören den Kompass. Angezeigt wird magnetisch Nord; auf der Karte weicht das in Deutschland um wenige Grad ab.</p>
       </section>`;
   },

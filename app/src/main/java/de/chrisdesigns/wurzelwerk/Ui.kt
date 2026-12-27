@@ -76,6 +76,31 @@ object Ui {
         setPadding(p, p, p, p)
     }
 
+    /** Runder Zurück-Knopf wie in der Weboberfläche; führt zum selben Ziel wie die Zurück-Geste */
+    fun backButton(activity: androidx.activity.ComponentActivity) = android.widget.ImageButton(activity).apply {
+        setImageResource(R.drawable.ic_back)
+        scaleType = android.widget.ImageView.ScaleType.CENTER
+        background = bg(SOFT, 22f, activity)
+        contentDescription = tr("Zurück")
+        stateListAnimator = null
+        setOnClickListener { activity.onBackPressedDispatcher.onBackPressed() }
+        layoutParams = LinearLayout.LayoutParams(dp(activity, 44), dp(activity, 44)).apply { marginEnd = dp(activity, 10) }
+    }
+
+    /** Kopfzeile wie in der Weboberfläche: Zurück-Pfeil, Unterzeile, Titel */
+    fun header(activity: androidx.activity.ComponentActivity, title: String, sub: String) = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        addView(backButton(activity))
+        addView(LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            addView(text(activity, sub, 13f, MUTED).apply { layoutParams = lp(activity) })
+            addView(title(activity, title).apply { layoutParams = lp(activity) })
+        })
+        layoutParams = lp(activity, bottom = 14)
+    }
+
     fun title(ctx: Context, text: String, size: Float = 26f) = TextView(ctx).apply {
         this.text = text
         setTextColor(TEXT)

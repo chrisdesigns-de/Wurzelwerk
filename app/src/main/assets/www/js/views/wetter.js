@@ -1,5 +1,5 @@
 import { store } from '../store.js';
-import { icon, esc, header, fmtNum, toast } from '../ui.js';
+import { icon, esc, header, empty, fmtNum, toast } from '../ui.js';
 import { geocode, cached, isStale, loadWeather, activeAlerts, SEVERITY, ratgeberFor, CONDITION, WEATHER_ICON } from '../weather.js';
 import { LOCALE } from '../i18n.js';
 
@@ -69,7 +69,7 @@ function picker(t) {
 export default {
   render(param) {
     const t = target(param);
-    if (!t) return `${header('Wetter', { back: '#/reisen' })}<p>Reise nicht gefunden.</p>`;
+    if (!t) return header('Wetter', { back: '#/reisen' }) + empty('compass', 'Reise nicht gefunden', 'Vielleicht wurde sie gelöscht.', '<a class="btn primary" href="#/reisen">Zur Übersicht</a>');
     const head = header(t.title, { back: t.back, sub: t.sub, actions: t.place ? `<button class="icon-btn" data-act="reload" aria-label="Aktualisieren">${icon('refresh')}</button>` : '' });
     if (!t.place || picking) return head + picker(t);
 

@@ -7,6 +7,9 @@ import { warnRow, refreshWarnings } from './warnungen.js';
 import { pegelRow, refreshPegel } from './pegel.js';
 import { cached as wxCached, activeAlerts, CONDITION } from '../weather.js';
 
+// Noch nicht eingerichtete Bereiche: überall dieselbe Zeile
+const setup = (href, ic, title, meta) => `<a class="row card" style="text-decoration:none" href="${href}"><span class="lead">${icon(ic)}</span><span class="grow"><span class="title">${title}</span><span class="meta">${meta}</span></span>${icon('chevron', 18)}</a>`;
+
 export default {
   render() {
     const s = store.state;
@@ -21,13 +24,13 @@ export default {
       ${header('Lage', { back: '#/start', sub: 'Was gerade draußen passiert' })}
       ${ninaNote()}
 
-      <div class="card-head" style="margin:6px 4px 8px"><h2 class="section-title" style="margin:0">Amtliche Warnungen</h2><a class="btn small" href="#/warnungen">${regions.length ? 'Alle' : 'Einrichten'}</a></div>
-      ${!regions.length ? `<p class="small muted" style="padding:0 4px">Wähle deinen Kreis, dann erscheinen hier die Warnungen aus NINA.</p>`
+      <div class="card-head" style="margin:6px 4px 8px"><h2 class="section-title" style="margin:0">Amtliche Warnungen</h2>${regions.length ? '<a class="btn small" href="#/warnungen">Alle</a>' : ''}</div>
+      ${!regions.length ? setup('#/warnungen', 'alert', 'Warnungen einrichten', 'Kreis wählen für amtliche Warnungen aus NINA')
         : ws.length ? `<div class="list">${ws.slice(0, 4).map(w => warnRow(w, regions.length > 1)).join('')}</div>`
         : `<section class="card soft"><p class="small">Für deine Regionen liegen gerade keine Warnungen vor.</p></section>`}
 
-      <div class="card-head" style="margin:18px 4px 8px"><h2 class="section-title" style="margin:0">Hochwasser-Pegel</h2><a class="btn small" href="#/pegel">${pegel.length ? 'Alle' : 'Einrichten'}</a></div>
-      ${pegel.length ? `<div class="list">${pegel.map(pegelRow).join('')}</div>` : `<p class="small muted" style="padding:0 4px">Merke dir Pegel an Flüssen in deiner Nähe.</p>`}
+      <div class="card-head" style="margin:18px 4px 8px"><h2 class="section-title" style="margin:0">Hochwasser-Pegel</h2>${pegel.length ? '<a class="btn small" href="#/pegel">Alle</a>' : ''}</div>
+      ${pegel.length ? `<div class="list">${pegel.map(pegelRow).join('')}</div>` : setup('#/pegel', 'wave', 'Pegel einrichten', 'Wasserstand von Flüssen in deiner Nähe')}
 
       <h2 class="section-title">Wetter</h2>
       <a class="row card" style="text-decoration:none" href="#/wetter"><span class="lead">${icon('cloudsun')}</span><span class="grow">

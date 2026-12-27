@@ -1,0 +1,3 @@
+• Zurück-Pfeil jetzt auf jeder Seite, auch bei Karte, Kompass und Tour-Tracker
+• Pfeil und Zurück-Geste führen dorthin, wo du herkommst
+• Einheitliche Kopfzeilen, Symbole, Farben und Bezeichnungen
