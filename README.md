@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="#tester-werden"><img alt="Tester für Google Play werden" src="https://img.shields.io/badge/Google_Play-Tester_werden-8CBF7F?style=for-the-badge"></a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fadd%2Fhttps%3A%2F%2Fgithub.com%2Fchrisdesigns-de%2FWurzelwerk"><img alt="Kostenlos installieren" src="https://img.shields.io/badge/Kostenlos_installieren-Obtainium-8CBF7F?style=for-the-badge"></a>
   <a href="https://app.wurzelwerk-app.de"><img alt="Web-App für iPhone öffnen" src="https://img.shields.io/badge/iPhone-Web--App-8CBF7F?style=for-the-badge"></a>
   <a href="https://github.com/chrisdesigns-de/Wurzelwerk/releases/latest"><img alt="APK herunterladen" src="https://img.shields.io/github/v/release/chrisdesigns-de/Wurzelwerk?label=APK&style=for-the-badge&color=3a3f3b"></a>
@@ -34,6 +35,8 @@
 Wer vorsorgen will, braucht sonst eine Warn-App, eine Wetter-App, eine Pegel-App, eine Liste für den Vorrat und eine Karte für unterwegs. **Wurzelwerk bündelt das in einer übersichtlichen App** – kostenlos, ohne Werbung, ohne Konto und ohne Tracking. Die App orientiert sich an den Empfehlungen des Bundesamts für Bevölkerungsschutz und Katastrophenhilfe (BBK) und funktioniert auch dann, wenn Netz und Strom weg sind.
 
 **[➜ Jetzt kostenlos installieren](#installation)** · in 2 Minuten eingerichtet · Website: **[wurzelwerk-app.de](https://wurzelwerk-app.de)**
+
+> 🙋 **Tester gesucht!** Hilf mit, Wurzelwerk in den Google Play Store zu bringen: [eintragen, aus dem Play Store installieren](#tester-werden) und mindestens 14 Tage regelmäßig hineinschauen.
 
 ## Warum Wurzelwerk?
 
@@ -144,9 +147,23 @@ Wurzelwerk gibt es kostenlos für Android ab Version 8 und als Web-App für das 
 
 ### Android
 
-Google Play folgt bald – bis dahin geht es so:
+<a id="tester-werden"></a>
 
-#### Mit Obtainium (empfohlen, mit automatischen Updates)
+#### Über Google Play: jetzt Tester werden
+
+Wurzelwerk ist im Play Store gerade im geschlossenen Test. Wenn du dich als Tester einträgst, kannst du die App schon jetzt von dort laden. Du brauchst nur ein Android-Handy und ein Google-Konto.
+
+1. **Gruppe beitreten** – die [Tester-Gruppe](https://groups.google.com/g/wurzelwerk-app-tester) öffnen, mit deinem Google-Konto anmelden und beitreten.
+2. **Am Test teilnehmen** – mit demselben Konto die [Testseite von Google Play](https://play.google.com/apps/testing/de.chrisdesigns.wurzelwerk) öffnen und die Teilnahme bestätigen.
+3. **Installieren** – Wurzelwerk [im Play Store](https://play.google.com/store/apps/details?id=de.chrisdesigns.wurzelwerk) laden. Wird die App noch nicht gefunden, versuch es etwas später noch einmal.
+
+> **Bitte bleib mindestens 14 Tage dabei und schau regelmäßig in die App.** Google gibt Wurzelwerk erst für alle frei, wenn genügend Tester durchgehend 14 Tage angemeldet sind und die App auch benutzen. Tritt in dieser Zeit also nicht aus und lass die App installiert.
+
+Was gefällt dir, was fehlt, was klappt nicht? Schreib an [wurzelwerk@chrisdesigns.de](mailto:wurzelwerk@chrisdesigns.de) oder nutze in der App *Einstellungen → Feedback geben*. Deine E-Mail-Adresse wird nur für den Test verwendet, austreten kannst du jederzeit.
+
+**Wurzelwerk ist schon von GitHub oder über Obtainium installiert?** Dann sichere zuerst deine Daten unter *Einstellungen → Datensicherung* und deinstalliere die App. Beides nebeneinander geht nicht. Nach der Installation aus dem Play Store stellst du die Sicherung wieder her.
+
+#### Mit Obtainium (ohne Google-Konto, mit automatischen Updates)
 
 [Obtainium](https://github.com/ImranR98/Obtainium) ist eine freie App, die Apps direkt von der Seite des Entwicklers installiert und bei neuen Versionen Bescheid gibt.
 
@@ -172,6 +189,8 @@ Google Play folgt bald – bis dahin geht es so:
 Updates lädt die Web-App beim Öffnen selbst. Entfernst du das Symbol, löscht das iPhone deine Eingaben – sichere sie vorher unter *Einstellungen → Datensicherung*.
 
 ## Häufige Fragen
+
+**Warum finde ich Wurzelwerk nicht im Play Store?** Die App ist dort noch im Test und nur für eingetragene Tester sichtbar. [So wirst du Tester](#tester-werden).
 
 **Ist Wurzelwerk wirklich kostenlos?** Ja. Keine Werbung, kein Abo, keine In-App-Käufe.
 
@@ -205,7 +224,7 @@ Ideen, Fragen oder einen Fehler gefunden? Schreib an [wurzelwerk@chrisdesigns.de
 
 ### Echtheit prüfen
 
-Paketname `de.chrisdesigns.wurzelwerk`, SHA-256-Fingerabdruck des Signaturzertifikats:
+Paketname `de.chrisdesigns.wurzelwerk`, SHA-256-Fingerabdruck des Signaturzertifikats der APK von GitHub:
 `15:B9:1C:4B:73:19:AE:26:3E:97:2F:EB:D4:2C:96:3E:22:8A:99:56:A1:EB:72:00:8B:31:99:A2:9D:44:80:75`
 Mit der App [AppVerifier](https://github.com/soupslurpr/AppVerifier) lässt sich das nach der Installation vergleichen. Jedes Release enthält neben der APK auch ein App Bundle (`.aab`) für Google Play; Ziel-API 36 (Android 16).
 
